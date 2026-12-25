@@ -192,8 +192,10 @@ Gina pagó la factura pendiente (USD 19) y el plan Hobby el 25-dic.
   desapareció al redesplegar la base: ahora es la **red interna**,
   `${{Postgres.DATABASE_URL}}?options=-c%20search_path%3Dpagos` — privada, sin
   costo de salida y estable ante reinicios.
-- `notificaciones-sorsabsa` **no** se levantó: CondoManager manda sus correos
-  directo por Resend.
+- `notificaciones-sorsabsa` (la campana) **también se levantó** más tarde el mismo
+  25-dic: su `DATABASE_URL` apuntaba a un proxy público muerto; ahora es
+  `${{Postgres.DATABASE_URL}}?options=-c%20search_path%3Dnotificaciones` (red
+  interna). Los correos siguen saliendo directo por Resend desde CondoManager.
 - Portero (`auth-sorsabsa/src/lib/apps.ts`): CondoManager vuelve a
   `cobro: { modo: 'entidad', resolver: 'public.resolve_condominio_for_user' }`.
 - Cron diario de avisos (`pagos-sorsabsa/.github/workflows/avisos.yml`) reactivado.
