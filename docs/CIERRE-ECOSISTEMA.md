@@ -269,6 +269,22 @@ gh auth login -h github.com
 Gina decidió dejarla encendida para poder retomarla por su cuenta (§1.2). Esto
 es lo que hace falta para que vuelva a trabajar sola.
 
+> **25-dic-2026 — la descarga diaria volvió a funcionar, gratis.** Supabase
+> (`verticales_sorsabsa` y `sorsabsa-identity`) está activo otra vez. El
+> Convertidor sigue **apagado** en Railway (servicio `FAILED`, *"Application not
+> found"*), y Gina decidió no pagarlo por ahora: el scraper solo **descarga y
+> archiva**, sin convertir. Cambio en `legaltech@0cbb13f`: el cron corre el modo
+> `descargar` (inventariar + adquirir) y la comprobación de conexión no pide el
+> motor a los modos que no lo usan. Primera corrida (manual, 25-dic): 88
+> Registros Oficiales nuevos anotados, 73 bajados, 17 ya estaban en R2, 2
+> fallidos que quedan en cola para la próxima. Inventario: 5.994.
+> **Lo que falta para que entren a la biblioteca:** encender el Convertidor unos
+> días y correr el modo `extraer`, y después la etapa que estructura y publica.
+> Esa última no está como modo del workflow; hoy solo la hace el escaneo
+> completo (`full`), documento por documento. Volver al escaneo diario completo
+> es una línea: `MODO` en `legaltech/.github/workflows/scan.yml`.
+> Lo de abajo es el estado al 29-sep.
+
 **Estado el 29-sep, con peticiones reales:**
 
 | Pieza | Dónde | Estado |
