@@ -1086,13 +1086,20 @@ estado cambia solo si hace falta. El comprobante, los avisos y lo que se
 acredite salen solo de la llamada que lo cambió, nunca de lo que se leyó antes
 de llamar.
 
+**Un error no es un rechazo.** `/api/confirmar` contesta 200 también cuando
+falla (para que PayPhone no reintente sin fin) y lo dice en el campo `error`.
+El producto **no** debe leer esa respuesta como rechazo: deja el pago como
+estaba y le dice al cliente que todavía no se pudo confirmar. Rechazar solo
+cuando la respuesta trae `aprobado: false` sin `error`.
+
 - Lo cumple: CondoManager (Recaudación), desde el 25-dic-2026
   (`confirmar_pago_tarjeta`, migración `20261226210000`; antes duplicaba avisos
-  y comprobantes).
-- No lo cumple: pagos-sorsabsa mismo. Su `confirmarYRegistrarPago`
-  (`lib/payphone.js`) mira el estado y después actúa, así que dos confirmaciones
-  simultáneas del mismo pago extenderían dos veces una suscripción y avisarían
-  dos veces al producto. Pendiente: HOJA-DE-RUTA-LANZAMIENTO, B9.
+  y comprobantes). Un `error` es `ConfirmacionPendiente` (`0e8ae6e`); antes lo
+  tomaba como rechazo.
+- Lo cumple: pagos-sorsabsa mismo, desde el 25-dic-2026 (`05edb11`). El pago
+  pasa a aprobado solo si no lo estaba, y en la misma transacción se extiende
+  la suscripción; solo esa llamada avisa al producto. Prueba: `npm test` (con
+  el código anterior fallan 4 de 5).
 - Sin revisar: agente24siete (`api/portal/webhook-recarga.js`, archivado) y el
   Convertidor.
 

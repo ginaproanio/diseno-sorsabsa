@@ -109,15 +109,16 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 Hecho el 25-dic y guardado solo en commits locales:
 
-- **condomanager**: 8 commits (`391ae82`, `2d26b7a`, `6b05f49`, `39643b7`, `5f22392`, `eb6dbf7`, `f6b9c71`, `410b261`). **Primero se aplican las migraciones**, en este orden: `20261226180000_aviso_deuda_por_vencer`, `20261226190000_foto_comprobante_pago`, `20261226200000_anular_deuda` y `20261226210000_confirmar_pago_tarjeta`. Después de la cuarta se corre `condomanager/supabase/pruebas/confirmar_pago_tarjeta.sql` en el editor SQL: debe decir «OK»; si dice «FALLA», no se sube. Después se sube. Las cuatro sirven también con el código que está en línea: el código nuevo las necesita, el viejo no se rompe.
+- **condomanager**: 9 commits (`391ae82`, `2d26b7a`, `6b05f49`, `39643b7`, `5f22392`, `eb6dbf7`, `f6b9c71`, `410b261`, `0e8ae6e`). **Primero se aplican las migraciones**, en este orden: `20261226180000_aviso_deuda_por_vencer`, `20261226190000_foto_comprobante_pago`, `20261226200000_anular_deuda` y `20261226210000_confirmar_pago_tarjeta`. Después de la cuarta se corre `condomanager/supabase/pruebas/confirmar_pago_tarjeta.sql` en el editor SQL: debe decir «OK»; si dice «FALLA», no se sube. Después se sube. Las cuatro sirven también con el código que está en línea: el código nuevo las necesita, el viejo no se rompe.
 - **crm_inmobiliario**: `ac9cca9` (red de alianzas), `fd35ce1` (compartir con foto), `9f75a74` y `32aba8c` (documentos de Meta), `f175757` (publicar en Facebook e Instagram; su migración `20261225160000_social_display_name` **ya aplicada**, columna nueva y vacía). Con ellos entra también `229393c` (panel y favicon): se subió, pero no se desplegó porque el 25-dic se llegó al tope de Vercel. Domus en producción sigue en `9dbaa6a`, comprobado el 25-dic.
+- **pagos-sorsabsa**: `05edb11` (B9). Va a Railway, no a Vercel: en `c:\pagos-sorsabsa`, primero `npm test` (debe decir 5 de 5; si falla algo, no se sube), después `railway up` y `git push`. No necesita migración.
 - **diseno-sorsabsa**: estos documentos, con `npm version patch` y `git push --follow-tags`.
 
 ### A · Lo decide o lo hace Gina (no se puede programar)
 
 1. **Datos del emisor del comprobante.** Hoy el RUC es `9999999999001` y la ciudad «Quito»: son de relleno. Hace falta el RUC real del comité, su razón social y su dirección.
 2. **Cuenta bancaria del comité** en Configuración → Medios de pago. Sin ella, el propietario no sabe a dónde transferir.
-3. **Cobro con tarjeta real**: PayPhone en producción y Vercel de vuelta a **Pro** (Hobby no admite uso comercial, §2-bis). Si no, se lanza **solo con pagos manuales**. Ambas cosas cuestan dinero: decide Gina. Antes de cobrar con tarjeta real hay que corregir **B9** (B8 ya está).
+3. **Cobro con tarjeta real**: PayPhone en producción y Vercel de vuelta a **Pro** (Hobby no admite uso comercial, §2-bis). Si no, se lanza **solo con pagos manuales**. Ambas cosas cuestan dinero: decide Gina. Lo que había que corregir antes (B8, B9 y B11) ya está; entra con la subida del día.
 4. **Cuándo invitar a los propietarios.** Hay 71 con correo real; el cron envía 20 invitaciones por día (Hobby). Decidir la fecha de arranque.
 5. **Hotmail y Outlook**: marcar «No es correo no deseado» y agregar no-reply@auth.sorsabsa.com a los remitentes seguros. Conviene decírselo también a los propietarios en la invitación.
 6. **Clave propia de CondoManager para notificaciones.** La vieja tiene solo 11 caracteres.
@@ -157,12 +158,15 @@ Hecho el 25-dic y guardado solo en commits locales:
    - De paso: el aviso de pagos-sorsabsa ya no puede aprobar un pago manual que el comité no verificó.
    - Probado con rollback en el lote 046-114-014. La prueba quedó guardada (`condomanager/supabase/pruebas/confirmar_pago_tarjeta.sql`, 22 comprobaciones): dice «OK» con la corrección y «FALLA» con una versión que repite el defecto.
    - Nunca pasó en producción: el único pago es en efectivo, con un comprobante. La regla quedó en ARQUITECTURA-ECOSISTEMA §4-ter, «El aviso de "pago aprobado" llega DENTRO de la confirmación».
-9. ⏳ **pagos-sorsabsa: el mismo defecto de su lado, con las suscripciones** (visto el 25-dic leyendo `pagos-sorsabsa/lib/payphone.js`; no se ha reproducido).
-   - Su confirmación también mira el estado y después actúa. Si dos confirmaciones del mismo pago llegan a la vez (el regreso del navegador y el aviso directo de PayPhone), las dos lo dan por nuevo: la suscripción se extiende dos veces (dos meses por uno) y el producto recibe dos avisos. CondoManager ya ignora el segundo (B8).
-   - Corrección: la misma de B8. El pago pasa a aprobado solo si no lo estaba, y solo esa llamada extiende la suscripción y avisa.
-   - pagos-sorsabsa vive en Railway y se sube con `railway up`, no por Vercel.
-   - **No frena el lanzamiento con pagos manuales; se corrige antes de cobrar con tarjeta real (A3).**
+9. ✅ **pagos-sorsabsa: el mismo defecto de su lado, con las suscripciones** (pagos-sorsabsa `05edb11`, 25-dic; Gina dijo sí; sube con `railway up`, sin migración).
+   - Era: su confirmación miraba el estado y después actuaba. Si dos confirmaciones del mismo pago llegaban a la vez (el regreso del navegador y el aviso directo de PayPhone), las dos lo daban por nuevo: la suscripción se extendía dos veces (dos meses por uno) y el producto recibía dos avisos.
+   - Ahora: el pago pasa a aprobado solo si no lo estaba, y en la misma transacción se extiende la suscripción. Solo esa llamada avisa al producto. Un pago aprobado no vuelve a rechazado. Si extender la suscripción falla, el pago queda pendiente y se puede reintentar.
+   - Probado: `npm test` en pagos-sorsabsa, 5 pruebas; con el código anterior fallan 4. Y las mismas consultas en una base Postgres real, con rollback: un mes extendido por un pago, no dos.
 10. ✅ **Buscador de lotes con los textos del administrador** (condomanager `410b261`, 25-dic; Gina dijo sí). En Anular, Deuda Individual y Nuevo residente, cuando no encontraba el lote le decía al administrador «Revisa el código en tu escritura o en el pago del predio». Ahora dice «Ningún lote del comité coincide con…». El del propietario no cambia.
+11. ✅ **Un error de pagos-sorsabsa se tomaba como rechazo** (condomanager `0e8ae6e`, 25-dic; visto al corregir B9).
+   - Era: cuando pagos-sorsabsa fallaba, contestaba con un error (para que PayPhone no reintente). CondoManager lo leía como rechazo: marcaba el pago «rechazado» y al propietario le llegaba «pago rechazado», aunque PayPhone lo hubiera aprobado.
+   - Ahora: el pago queda como estaba y la página dice «Todavía no pudimos confirmar tu pago»: vuelve a cargarla en unos minutos y, antes de pagar otra vez, revisa «Mis Pagos». Si pagos-sorsabsa lo aprueba después, su aviso lo aplica.
+   - La regla quedó en ARQUITECTURA-ECOSISTEMA §4-ter, «Un error no es un rechazo».
 
 ### C · Después del lanzamiento
 
