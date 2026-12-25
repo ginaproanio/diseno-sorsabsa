@@ -44,7 +44,31 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Pago adelantado dentro de la vigencia de la tarifa**: el administrador registra «Tarifa vigente hasta» (ej.: octubre de 2027, cuando la asamblea puede revisar el valor) y el propietario adelanta solo hasta ese mes. La alícuota mensual se sigue generando aunque la vigencia termine (`6fe45ca`, `a8adac4`; GENERACION-DEUDAS §12).
 - **Vercel sin despliegues duplicados**: el robot del grafo (graphify) quedó apagado en los 9 repos, solo a mano. Su commit hacía que Vercel volviera a publicar el sitio en cada cambio (PENDIENTES-ECOSISTEMA §30).
 - **Domus**: quitado el comodín `*.domuscrm.app` de Vercel. Avisaba «mal configurado» porque el DNS está en Cloudflare. ecoinmobiliaria.domuscrm.app sigue registrada aparte y en línea. **⚠️ Domus se ofrece al público y su portada promete «tu web con subdominio propio se genera sola»: hoy una agencia nueva da error 525 hasta registrar su subdominio en Vercel** (probablemente ya pasaba con el comodín, que nunca tuvo certificado). Procedimiento y opciones en `domuscrm/webs/docs/DOMINIOS-Y-CERTIFICADOS.md`; pendiente en `PENDIENTE-NEGOCIO.md` §0. Resolver antes de vender a otra agencia.
-- Herramientas de comandos con sesión de Gina en esta computadora: **Vercel** (26-dic, permite cambiar claves y ajustes) y **gh** de GitHub (inicio de sesión abierto el 26-dic; falta que Gina lo autorice con el código).
+- Herramientas de comandos con sesión de Gina en esta computadora: **Vercel** (26-dic, permite cambiar claves y ajustes) y **gh** de GitHub (el código del 26-dic venció sin autorizarse; no hace falta para trabajar: git sube con el administrador de credenciales de Windows).
+- **Publicar un lote en EcoInmobiliaria desde CondoManager funciona de punta a punta** (26-dic, probado con 046-114-014 a $5.500). El propietario, en Mis unidades, elige «En venta» o «En arriendo», pone el precio y sube fotos. Al guardar se publica solo, con:
+  - ciudad y sector del comité;
+  - el punto del lote, con mapa en la ficha;
+  - el área del terreno;
+  - las fotos.
+- Commits:
+  - condomanager `9f31229` (sin ciudad de relleno) y `29d6f99` (ubicación y áreas);
+  - domuscrm `d0e6706` (webhook), `8711151` (mapa) y `ff4a949` (fotos de R2).
+- **Coordenadas de los lotes del Sector 46 cargadas en CondoManager.**
+  - Fuente: KML del mapa del comité (`capas con codigo`).
+  - 4.326 lotes con punto.
+  - 25 lotes quedaron sin punto, entre ellos 3 códigos con dos puntos distintos que no se cargaron: 046-001-001, 046-004-004 y 046-209-018.
+  - Lote a lote, el administrador puede completarlos.
+- Defecto de Domus corregido (`c51527a`): editar un inmueble **reemplazaba** sus atributos en vez de fusionarlos.
+  - Borraba el enlace con CondoManager, y la siguiente sincronización creó un duplicado.
+  - El duplicado quedó dado de baja (`deleted_at`, recuperable).
+  - El defecto también borraba características al editar desde el panel.
+- Plantilla pública de Domus arreglada (`861c82b`):
+  - faltaba el contenedor, así que todo quedaba pegado al borde;
+  - con una sola propiedad, la tarjeta ocupaba toda la pantalla;
+  - sin foto, la portada era un bloque azul del 85 % de la pantalla.
+- **Falta en el perfil de EcoInmobiliaria (lo llena la inmobiliaria):** logo, teléfono, WhatsApp y dirección. Sin eso el visitante no tiene cómo contactarla.
+  - Su plantilla guardada es `modern_grid`, que no existe, así que cae a «Editorial».
+  - Rediseño visual de las plantillas: pendiente de decisión de Gina.
 
 ## Pendiente para el 1-ene
 
