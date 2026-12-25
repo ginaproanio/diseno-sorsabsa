@@ -7,9 +7,12 @@ name: graphify
 # por correo — se acabó el "grafo dormido sin que nadie se entere".
 
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:   # permite re-disparar a mano desde la pestaña Actions
+  # APAGADO el 26-dic-2026 (decisión de Gina): el commit automático del grafo
+  # hacía que Vercel volviera a construir y publicar el sitio en cada cambio,
+  # duplicando despliegues y consumo. El grafo no se gana el puesto
+  # (diseno-sorsabsa/docs/PENDIENTES-ECOSISTEMA.md §30). Solo corre a mano.
+  # Para volver a encenderlo: agregar de nuevo «push: branches: [main]».
+  workflow_dispatch:
 
 # Una sola corrida por rama a la vez; cancela la anterior si llega un push nuevo.
 concurrency:
