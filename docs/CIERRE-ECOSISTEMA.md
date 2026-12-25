@@ -102,8 +102,9 @@ no hay garantía de que sigan los servicios ni sus datos.
   sitio de Altitud. El código está en GitHub (`ginaproanio/Altitudweb`, una
   app Vite); probablemente se puede mover a un hosting estático gratuito, pero
   no se verificó ni se tocó. **Decisión de Gina.**
-- **`SORSABSA-DATA` guarda los registros de pagos y suscripciones** (incluido
-  el pago real de $9 del 22-ago). No se respaldó: hace falta un `pg_dump` con
+- **`SORSABSA-DATA` guarda los registros de pagos y suscripciones** (eran de
+  prueba: Gina confirmó el 25-dic-2026 que nunca entró dinero real; el "pago
+  de $9 del 22-ago" fue con PayPhone en modo prueba). No se respaldó: hace falta un `pg_dump` con
   su cadena de conexión, que no se leyó desde la sesión.
 - `contenido-sorsabsa` tiene su propio Postgres. Según
   `ARQUITECTURA-ECOSISTEMA.md` no guarda los guiones; no se revisó su
@@ -120,6 +121,10 @@ no hay garantía de que sigan los servicios ni sus datos.
 4. **La llave de Resend no se revoca.**
 
 ---
+
+> **25-dic-2026 — `SORSABSA-DATA` se reactivó.** Gina pagó Railway (Hobby) y
+> `pagos-sorsabsa` volvió a correr con su base. Estado y detalle:
+> `ARQUITECTURA-ECOSISTEMA.md` §2-ter.
 
 ## 2 · Trabajo pericial real — no es software, no se archiva con él
 
@@ -142,8 +147,9 @@ Se deja escrito porque quien retome esto necesita saber qué no hay que rehacer.
 
 - **IoT** — el único producto con usuarios reales. El caso Miraflores (Arguello)
   se trabajó ahí y se entregó. Funcionó hasta la pausa de Supabase.
-- **Convertidor** — la única venta de punta a punta verificada: pago real de $9
-  el 22-ago, recibido y entregado (#24, #26).
+- **Convertidor** — el flujo de venta de punta a punta verificado: pago de $9
+  el 22-ago, recibido y entregado (#24, #26). **Corrección 25-dic-2026:** fue
+  con PayPhone en modo prueba, no dinero real (Gina).
 - **Portero central (`auth-sorsabsa` + `sorsabsa-identity`)** — un solo login
   para los seis productos, OIDC, probado con peticiones reales
   (`PLAN-DESOLDADO.md` Pasos 1 y 2).

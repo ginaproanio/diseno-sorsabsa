@@ -170,29 +170,50 @@ la web de Punta Blanca.
 
 ---
 
-## 2-ter. CondoManager sin cobro y sin motor de pagos (24-dic-2026) — TEMPORAL
+## 2-ter. pagos-sorsabsa de vuelta en Railway (25-dic-2026) — PayPhone en modo prueba
 
-**Hecho verificado.** `pagos-sorsabsa` ya no existe: la URL de Railway responde
-*"Application not found"* y `pagos.sorsabsa.com` no resuelve en DNS. Se perdió al
-cancelarse Railway (ver `CIERRE-ECOSISTEMA.md`; sus datos, incluido el pago real de
-$9 del 22-ago, no se respaldaron).
+**Historia corta.** El 24-dic se creyó que `pagos-sorsabsa` ya no existía (la URL
+respondía *"Application not found"*) y CondoManager pasó a `sin_cobro` en el
+portero. **Era falso a medias:** el proyecto `SORSABSA-DATA` seguía en Railway
+con sus tres servicios (`pagos-sorsabsa`, `notificaciones-sorsabsa`, `Postgres`)
+y el volumen de la base intacto; solo estaban sin desplegar por falta de pago.
+Gina pagó la factura pendiente (USD 19) y el plan Hobby el 25-dic.
 
-**Efecto que tenía.** El portero (`auth-sorsabsa`, `/api/entitlements`) es
-falla-cerrado: con CondoManager en `cobro: entidad`, todo residente o admin de
-condominio quedaba bloqueado con "no pudimos verificar tu cuenta". El superadmin
-entraba solo porque no tiene entidad.
+**Qué se hizo el 25-dic-2026 (verificado con peticiones reales):**
 
-**Decisión de Gina.** CondoManager pasa a `cobro: { modo: 'sin_cobro' }` en
-`auth-sorsabsa/src/lib/apps.ts`: es prueba de concepto y no se cobra.
+- `Postgres` redesplegado desde su imagen; recuperó la base sin errores.
+  Respaldo previo a cualquier cambio: `C:\respaldos\railway\pagos-sorsabsa_2026-12-25.sql`.
+- **Los datos eran de prueba** (Gina: *"nunca ingresó plata de verdad"*): se
+  borraron pagos, suscripciones y avisos. Se conservaron las 6 filas de
+  `productos`, que son configuración (a dónde avisar pagos y vencimientos).
+- `pagos-sorsabsa` desplegado con `railway up` (mismo dominio
+  `pagos-sorsabsa-production.up.railway.app`, así que CondoManager y el portero
+  no cambiaron de URL). Su `DATABASE_URL` apuntaba a un TCP proxy público que
+  desapareció al redesplegar la base: ahora es la **red interna**,
+  `${{Postgres.DATABASE_URL}}?options=-c%20search_path%3Dpagos` — privada, sin
+  costo de salida y estable ante reinicios.
+- `notificaciones-sorsabsa` **no** se levantó: CondoManager manda sus correos
+  directo por Resend.
+- Portero (`auth-sorsabsa/src/lib/apps.ts`): CondoManager vuelve a
+  `cobro: { modo: 'entidad', resolver: 'public.resolve_condominio_for_user' }`.
+- Cron diario de avisos (`pagos-sorsabsa/.github/workflows/avisos.yml`) reactivado.
+- **Periodo de gracia, nuevo** (`pagos-sorsabsa/migraciones/20261225_dias_gracia.sql`):
+  `productos.dias_gracia` — condomanager 7, el resto 0. Vencido el periodo, el
+  acceso sigue hasta `corte = periodo_fin + dias_gracia`; `entitlements`
+  responde `enGracia` y `corte`; el día que vence sale un aviso
+  `suscripcion_en_gracia` con la fecha de corte.
+- **PayPhone sigue en modo prueba** (la app CondoManager en PayPhone Developer):
+  se cobra con dinero de juguete para validar la integración.
 
-**Lo que sigue roto, a sabiendas.** En el panel superadmin de CondoManager
-(`/panel/superadmin/condominios/[id]`), "Activar Suscripción" y "Extender Demo"
-escriben en pagos-sorsabsa y fallan; el estado muestra "Vencido" cuando en
-realidad es "verificación no disponible". No usarlos hasta que exista el motor.
+**Fuente única del estado de suscripción en CondoManager:**
+`lib/pagos/estado-suscripcion.ts`. Las columnas `condominios.demo_expira` y
+`suscripcion_activa` ya no se leen ni se escriben desde ningún flujo (lo que
+`docs/PAGOS.md` decía desde julio y no era cierto: tres pantallas las seguían
+leyendo).
 
-**Cómo se revierte (al vender).** Levantar pagos-sorsabsa con su base; volver a
-`cobro: { modo: 'entidad', resolver: 'public.resolve_condominio_for_user' }`; en
-`entity-resolver.test.ts` sacar `condomanager` de la lista `sin_cobro`.
+**Ojo con el plan de Vercel.** El equipo está en Hobby (§2-bis), que no permite
+uso comercial. Con PayPhone en prueba no hay problema; **antes del primer cobro
+real hay que volver a Pro.**
 
 ---
 
