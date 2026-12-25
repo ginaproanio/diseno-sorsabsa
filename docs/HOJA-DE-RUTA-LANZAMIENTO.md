@@ -53,8 +53,8 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 5. **Hotmail y Outlook**: marcar «No es correo no deseado» y agregar no-reply@auth.sorsabsa.com a los remitentes seguros. Conviene decírselo también a los propietarios en la invitación.
 6. **Clave propia de CondoManager para notificaciones.** La vieja tiene solo 11 caracteres.
    - Hecho el 26-dic: la clave nueva (43 caracteres) está en Railway como `NOTIFICACIONES_API_KEY_CONDOMANAGER` (notificaciones-sorsabsa `38411de`). Comprobado: la nueva y la vieja responden 200.
-   - Falta Gina: en Vercel → condomanager → Settings → Environment Variables, cambiar el valor de `NOTIFICACIONES_API_KEY` por el del archivo `C:\Users\ginap\Desktop\clave-notificaciones-condomanager.txt` y volver a desplegar. Luego borrar ese archivo.
-   - Después: cuando ningún producto use la clave vieja, quitarla de Railway.
+   - Hecho el 26-dic: `NOTIFICACIONES_API_KEY` de Vercel (Production) cambiada a la clave nueva con la CLI de Vercel (ya instalada y con sesión de Gina; Vercel no deja leer el valor, solo confirma «Updated»), producción redesplegada y archivo del Escritorio borrado. La CLI pide aprobación humana para **borrar** variables; para cambiar el valor usar `vercel env update <NOMBRE> -e production`.
+   - Falta: comprobar la campana con un aviso real en la sesión de prueba de Gina; luego revisar qué otros productos usan la clave vieja antes de quitarla de Railway.
 7. Si se borra el pago de prueba y el comprobante n.º 1 para reiniciar la numeración (listar y confirmar antes de borrar).
 
 ### B · Desarrollo, en orden
