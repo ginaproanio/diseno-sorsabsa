@@ -261,13 +261,24 @@ esto — separar cuesta $20/mes reales y no hay apuro).
 ⚠️ **Restricción de orden, agregada 16-ago-2026 — leer antes del paso 2.**
 Probar el flujo con **un** condominio es seguro y es lo que este punto pide.
 Lo que NO se puede hacer todavía es subir el censo real de Punta Blanca: son
-5 condominios y ~120 personas con propiedades en más de uno, o sea el primer
+5 condominios y ~120 personas con propiedades en más de uno (cifras de
+ago-2026, CORREGIDAS abajo), o sea el primer
 caso real de una persona con dos filas en `perfiles`. Medido en el código el
 15-ago-2026, hay **60 `.single()` sobre `perfiles`** en CondoManager —
 `.single()` no devuelve la primera fila, **falla** con más de una, así que
 esos 60 lugares empiezan a dar error el día que exista el primer perfil
 doble. Las Fases 4 y 5 de [`PLAN-MULTI-CONDOMINIO.md`](PLAN-MULTI-CONDOMINIO.md)
 son las que los migran; hasta entonces, censo completo no.
+
+**Cifras reales, contadas el 25-dic-2026 sobre el listado de contribuyentes
+de los sectores 042 a 048** (no nombrar su origen en nada que salga):
+23.297 predios (042: 1.009 · 043: 1.902 · 044: 972 · 045: 7.114 · 046: 4.351
+· 047: 4.177 · 048: 3.772); 25.621 filas porque 1.516 predios tienen
+copropietarios; 8.744 contribuyentes distintos; 1.077 con más de un predio y
+**195 con predios en más de un sector** (el caso de perfil doble que bloquea
+el censo completo). 98 % trae identificación, solo 33 % trae correo. El código
+catastral completo tiene seis tramos (042-001-001-00-00-00); 81 códigos de
+nueve dígitos agrupan sub-predios (1.064 en total, propiedad horizontal).
 
 **Flujo mapeado 08-ago-2026** (grafo de graphify + código, no probado en vivo
 todavía):
@@ -1081,7 +1092,7 @@ prueba. No volver a preguntar por esto hasta que #15 se resuelva.
 ## 17. 🗄️ 🟡 Gobernanza de correo masivo por tenant (activación de residentes, alícuotas) — diseño acordado, infraestructura sin construir
 
 **Origen:** 09-ago-2026, discutiendo cómo activar los residentes precargados de
-Punta Blanca (censo real, ~3800). Gina identificó el riesgo correcto: si un
+Punta Blanca (censo real; la cifra «~3800» que decía aquí era errónea — ver la corrección del 25-dic-2026 en el punto 8). Gina identificó el riesgo correcto: si un
 admin manda un masivo (invitaciones, recordatorio de alícuotas) a una lista
 sucia, el rebote/queja daña la reputación de **todo el dominio compartido**
 (`auth.sorsabsa.com`, único verificado en Resend) — el reseteo de contraseña
