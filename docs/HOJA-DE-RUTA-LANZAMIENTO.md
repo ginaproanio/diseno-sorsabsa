@@ -61,7 +61,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 1. ✅ **Revertir un pago manual aprobado** (`360e379`): Reportes → Historial de Pagos → «Revertir». Las deudas vuelven a pendiente, el comprobante queda ANULADO y se avisa al propietario. Los pagos con tarjeta se devuelven en PayPhone.
 2. ✅ **Alícuota automática y tarifas reducidas** (`d01fa12`, `2a2636a`). Falta que el comité la configure: crear el rubro «Alícuota» ($5), activar la tercera edad ($3), poner el día de vencimiento y encender la generación automática.
-3. ⏳ **Pagar meses por adelantado**: el propietario elige cuántos meses. Incluye un descuento anual configurable, apagado en Sector 46.
+3. ✅ **Pagar meses por adelantado** (condomanager `6fe45ca`, 26-dic): Mis Pagos → «Pagar meses por adelantado», de 1 a 12 meses, cada uno a su tarifa; el cron no los duplica. Probado con rollback en el lote 046-114-014. El **descuento anual NO se construyó**: Sector 46 no lo tiene y, si un comité lo pide, hay que atarlo a pagar los 12 meses juntos (GENERACION-DEUDAS §12).
 4. ⏳ **Aviso de deuda «por vencer»**, antes del vencimiento.
 5. ⏳ **Foto del comprobante** en los pagos manuales. Necesita un cubo **privado** en R2 y sus variables en Vercel.
 6. ⏳ Recorrido completo del propietario en el navegador, con el lote de prueba de Gina (046-114-014): entrar → ver deuda → reportar pago → aprobación → comprobante → correo y campana.
