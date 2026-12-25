@@ -113,7 +113,7 @@ Hecho el 25-dic y guardado solo en commits locales:
 
 1. **Datos del emisor del comprobante.** Hoy el RUC es `9999999999001` y la ciudad «Quito»: son de relleno. Hace falta el RUC real del comité, su razón social y su dirección.
 2. **Cuenta bancaria del comité** en Configuración → Medios de pago. Sin ella, el propietario no sabe a dónde transferir.
-3. **Cobro con tarjeta real**: PayPhone en producción y Vercel de vuelta a **Pro** (Hobby no admite uso comercial, §2-bis). Si no, se lanza **solo con pagos manuales**. Ambas cosas cuestan dinero: decide Gina.
+3. **Cobro con tarjeta real**: PayPhone en producción y Vercel de vuelta a **Pro** (Hobby no admite uso comercial, §2-bis). Si no, se lanza **solo con pagos manuales**. Ambas cosas cuestan dinero: decide Gina. Antes de encender la tarjeta hay que corregir **B8**.
 4. **Cuándo invitar a los propietarios.** Hay 71 con correo real; el cron envía 20 invitaciones por día (Hobby). Decidir la fecha de arranque.
 5. **Hotmail y Outlook**: marcar «No es correo no deseado» y agregar no-reply@auth.sorsabsa.com a los remitentes seguros. Conviene decírselo también a los propietarios en la invitación.
 6. **Clave propia de CondoManager para notificaciones.** La vieja tiene solo 11 caracteres.
@@ -147,6 +147,13 @@ Hecho el 25-dic y guardado solo en commits locales:
      - regenerar una deuda ya no reemplaza lo que el propietario reportó y está en verificación (antes, al aprobar ese pago, el dinero no se aplicaba a ninguna deuda);
      - si un pago con tarjeta incluía una deuda ya anulada, el administrador recibe un aviso (antes solo quedaba en el registro del servidor).
    - Probado con rollback en el lote 046-114-014, y la pantalla con datos simulados.
+8. ⏳ **El pago con tarjeta se aplica dos veces** (visto el 25-dic leyendo el código; no se ha reproducido).
+   - Por qué: cuando el propietario vuelve de PayPhone, CondoManager le pide a pagos-sorsabsa que confirme. Antes de responder, pagos-sorsabsa avisa a CondoManager por su otra vía (`/api/webhooks/pagos-sorsabsa`), que aplica el pago. Después la primera vía lo aplica otra vez sin volver a mirar el estado (`condomanager/lib/pagos/adapters/payphone.adapter.ts`).
+   - Qué ve la gente: dos avisos «pago aprobado» y dos comprobantes para el mismo pago.
+   - Los pagos manuales no tienen el problema: la base revisa el estado antes de aprobar.
+   - No ha pasado: el único pago en producción es en efectivo, con un comprobante, y la prueba B6 no usa tarjeta.
+   - Que pase depende de que pagos-sorsabsa tenga activo el aviso a CondoManager, como dice su migración `20260822_productos_y_avisos.sql`; esa base no se revisó.
+   - **No frena el lanzamiento con pagos manuales; se corrige antes de encender la tarjeta (A3).**
 
 ### C · Después del lanzamiento
 
