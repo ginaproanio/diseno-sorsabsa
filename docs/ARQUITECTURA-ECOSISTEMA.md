@@ -163,6 +163,20 @@ minutos. El registro individual desde puntablancaecuador.com **no** depende del 
 (`condomanager.vip`, `auth.sorsabsa.com`), Supabase, URLs de redirección del SSO,
 la web de Punta Blanca.
 
+**Límite de despliegues y regla de subida (25-dic-2026).** En Hobby el equipo
+entero —todos los proyectos juntos— tiene un tope de 100 despliegues por día, y
+cada push a `main` de un repo conectado es un despliegue. El 25-dic se agotó dos
+veces y quedaron cambios terminados sin publicar: hasta las 09:57 lo gastaban
+sobre todo los commits automáticos del grafo (apagados ese día, ver
+`PENDIENTES-ECOSISTEMA.md` §30); después, subir cada commit por separado.
+**Regla de Gina (25-dic-2026): durante la sesión se hacen commits locales y se
+sube a `main` una sola vez, al cerrar la actualización del día** (un despliegue
+por proyecto); Gina valida en vivo después. Los cambios de base de datos
+(Supabase) y de Hostinger no pasan por Vercel: si el código nuevo depende de
+uno, se aplica junto con la subida. Si algo urgente rompe producción, se le
+pregunta antes de subir fuera de ese momento. Con Pro el tope es mucho mayor
+(decide Gina).
+
 **Cómo se revierte (cuando haya ingresos).**
 1. Pasar el equipo `sorsabsa` a Pro (Settings → Billing).
 2. Devolver el cron a `*/5 * * * *` en `condomanager/vercel.json`.
