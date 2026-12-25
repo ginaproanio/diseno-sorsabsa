@@ -36,7 +36,8 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Morosidad configurable** por el comité: días de gracia, interés diario y recordatorios automáticos (`0b66204`).
 - **Pagos manuales**: el propietario reporta una transferencia o un depósito y el administrador la verifica; el administrador registra el efectivo recibido. Probado en real con un pago de $10,07 y su comprobante n.º 1 (`de93fbb`, `49144eb`).
 - pagos-sorsabsa vuelto a levantar en Railway, con periodo de gracia de la suscripción (repo pagos-sorsabsa; §2-ter).
-- Campana: notificaciones-sorsabsa levantado en Railway (25-dic).
+- Campana: notificaciones-sorsabsa levantado en Railway (25-dic). Comprobado el 25-dic a las 13:40 UTC: crea y lista avisos. Se dejó un aviso de prueba en la campana de las dos cuentas de Gina.
+- Revertir un pago manual aprobado (`360e379`).
 - **Correos con un solo diseño**, asunto propio por aviso y remitente con el nombre del comité (`496bd75`).
 
 ## Pendiente para el 1-ene
@@ -48,11 +49,12 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 3. **Cobro con tarjeta real**: PayPhone en producción y Vercel de vuelta a **Pro** (Hobby no admite uso comercial, §2-bis). Si no, se lanza **solo con pagos manuales**. Ambas cosas cuestan dinero: decide Gina.
 4. **Cuándo invitar a los propietarios.** Hay 71 con correo real; el cron envía 20 invitaciones por día (Hobby). Decidir la fecha de arranque.
 5. **Hotmail y Outlook**: marcar «No es correo no deseado» y agregar no-reply@auth.sorsabsa.com a los remitentes seguros. Conviene decírselo también a los propietarios en la invitación.
-6. Si se borra el pago de prueba y el comprobante n.º 1 para reiniciar la numeración (listar y confirmar antes de borrar).
+6. **Rotar la clave del servicio de notificaciones** (`NOTIFICACIONES_API_KEY`): tiene solo 11 caracteres. Hay que cambiarla a la vez en Railway (notificaciones-sorsabsa) y en Vercel (CondoManager); Vercel no se puede tocar desde una sesión (403), así que la cambia Gina o se hace juntas.
+7. Si se borra el pago de prueba y el comprobante n.º 1 para reiniciar la numeración (listar y confirmar antes de borrar).
 
 ### B · Desarrollo, en orden
 
-1. ⏳ **Revertir un pago aprobado.** Hoy `api/pagos/reversar` responde 501. Es imprescindible: un error al registrar no se puede deshacer.
+1. ✅ **Revertir un pago manual aprobado** (`360e379`): Reportes → Historial de Pagos → «Revertir». Las deudas vuelven a pendiente, el comprobante queda ANULADO y se avisa al propietario. Los pagos con tarjeta se devuelven en PayPhone.
 2. ⏳ **Aviso de deuda «por vencer»**, antes del vencimiento.
 3. ⏳ **Deudas recurrentes**: la alícuota mensual sin generarla a mano cada mes.
 4. ⏳ **Foto del comprobante** en los pagos manuales. Necesita un cubo **privado** en R2 y sus variables en Vercel.
