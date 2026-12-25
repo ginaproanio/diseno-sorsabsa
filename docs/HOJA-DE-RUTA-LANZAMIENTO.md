@@ -111,7 +111,9 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 Hecho el 25-dic y guardado solo en commits locales:
 
-- **condomanager**: 9 commits (`391ae82`, `2d26b7a`, `6b05f49`, `39643b7`, `5f22392`, `eb6dbf7`, `f6b9c71`, `410b261`, `0e8ae6e`). **Primero se aplican las migraciones**, en este orden: `20261226180000_aviso_deuda_por_vencer`, `20261226190000_foto_comprobante_pago`, `20261226200000_anular_deuda` y `20261226210000_confirmar_pago_tarjeta`. Después de la cuarta se corre `condomanager/supabase/pruebas/confirmar_pago_tarjeta.sql` en el editor SQL: debe decir «OK»; si dice «FALLA», no se sube. Después se sube. Las cuatro sirven también con el código que está en línea: el código nuevo las necesita, el viejo no se rompe.
+- **condomanager**: 11 commits (`391ae82`, `2d26b7a`, `6b05f49`, `39643b7`, `5f22392`, `eb6dbf7`, `f6b9c71`, `410b261`, `0e8ae6e`, `cb680d1`, `c7ccdb8`). **Primero se aplican las migraciones**, en este orden: `20261226180000_aviso_deuda_por_vencer`, `20261226190000_foto_comprobante_pago`, `20261226200000_anular_deuda`, `20261226210000_confirmar_pago_tarjeta`, `20261226220000_modulos_una_autoridad` y `20261226230000_reservas_en_la_base`. Después de cada una de las tres últimas se corre su prueba en el editor SQL (están en `condomanager/supabase/pruebas/`): `confirmar_pago_tarjeta.sql` debe decir «OK», `modulos_activacion.sql` «OK … (26 comprobaciones)» y `reservas_en_la_base.sql` «OK … (24 comprobaciones)». Si alguna dice «FALLA», no se sube. Después se sube.
+  - Las seis sirven con el código que está en línea, salvo dos cosas que hoy nadie usa: activar un módulo desde el marketplace del comité y reservar (ningún comité tiene módulos activados).
+  - Al revés no: **si se sube el código sin la migración `20261226220000`, el menú del administrador y del propietario queda sin módulos.** Por eso las migraciones van primero.
 - **crm_inmobiliario**: `ac9cca9` (red de alianzas), `fd35ce1` (compartir con foto), `9f75a74` y `32aba8c` (documentos de Meta), `f175757` (publicar en Facebook e Instagram; su migración `20261225160000_social_display_name` **ya aplicada**, columna nueva y vacía), `50eddb9` (política de privacidad y página para eliminar datos; su migración `20261225170000_social_token_al_desconectar` **ya aplicada**) y `380894c` (documentos de Meta). Después de subir: comprobar que `https://domuscrm.app/privacidad` y `/eliminar-datos` abren. Con ellos entra también `229393c` (panel y favicon): se subió, pero no se desplegó porque el 25-dic se llegó al tope de Vercel. Domus en producción sigue en `9dbaa6a`, comprobado el 25-dic.
 - **pagos-sorsabsa**: `05edb11` (B9). Va a Railway, no a Vercel: en `c:\pagos-sorsabsa`, primero `npm test` (debe decir 5 de 5; si falla algo, no se sube), después `railway up` y `git push`. No necesita migración.
 - **diseno-sorsabsa**: estos documentos, con `npm version patch` y `git push --follow-tags`.
@@ -136,6 +138,18 @@ Hecho el 25-dic y guardado solo en commits locales:
    - cargar la variable `S3_BUCKET_COMPROBANTES` en Vercel (Production).
 
    Los hace Gina, o Claude si Gina abre la sesión de Cloudflare con `wrangler login` y da el visto bueno a cada paso: el token y la variable son configuración de seguridad.
+9. **Reservas de áreas con costo: cómo se pagan** (visto el 25-dic). Hoy una reserva de un área con costo queda «pago pendiente» para siempre: no hay cómo pagarla, y aprobarla no la marca pagada. Opciones:
+   - (a) que la reserva genere una deuda en Recaudación por el monto del área, y se pague por los canales de siempre;
+   - (b) cobro con tarjeta al reservar (depende de A3);
+   - (c) por ahora, no crear áreas con costo.
+
+   Detalle: `condomanager/docs/reservas.md` §7. Mientras no se decida, conviene no crear áreas con costo.
+10. **Firmas** (Gina lo preguntó el 25-dic). **No existe un módulo de firmas.** Lo que hay:
+    - la firma electrónica `.p12` en Configuración → Facturación, que firma los comprobantes electrónicos del SRI;
+    - en la ficha de cada residente, un campo «Firma electrónica» que guarda la imagen de su firma. Nada la usa todavía: ningún documento sale firmado con ella.
+
+    Si se quiere firmar actas u otros documentos dentro de CondoManager, es un módulo nuevo: hay que decidir qué se firma, quién firma y con qué (por ejemplo, FirmaEC).
+11. **Qué módulos se publican en el marketplace.** Hoy el comité ve solo **Reservas**. Contabilidad, Caja chica, RRHH y Visitantes están en borrador: no tienen pantallas listas. La prueba dura **30 días**, que es lo que dice el catálogo y lo que ya usaba el código; los documentos decían 15 y se corrigieron. Se cambia en Superadmin → Módulos.
 
 ### B · Desarrollo, en orden
 
@@ -169,6 +183,27 @@ Hecho el 25-dic y guardado solo en commits locales:
    - Era: cuando pagos-sorsabsa fallaba, contestaba con un error (para que PayPhone no reintente). CondoManager lo leía como rechazo: marcaba el pago «rechazado» y al propietario le llegaba «pago rechazado», aunque PayPhone lo hubiera aprobado.
    - Ahora: el pago queda como estaba y la página dice «Todavía no pudimos confirmar tu pago»: vuelve a cargarla en unos minutos y, antes de pagar otra vez, revisa «Mis Pagos». Si pagos-sorsabsa lo aprueba después, su aviso lo aplica.
    - La regla quedó en ARQUITECTURA-ECOSISTEMA §4-ter, «Un error no es un rechazo».
+12. ✅ **Módulos: una sola regla, y solo la base los activa** (condomanager `cb680d1`, 25-dic; Gina pidió revisar la activación, la desactivación y el marketplace; sube con su migración `20261226220000`).
+    - Era: la regla «¿el comité tiene este módulo?» estaba copiada en cinco lugares que no coincidían. El marketplace del comité mostraba una prueba vencida como activa, y el Centro de Reportes dejaba entrar con la prueba vencida. El marketplace del superadministrador fallaba siempre: escribía dos columnas que no existen. Y el administrador podía darse cualquier módulo gratis y para siempre escribiendo su fila desde el navegador, o reiniciar la prueba con «Desactivar» + «Activar».
+    - Ahora: una sola regla en la base (`situacion_modulo`) para el menú, los dos marketplaces, los reportes y el servidor.
+      - El comité activa la prueba una sola vez, y pausar no detiene el reloj.
+      - Cuando la prueba termina, el comité lo pide y CondoManager lo asigna como contratado desde su marketplace.
+      - CondoManager también puede retirarlo, y el comité no lo reactiva solo.
+    - De paso:
+      - los reportes de Caja chica, Reservas y Accesos (todavía no existen) dicen «Próximamente» en vez de abrir una página que no existe;
+      - el ingreso estimado del superadministrador cuenta solo módulos contratados, no pruebas.
+    - Probado con rollback: `condomanager/supabase/pruebas/modulos_activacion.sql`, 26 comprobaciones. Dice «OK» con la corrección, y «FALLA» con una versión que reinicia la prueba y con la base de hoy.
+    - Nunca pasó en producción: ningún comité tiene módulos activados.
+13. ✅ **Reservas: la reserva la crea y la cancela la base** (condomanager `c7ccdb8`, 25-dic; sube con su migración `20261226230000`, después de la de módulos).
+    - Era:
+      - desde el navegador, un residente podía crear su reserva ya aprobada y gratis en un área con costo, fuera de horario, encima de otra o en mantenimiento, y después cambiarle la fecha, el monto o el estado;
+      - dos pedidos del mismo horario a la vez quedaban los dos;
+      - cancelar daba la reserva por pasada cinco horas antes de que terminara (usaba la hora del servidor, no la de Ecuador);
+      - un doble clic en Aprobar o Rechazar mandaba dos avisos.
+    - Ahora: la base valida todo y crea la reserva con el área bloqueada. Cancela con la hora de Ecuador. Aprobar o rechazar dos veces responde «La reserva ya fue procesada.».
+    - Probado con rollback: `condomanager/supabase/pruebas/reservas_en_la_base.sql`, 24 comprobaciones. Dice «OK» con la corrección y «FALLA» con la base de hoy.
+    - Nunca pasó en producción: no hay áreas comunes ni reservas.
+    - Queda para Gina el pago de las áreas con costo (A9).
 
 ### C · Después del lanzamiento
 
