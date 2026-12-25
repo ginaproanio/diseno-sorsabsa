@@ -67,8 +67,15 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - con una sola propiedad, la tarjeta ocupaba toda la pantalla;
   - sin foto, la portada era un bloque azul del 85 % de la pantalla.
 - **Falta en el perfil de EcoInmobiliaria (lo llena la inmobiliaria):** logo, teléfono, WhatsApp y dirección. Sin eso el visitante no tiene cómo contactarla.
-  - Logo de Eco cargado el 25-dic (isotipo recortado de su letrero, en Storage de Domus). El teléfono y el WhatsApp de Eco quedan fuera **a propósito** hasta que Gina habilite la línea (25-dic); no cargar ninguno de los números viejos del Drive. Mientras tanto, los anuncios de CondoManager llevan el celular del propietario.
-- **Plantillas de Domus (25-dic):** catálogo único y nueva plantilla «Contemporánea» con estructura de portal (crm_inmobiliario `0befcb7`, `3593413`). Tiene barra de filtros, fichas horizontales y contacto directo con el propietario. **La elige el administrador de Eco** en Perfil → «Plantilla de tu web pública»; no se le asigna desde aquí. Vista previa: `/vista/contemporary`.
+  - Logo oficial horizontal de Eco cargado el 25-dic (en Storage de Domus); la cabecera de la web muestra solo el logo, sin repetir el nombre con otra letra (`b3c0427`). Favicon de Eco hecho del isotipo oficial (la casita con «ECO»), cargado en `branding.favicon_url`; se cambia desde Perfil → «Ícono de la pestaña (favicon)» (`229393c`). El teléfono y el WhatsApp de Eco quedan fuera **a propósito** hasta que Gina habilite la línea (25-dic); no cargar ninguno de los números viejos del Drive. Mientras tanto, los anuncios de CondoManager llevan el celular del propietario.
+- **Plantillas de Domus (25-dic):** catálogo único y nueva plantilla «Contemporánea» con estructura de portal (crm_inmobiliario `0befcb7`, `3593413`). Tiene barra de filtros, fichas horizontales y contacto directo con el propietario. **La elige el administrador de Eco** en Perfil → «Plantilla de tu web pública»; no se le asigna desde aquí. Gina eligió Contemporánea (en vivo). Vista previa de cualquiera: `/vista/<plantilla>`.
+  - Las otras tres rehechas con dirección de arte propia (`22dad8c`): Editorial (revista, portada a pantalla completa), Buscador (portal con buscador central y filtros laterales) y Minimalista (catálogo de galería). Revisadas en escritorio y celular con 1 y 4 inmuebles.
+  - En ningún título se parte el código predial en dos líneas (web y panel).
+  - Elegir plantilla o cambiar el perfil se ve al instante (antes tardaba hasta 5 min por la caché, `9dbaa6a`).
+  - El extracto de la descripción borraba todas las «s» («e critura»); corregido (`02e20f0`).
+- **El propietario que publica queda como cliente de Eco (25-dic):** condomanager `50949f4` + crm_inmobiliario `f55aae8`. Comprobado con el 046-114-014: aparece en Clientes como LEAD-00001 (Propietario · Vendedor), con nombre, correo y celular, ligado al inmueble. Nunca viaja la cédula. No envía correos ni avisos.
+- **Registro de propietarios (25-dic):** el lote se busca escribiendo el código (`46 114 14`, `046114014`…) en vez de elegirlo entre 4.300 (condomanager `9ee59e7`; también en el alta de residentes y en Recaudación individual).
+- **Vercel (plan gratuito):** el 25-dic se llegó al límite de 100 despliegues por día; se reanudó solo al liberarse la ventana de 24 h. Si vuelve a pasar: esperar, o Vercel Pro (decide Gina).
 - **Anuncio del propietario (25-dic):**
   - El título va por **código predial** y sin el nombre del comité: «Terreno de 250 m² en Punta Blanca · código predial 046-114-014» (condomanager `e1095b9`).
   - WhatsApp y llamada van al celular del propietario (`eea5a03`).
@@ -76,6 +83,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Panel de Domus (25-dic):**
   - La fila del inventario estaba rota: el selector de estado se comía la fila. Corregido de raíz (`9f3f9a4`).
   - Menú claro con el isotipo, decisión de Gina (`710c0f0`; marca en diseno-sorsabsa v0.1.68).
+  - El panel quedaba más ancho que la ventana (barra horizontal, menú escondido, «Nuevo inmueble» cortado): la columna principal se estiraba hasta el título más largo. Corregido para todas las páginas del panel (`229393c`).
 - **puntablancaecuador.com → Beneficios (25-dic):** banner «Publica gratis la venta de tu lote», con el logo oficial de EcoInmobiliaria y enlace al registro de propietarios. Se quitaron los espacios vacíos de la página. Respaldo previo en el hosting: `~/respaldos/beneficios-4635-2026-12-25.html`.
 
 ## Pendiente para el 1-ene
