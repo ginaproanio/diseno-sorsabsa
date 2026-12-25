@@ -59,7 +59,12 @@ export const BRANDS: Record<string, BrandConfig> = {
       // (Se oscureció a #0d7d72 el 26 jul 2026 y se revirtió el mismo día: la
       // identidad manda, la accesibilidad se resuelve con el token.)
       accent: '#1db4a5',
-      // (sin `sidebar`: el menú hereda `primary` → menú y franjas del MISMO color)
+      // Menú del panel CLARO (decisión de Gina, 25-dic-2026: el azul fuerte con
+      // «CRM» turquesa sobre azul «golpea» al interactuar). Se queda el
+      // isotipo; el menú es blanco con texto `text`, el azul (`primary`) queda
+      // para la opción activa y los botones principales, y el turquesa solo
+      // para íconos — nunca como texto sobre azul. Lo aplica el panel de
+      // DomusCRM (webs/src/app/globals.css, .ad-sidebar); `sidebar` no se usa.
       secondary: '#e0edff',
       surface: '#FFFFFF',
       background: '#f6f8fc',
