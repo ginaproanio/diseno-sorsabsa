@@ -55,6 +55,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
    - Hecho el 26-dic: la clave nueva (43 caracteres) está en Railway como `NOTIFICACIONES_API_KEY_CONDOMANAGER` (notificaciones-sorsabsa `38411de`). Comprobado: la nueva y la vieja responden 200.
    - Hecho el 26-dic: `NOTIFICACIONES_API_KEY` de Vercel (Production) cambiada a la clave nueva con la CLI de Vercel (ya instalada y con sesión de Gina; Vercel no deja leer el valor, solo confirma «Updated»), producción redesplegada y archivo del Escritorio borrado. La CLI pide aprobación humana para **borrar** variables; para cambiar el valor usar `vercel env update <NOMBRE> -e production`.
    - Falta: comprobar la campana con un aviso real en la sesión de prueba de Gina; luego revisar qué otros productos usan la clave vieja antes de quitarla de Railway.
+   - Hecho el 25-dic (DomusCRM): **la campana de DomusCRM nunca llamaba al servicio** — los registros de Vercel decían `NOTIFICACIONES_API_URL/KEY no configuradas` en cada carga. Ahora tiene clave propia: `NOTIFICACIONES_API_KEY_DOMUSCRM` (64 caracteres) en Railway (notificaciones-sorsabsa `be24718`, desplegado), y `NOTIFICACIONES_API_URL` + `NOTIFICACIONES_API_KEY` cargadas con la CLI en Vercel (Production y Preview), producción redesplegada. Comprobado con la cuenta de EcoInmobiliaria: `/api/notifications` → 200. **La clave vieja (corta) ya solo la usa JustiRed**, que está archivado.
 7. Si se borra el pago de prueba y el comprobante n.º 1 para reiniciar la numeración (listar y confirmar antes de borrar).
 
 ### B · Desarrollo, en orden
@@ -76,5 +77,13 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 ## Lo que NO entra en esta hoja de ruta
 
-Los demás productos (JustiRed, agente24siete, Convertidor, DomusCRM, IoT)
+Los demás productos (JustiRed, agente24siete, Convertidor, IoT)
 siguen archivados (`CIERRE-ECOSISTEMA.md`). No se retoman sin decisión de Gina.
+
+**DomusCRM se retomó el 25-dic-2026, con un solo cliente: EcoInmobiliaria**
+(`eco.ec@outlook.com`, dueña activa; empresa `35100d3c-…`). Gratis mientras
+Vercel siga en Hobby: suscripción de prueba en pagos-sorsabsa hasta el
+**25-mar-2027** (extenderla o cobrar antes de esa fecha; cobrar exige volver a
+Pro). Ingreso, panel y campana probados en vivo. Pendiente: que Gina cambie la
+contraseña temporal; las 2 pruebas rotas de «Opciones de publicación»
+(PortalPublish), que coinciden con un desajuste visual en esa sección.
