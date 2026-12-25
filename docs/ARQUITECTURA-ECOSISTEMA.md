@@ -135,7 +135,7 @@ cruce (todo vertical depende de cada transversal), no de jerarquía.
 
 ---
 
-## 2-bis. CondoManager en la cuenta gratuita de Vercel (24-dic-2026) — TEMPORAL
+## 2-bis. El equipo Vercel en plan Hobby (24-dic-2026) — TEMPORAL
 
 **Qué pasó.** El equipo Vercel `sorsabsa` (`team_3QUwVfUlS7iLz3gECyhpqI7Z`) quedó
 **suspendido** ("Paused"): la suscripción Pro figura *Canceled* desde que Gina dejó
@@ -144,11 +144,14 @@ el 24-dic — pero pagarla **no reactiva** la suscripción. Todos los dominios d
 equipo responden **402**.
 
 **Decisión de Gina (24-dic-2026).** CondoManager es la prueba de concepto de Punta
-Blanca y **todavía no se vende**, así que no se paga Pro: se mueven **solo**
-`condomanager` y `auth-sorsabsa` (el SSO, sin el cual CondoManager no tiene login) a
-la **cuenta personal Hobby** de Gina. Hobby es para uso no comercial; una prueba de
-concepto sin cobro cabe. Los otros cinco proyectos (legaltech, showcase, domuscrm,
-convertidor, agente24siete) **se quedan pausados en el equipo**, sin tocarlos.
+Blanca y **todavía no se vende**, así que no se paga Pro. No había otra cuenta a la
+cual transferir: `sorsabsa` ES la cuenta personal de Gina (por eso el slug
+`ginaproanio76-gmailcoms-projects`), pasada a Pro y renombrada. Billing solo ofrecía
+"Reactivate Plan"; el **asistente de Soporte de Vercel** (vercel.com/help) ofreció
+"Move to Hobby" y el equipo **completo** quedó en **Hobby** el 24-dic-2026, sin
+transferir nada: proyectos, dominios y variables de entorno siguen donde estaban, y
+`condomanager.vip` y `auth.sorsabsa.com` volvieron a responder 200. Hobby es para uso
+no comercial; una prueba de concepto sin cobro cabe. Hobby admite un solo miembro.
 
 **Qué cambió en el código.** Una sola cosa: el cron
 `/api/cron/procesar-activaciones-masivas` de `condomanager/vercel.json` pasó de
@@ -158,13 +161,12 @@ minutos. El registro individual desde puntablancaecuador.com **no** depende del 
 
 **Qué NO cambia.** Repos (GitHub personal `ginaproanio/*`), dominios
 (`condomanager.vip`, `auth.sorsabsa.com`), Supabase, URLs de redirección del SSO,
-la web de Punta Blanca. Al transferir, verificar que lleguen todas las variables
-de entorno (Supabase app + identity, Resend, `PAGOS_API_URL`, `CRON_SECRET`).
+la web de Punta Blanca.
 
 **Cómo se revierte (cuando haya ingresos).**
-1. Reactivar Pro en el equipo `sorsabsa` ("Reactivate Pro").
-2. Transferir `condomanager` y `auth-sorsabsa` de vuelta al equipo.
-3. Devolver el cron a `*/5 * * * *` en `condomanager/vercel.json`.
+1. Pasar el equipo `sorsabsa` a Pro (Settings → Billing).
+2. Devolver el cron a `*/5 * * * *` en `condomanager/vercel.json`.
+3. Volver a invitar a los miembros, si los hubiera.
 
 ---
 
