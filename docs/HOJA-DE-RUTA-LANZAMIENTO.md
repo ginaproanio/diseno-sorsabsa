@@ -84,6 +84,13 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - La fila del inventario estaba rota: el selector de estado se comía la fila. Corregido de raíz (`9f3f9a4`).
   - Menú claro con el isotipo, decisión de Gina (`710c0f0`; marca en diseno-sorsabsa v0.1.68).
   - El panel quedaba más ancho que la ventana (barra horizontal, menú escondido, «Nuevo inmueble» cortado): la columna principal se estiraba hasta el título más largo. Corregido para todas las páginas del panel (`229393c`).
+- **Red de alianzas de Domus (25-dic, plan A aprobado por Gina; crm_inmobiliario `ac9cca9`, sin subir):**
+  - Perfil → Provincia y Ciudad de la agencia; el Directorio filtra por país, provincia y ciudad. Migración `20261225150000_ubicacion_agencia.sql` **ya aplicada** (columna nueva y vacía, no afecta lo que está en línea).
+  - «Mis alianzas» separa Recibidas (Aceptar/Rechazar) de Enviadas (Cancelar solicitud); un mensaje por tarjeta; el Buscador muestra la ciudad y no un código.
+  - Probado de punta a punta con las reglas de seguridad de la app dentro de una transacción deshecha (ROLLBACK): no quedó ningún dato de prueba. Detalle en `domuscrm/webs/docs/PENDIENTE-NEGOCIO.md` §3.
+  - **La red no sirve hasta que entre una segunda inmobiliaria**: Eco es la única.
+  - **Decide Gina:** Eco está en «Comparto todas mis propiedades», lo que manda a las aliadas los lotes de los propietarios de CondoManager con 50 % de comisión ofrecida. Recomendado: «Solo las que marque en cada inmueble».
+  - **Decide Gina:** redes sociales (plan B). Hoy solo se comparte a mano (WhatsApp, Facebook, Instagram copia el texto). Publicar solo en la página de Eco exige una app de Meta revisada por Meta: nada creado.
 - **puntablancaecuador.com → Beneficios (25-dic):** banner «Publica gratis la venta de tu lote», con el logo oficial de EcoInmobiliaria y enlace al registro de propietarios. Se quitaron los espacios vacíos de la página. Respaldo previo en el hosting: `~/respaldos/beneficios-4635-2026-12-25.html`.
 
 ## Pendiente para el 1-ene
