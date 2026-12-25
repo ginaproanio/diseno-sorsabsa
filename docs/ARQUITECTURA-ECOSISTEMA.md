@@ -170,6 +170,32 @@ la web de Punta Blanca.
 
 ---
 
+## 2-ter. CondoManager sin cobro y sin motor de pagos (24-dic-2026) — TEMPORAL
+
+**Hecho verificado.** `pagos-sorsabsa` ya no existe: la URL de Railway responde
+*"Application not found"* y `pagos.sorsabsa.com` no resuelve en DNS. Se perdió al
+cancelarse Railway (ver `CIERRE-ECOSISTEMA.md`; sus datos, incluido el pago real de
+$9 del 22-ago, no se respaldaron).
+
+**Efecto que tenía.** El portero (`auth-sorsabsa`, `/api/entitlements`) es
+falla-cerrado: con CondoManager en `cobro: entidad`, todo residente o admin de
+condominio quedaba bloqueado con "no pudimos verificar tu cuenta". El superadmin
+entraba solo porque no tiene entidad.
+
+**Decisión de Gina.** CondoManager pasa a `cobro: { modo: 'sin_cobro' }` en
+`auth-sorsabsa/src/lib/apps.ts`: es prueba de concepto y no se cobra.
+
+**Lo que sigue roto, a sabiendas.** En el panel superadmin de CondoManager
+(`/panel/superadmin/condominios/[id]`), "Activar Suscripción" y "Extender Demo"
+escriben en pagos-sorsabsa y fallan; el estado muestra "Vencido" cuando en
+realidad es "verificación no disponible". No usarlos hasta que exista el motor.
+
+**Cómo se revierte (al vender).** Levantar pagos-sorsabsa con su base; volver a
+`cobro: { modo: 'entidad', resolver: 'public.resolve_condominio_for_user' }`; en
+`entity-resolver.test.ts` sacar `condomanager` de la lista `sin_cobro`.
+
+---
+
 ## 2. Los dos planos
 
 El ecosistema necesita **dos** tipos de plataforma. Hoy solo existe uno, y ese
