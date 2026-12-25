@@ -96,7 +96,11 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - Inventario → Compartir → «Instagram (foto y texto)». En el celular abre la hoja de compartir con la foto y el texto; en la computadora descarga la foto y copia el texto. Probado en computadora; **en el celular lo valida Gina al cierre**.
   - «Copiar enlace» de la ficha.
   - Los avisos de éxito del panel salían en rojo, como errores; ahora salen en verde.
-- **Publicar solo en la página de Eco (Facebook e Instagram) — Gina dijo sí, falta su paso:** no hace falta la revisión de Meta porque Domus tiene un solo cliente. Gina crea la app en developers.facebook.com siguiendo `domuscrm/webs/docs/META-REDES-SOCIALES.md` y avisa «listo». Recién ahí se construye «Conectar Facebook e Instagram» y «Publicar». La primera publicación real va solo con su «sí».
+- **Publicar en Facebook e Instagram de Eco (25-dic; crm_inmobiliario `f175757`, sin subir) — construido, falta la primera prueba real:**
+  - App de Meta **DomusCRM** creada en el portafolio Sorsabsa Servicios, sin revisión de Meta (Domus tiene un solo cliente). Configuración de inicio de sesión «Publicar en redes». En Vercel están las 4 variables (`META_APP_SECRET` la cargó Gina).
+  - Perfil → «Publicar en Facebook e Instagram»: conectar la página de Eco y elegirla en la misma tarjeta. Inventario → Compartir → «Publicar en tus redes»: foto, texto editable, confirmación en línea e historial con enlace.
+  - Probado en local con las respuestas de Meta simuladas (capturas). **La conexión real se prueba después de la subida del día**: Gina entra al panel de Eco y conecta con **su** cuenta de Facebook (la que tiene rol en la app). **La primera publicación real va solo con su «sí».** Pasos en `domuscrm/webs/docs/META-REDES-SOCIALES.md`.
+  - De paso, corregido en todo el panel: los botones `<Button>` salían sin color (el reinicio de estilos les ganaba), y las casillas y opciones se estiraban a todo el ancho.
 - **puntablancaecuador.com → Beneficios (25-dic):** banner «Publica gratis la venta de tu lote», con el logo oficial de EcoInmobiliaria y enlace al registro de propietarios. Se quitaron los espacios vacíos de la página. Respaldo previo en el hosting: `~/respaldos/beneficios-4635-2026-12-25.html`.
 
 ## Pendiente para el 1-ene
@@ -106,7 +110,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 Hecho el 25-dic y guardado solo en commits locales:
 
 - **condomanager**: 6 commits (`391ae82`, `2d26b7a`, `6b05f49`, `39643b7`, `5f22392`, `eb6dbf7`). **Primero se aplican las migraciones**, en este orden: `20261226180000_aviso_deuda_por_vencer`, `20261226190000_foto_comprobante_pago` y `20261226200000_anular_deuda`. Después se sube. Las tres sirven también con el código que está en línea: el código nuevo las necesita, el viejo no se rompe.
-- **crm_inmobiliario**: `ac9cca9` (red de alianzas). Con él entra también `229393c` (panel y favicon): se subió, pero no se desplegó porque el 25-dic se llegó al tope de Vercel. Domus en producción sigue en `9dbaa6a`, comprobado el 25-dic.
+- **crm_inmobiliario**: `ac9cca9` (red de alianzas), `fd35ce1` (compartir con foto), `9f75a74` y `32aba8c` (documentos de Meta), `f175757` (publicar en Facebook e Instagram; su migración `20261225160000_social_display_name` **ya aplicada**, columna nueva y vacía). Con ellos entra también `229393c` (panel y favicon): se subió, pero no se desplegó porque el 25-dic se llegó al tope de Vercel. Domus en producción sigue en `9dbaa6a`, comprobado el 25-dic.
 - **diseno-sorsabsa**: estos documentos, con `npm version patch` y `git push --follow-tags`.
 
 ### A · Lo decide o lo hace Gina (no se puede programar)
