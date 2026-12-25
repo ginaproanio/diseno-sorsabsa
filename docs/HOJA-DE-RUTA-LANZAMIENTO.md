@@ -67,8 +67,16 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - con una sola propiedad, la tarjeta ocupaba toda la pantalla;
   - sin foto, la portada era un bloque azul del 85 % de la pantalla.
 - **Falta en el perfil de EcoInmobiliaria (lo llena la inmobiliaria):** logo, teléfono, WhatsApp y dirección. Sin eso el visitante no tiene cómo contactarla.
-  - Su plantilla guardada es `modern_grid`, que no existe, así que cae a «Editorial».
-  - Rediseño visual de las plantillas: pendiente de decisión de Gina.
+  - Logo de Eco cargado el 25-dic (isotipo recortado de su letrero, en Storage de Domus). Siguen faltando teléfono, WhatsApp y dirección: en el Drive aparecen tres números distintos, así que Gina debe decir cuál es.
+- **Plantillas de Domus (25-dic):** catálogo único y nueva plantilla «Contemporánea» con estructura de portal (crm_inmobiliario `0befcb7`, `3593413`). Tiene barra de filtros, fichas horizontales y contacto directo con el propietario. **La elige el administrador de Eco** en Perfil → «Plantilla de tu web pública»; no se le asigna desde aquí. Vista previa: `/vista/contemporary`.
+- **Anuncio del propietario (25-dic):**
+  - El título va por **código predial** y sin el nombre del comité: «Terreno de 250 m² en Punta Blanca · código predial 046-114-014» (condomanager `e1095b9`).
+  - WhatsApp y llamada van al celular del propietario (`eea5a03`).
+  - Editar la descripción, el precio o el área republica el anuncio.
+- **Panel de Domus (25-dic):**
+  - La fila del inventario estaba rota: el selector de estado se comía la fila. Corregido de raíz (`9f3f9a4`).
+  - Menú claro con el isotipo, decisión de Gina (`710c0f0`; marca en diseno-sorsabsa v0.1.68).
+- **puntablancaecuador.com → Beneficios (25-dic):** banner «Publica gratis la venta de tu lote», con el logo oficial de EcoInmobiliaria y enlace al registro de propietarios. Se quitaron los espacios vacíos de la página. Respaldo previo en el hosting: `~/respaldos/beneficios-4635-2026-12-25.html`.
 
 ## Pendiente para el 1-ene
 
