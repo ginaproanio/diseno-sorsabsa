@@ -105,7 +105,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 Hecho el 25-dic y guardado solo en commits locales:
 
-- **condomanager**: 5 commits (`391ae82`, `2d26b7a`, `6b05f49`, `39643b7`, `5f22392`). **Primero se aplican las migraciones** `20261226180000_aviso_deuda_por_vencer` y `20261226190000_foto_comprobante_pago`, y después se sube. Las dos sirven también con el código que está en línea: el código nuevo las necesita, el viejo no se rompe.
+- **condomanager**: 6 commits (`391ae82`, `2d26b7a`, `6b05f49`, `39643b7`, `5f22392`, `eb6dbf7`). **Primero se aplican las migraciones**, en este orden: `20261226180000_aviso_deuda_por_vencer`, `20261226190000_foto_comprobante_pago` y `20261226200000_anular_deuda`. Después se sube. Las tres sirven también con el código que está en línea: el código nuevo las necesita, el viejo no se rompe.
 - **crm_inmobiliario**: `ac9cca9` (red de alianzas). Con él entra también `229393c` (panel y favicon): se subió, pero no se desplegó porque el 25-dic se llegó al tope de Vercel. Domus en producción sigue en `9dbaa6a`, comprobado el 25-dic.
 - **diseno-sorsabsa**: estos documentos, con `npm version patch` y `git push --follow-tags`.
 
@@ -137,8 +137,16 @@ Hecho el 25-dic y guardado solo en commits locales:
 3. ✅ **Pagar meses por adelantado** (condomanager `6fe45ca`, 25-dic): Mis Pagos → «Pagar meses por adelantado», de 1 a 12 meses, cada uno a su tarifa; el cron no los duplica. Solo hasta diciembre del año que el comité habilita en Parametrización → Alícuota (`2a9a4de`): Sector 46 = 2027, no 2028. Probado con rollback en el lote 046-114-014. El **descuento anual NO se construyó**: Sector 46 no lo tiene y, si un comité lo pide, hay que atarlo a pagar los 12 meses juntos (GENERACION-DEUDAS §12).
 4. ✅ **Aviso de deuda «por vencer»** (condomanager `391ae82`, 25-dic; en local, sube con su migración `20261226180000`). En Parametrización → Morosidad → «Antes del vencimiento», el comité elige si avisa y con cuántos días de anticipación (de 0 a 30). El aviso sale una vez por deuda, a las 8:00, agrupado por persona. Ni este aviso ni el recordatorio de mora le cobran al propietario lo que ya reportó y está en verificación. Probado con rollback: la ventana de días, que salga una sola vez y que no avise lo que está en verificación. El monto se escribe igual que en Mis Pagos («$1.00», `39643b7`).
 5. ✅ **Foto del comprobante** en los pagos manuales (condomanager `6b05f49`, 25-dic; en local, sube con su migración `20261226190000`). El propietario puede adjuntarla al reportar (JPG, PNG, WEBP o PDF, hasta 10 MB). El comité la abre desde «Pagos por verificar». Se guarda en un cubo **privado** de R2 y se abre con enlaces de 5 minutos. **Se enciende con el punto A8**; mientras tanto la pantalla no muestra el campo y lo demás funciona igual.
-6. ⏳ **Recorrido completo del propietario, lo prueba Gina después de la subida.** La lista paso a paso, con qué tocar y qué debe aparecer, está en `condomanager/docs/PRUEBA-RECORRIDO-PROPIETARIO.md`: lote 046-114-014, con sus dos cuentas (administradora y propietaria). Recorre entrar → ver deuda → reportar pago → aprobación → comprobante → correo y campana.
-7. ⏳ **Anular una deuda generada por error** (falta encontrada el 25-dic). Hoy no hay botón para anularla: solo se puede reemplazar, generándola otra vez con el mismo rubro y período. Si el comité carga una deuda al lote equivocado, no tiene cómo quitarla. **Decide Gina** si se construye antes del 1-ene.
+6. ⏳ **Recorrido completo del propietario, lo prueba Gina después de la subida.** La lista paso a paso, con qué tocar y qué debe aparecer, está en `condomanager/docs/PRUEBA-RECORRIDO-PROPIETARIO.md`: lote 046-114-014, con sus dos cuentas (administradora y propietaria). Recorre entrar → ver deuda → reportar pago → aprobación → comprobante → correo y campana. La parte opcional del rechazo termina anulando esa deuda de prueba (pasos 10 y 11).
+7. ✅ **Anular una deuda generada por error** (condomanager `eb6dbf7`, 25-dic; Gina dijo sí; en local, sube con su migración `20261226200000`).
+   - Dónde: Gestión de Recaudación → «Anular», en cada deuda con algo pendiente. Se anula a un lote o a todos los que la deben, con motivo; el propietario con cuenta recibe el aviso.
+   - Qué queda: la deuda no se borra; queda «anulada», con quién, cuándo y por qué.
+   - Qué no se anula: lo pagado (para eso está «Revertir») ni lo que está en «Pagos por verificar».
+   - No vuelve sola: ni la alícuota automática, ni el pago por adelantado, ni la masiva «para todas» se la vuelven a crear. Para cobrarla otra vez se usa Deuda Individual, que lo advierte antes.
+   - Dos fallas corregidas de paso:
+     - regenerar una deuda ya no reemplaza lo que el propietario reportó y está en verificación (antes, al aprobar ese pago, el dinero no se aplicaba a ninguna deuda);
+     - si un pago con tarjeta incluía una deuda ya anulada, el administrador recibe un aviso (antes solo quedaba en el registro del servidor).
+   - Probado con rollback en el lote 046-114-014, y la pantalla con datos simulados.
 
 ### C · Después del lanzamiento
 
