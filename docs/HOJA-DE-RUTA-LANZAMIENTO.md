@@ -90,8 +90,12 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - «Mis alianzas» separa Recibidas (Aceptar/Rechazar) de Enviadas (Cancelar solicitud); un mensaje por tarjeta; el Buscador muestra la ciudad y no un código.
   - Probado de punta a punta con las reglas de seguridad de la app dentro de una transacción deshecha (ROLLBACK): no quedó ningún dato de prueba. Detalle en `domuscrm/webs/docs/PENDIENTE-NEGOCIO.md` §3.
   - **La red no sirve hasta que entre una segunda inmobiliaria**: Eco es la única.
-  - **Decide Gina:** Eco está en «Comparto todas mis propiedades», lo que manda a las aliadas los lotes de los propietarios de CondoManager con 50 % de comisión ofrecida. Recomendado: «Solo las que marque en cada inmueble».
-  - **Decide Gina:** redes sociales (plan B). Hoy solo se comparte a mano (WhatsApp, Facebook, Instagram copia el texto). Publicar solo en la página de Eco exige una app de Meta revisada por Meta: nada creado.
+  - **Decidido por Gina:** Eco pasó a «Solo las que marque en cada inmueble» (cambiado en la base el 25-dic). Los lotes de los propietarios de CondoManager ya no van solos a las aliadas.
+- **Compartir en redes de Domus (25-dic; crm_inmobiliario `fd35ce1`, sin subir):**
+  - Inventario → Compartir → «Instagram (foto y texto)». En el celular abre la hoja de compartir con la foto y el texto; en la computadora descarga la foto y copia el texto. Probado en computadora; **en el celular lo valida Gina al cierre**.
+  - «Copiar enlace» de la ficha.
+  - Los avisos de éxito del panel salían en rojo, como errores; ahora salen en verde.
+- **Publicar solo en la página de Eco (Facebook e Instagram) — Gina dijo sí, falta su paso:** no hace falta la revisión de Meta porque Domus tiene un solo cliente. Gina crea la app en developers.facebook.com siguiendo `domuscrm/webs/docs/META-REDES-SOCIALES.md` y avisa «listo». Recién ahí se construye «Conectar Facebook e Instagram» y «Publicar». La primera publicación real va solo con su «sí».
 - **puntablancaecuador.com → Beneficios (25-dic):** banner «Publica gratis la venta de tu lote», con el logo oficial de EcoInmobiliaria y enlace al registro de propietarios. Se quitaron los espacios vacíos de la página. Respaldo previo en el hosting: `~/respaldos/beneficios-4635-2026-12-25.html`.
 
 ## Pendiente para el 1-ene
