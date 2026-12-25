@@ -135,6 +135,39 @@ cruce (todo vertical depende de cada transversal), no de jerarquía.
 
 ---
 
+## 2-bis. CondoManager en la cuenta gratuita de Vercel (24-dic-2026) — TEMPORAL
+
+**Qué pasó.** El equipo Vercel `sorsabsa` (`team_3QUwVfUlS7iLz3gECyhpqI7Z`) quedó
+**suspendido** ("Paused"): la suscripción Pro figura *Canceled* desde que Gina dejó
+de pagar (ver `CIERRE-ECOSISTEMA.md`). No hay deuda — la factura de octubre se pagó
+el 24-dic — pero pagarla **no reactiva** la suscripción. Todos los dominios del
+equipo responden **402**.
+
+**Decisión de Gina (24-dic-2026).** CondoManager es la prueba de concepto de Punta
+Blanca y **todavía no se vende**, así que no se paga Pro: se mueven **solo**
+`condomanager` y `auth-sorsabsa` (el SSO, sin el cual CondoManager no tiene login) a
+la **cuenta personal Hobby** de Gina. Hobby es para uso no comercial; una prueba de
+concepto sin cobro cabe. Los otros cinco proyectos (legaltech, showcase, domuscrm,
+convertidor, agente24siete) **se quedan pausados en el equipo**, sin tocarlos.
+
+**Qué cambió en el código.** Una sola cosa: el cron
+`/api/cron/procesar-activaciones-masivas` de `condomanager/vercel.json` pasó de
+`*/5 * * * *` a `0 9 * * *` (Hobby solo admite crons diarios). Efecto: las
+activaciones masivas por censo salen **20 por día** (LOTE=20) en vez de 20 cada 5
+minutos. El registro individual desde puntablancaecuador.com **no** depende del cron.
+
+**Qué NO cambia.** Repos (GitHub personal `ginaproanio/*`), dominios
+(`condomanager.vip`, `auth.sorsabsa.com`), Supabase, URLs de redirección del SSO,
+la web de Punta Blanca. Al transferir, verificar que lleguen todas las variables
+de entorno (Supabase app + identity, Resend, `PAGOS_API_URL`, `CRON_SECRET`).
+
+**Cómo se revierte (cuando haya ingresos).**
+1. Reactivar Pro en el equipo `sorsabsa` ("Reactivate Pro").
+2. Transferir `condomanager` y `auth-sorsabsa` de vuelta al equipo.
+3. Devolver el cron a `*/5 * * * *` en `condomanager/vercel.json`.
+
+---
+
 ## 2. Los dos planos
 
 El ecosistema necesita **dos** tipos de plataforma. Hoy solo existe uno, y ese
