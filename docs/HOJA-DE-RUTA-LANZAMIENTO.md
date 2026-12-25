@@ -7,7 +7,7 @@
 > Blanca Sector 46). Infraestructura vigente: `ARQUITECTURA-ECOSISTEMA.md`
 > §2-bis y §2-ter. Detalle por fases del producto: `condomanager/docs/ROADMAP.md`.
 
-Última actualización: 26-dic-2026.
+Última actualización: 25-dic-2026.
 
 ## Meta
 
@@ -25,7 +25,7 @@ ven su deuda, pagan (manual o con tarjeta) y reciben comprobante y avisos.
 | Correo | Resend, dominio auth.sorsabsa.com (SPF, DKIM y DMARC configurados) | ✅ entrega; Hotmail lo manda a «no deseado» (reputación) |
 | Base | Supabase `twkuidnjwhopbjnrhnxp` | ✅ |
 
-## Hecho desde la retoma (24 al 26-dic-2026)
+## Hecho desde la retoma (24 y 25-dic-2026)
 
 Todos los commits son de `condomanager` salvo que se indique otro repo.
 
@@ -42,10 +42,11 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Tarifas reducidas**: tercera edad (65+), discapacidad y menor de edad, configurables por comité. El propietario la pide en Mis Pagos y el administrador la aprueba en Recaudación → Tarifas reducidas (`2a2636a`).
 - **Correos con un solo diseño**, asunto propio por aviso y remitente con el nombre del comité (`496bd75`).
 - **Pago adelantado dentro de la vigencia de la tarifa**: el administrador registra «Tarifa vigente hasta» (ej.: octubre de 2027, cuando la asamblea puede revisar el valor) y el propietario adelanta solo hasta ese mes. La alícuota mensual se sigue generando aunque la vigencia termine (`6fe45ca`, `a8adac4`; GENERACION-DEUDAS §12).
+- **Cron sin puerta abierta** (`2d26b7a`, 25-dic, en local). Antes, si faltaba `CRON_SECRET`, las 4 rutas de cron quedaban abiertas a cualquiera; ahora rechazan la llamada. En Vercel la variable existe (Production y Preview, comprobado el 25-dic), así que en producción nada cambia.
 - **Vercel sin despliegues duplicados**: el robot del grafo (graphify) quedó apagado en los 9 repos, solo a mano. Su commit hacía que Vercel volviera a publicar el sitio en cada cambio (PENDIENTES-ECOSISTEMA §30).
 - **Domus**: quitado el comodín `*.domuscrm.app` de Vercel. Avisaba «mal configurado» porque el DNS está en Cloudflare. ecoinmobiliaria.domuscrm.app sigue registrada aparte y en línea. **⚠️ Domus se ofrece al público y su portada promete «tu web con subdominio propio se genera sola»: hoy una agencia nueva da error 525 hasta registrar su subdominio en Vercel** (probablemente ya pasaba con el comodín, que nunca tuvo certificado). Procedimiento y opciones en `domuscrm/webs/docs/DOMINIOS-Y-CERTIFICADOS.md`; pendiente en `PENDIENTE-NEGOCIO.md` §0. Resolver antes de vender a otra agencia.
-- Herramientas de comandos con sesión de Gina en esta computadora: **Vercel** (26-dic, permite cambiar claves y ajustes) y **gh** de GitHub (el código del 26-dic venció sin autorizarse; no hace falta para trabajar: git sube con el administrador de credenciales de Windows).
-- **Publicar un lote en EcoInmobiliaria desde CondoManager funciona de punta a punta** (26-dic, probado con 046-114-014 a $5.500). El propietario, en Mis unidades, elige «En venta» o «En arriendo», pone el precio y sube fotos. Al guardar se publica solo, con:
+- Herramientas de comandos con sesión de Gina en esta computadora: **Vercel** (25-dic, permite cambiar claves y ajustes) y **gh** de GitHub (el código del 25-dic venció sin autorizarse; no hace falta para trabajar: git sube con el administrador de credenciales de Windows).
+- **Publicar un lote en EcoInmobiliaria desde CondoManager funciona de punta a punta** (25-dic, probado con 046-114-014 a $5.500). El propietario, en Mis unidades, elige «En venta» o «En arriendo», pone el precio y sube fotos. Al guardar se publica solo, con:
   - ciudad y sector del comité;
   - el punto del lote, con mapa en la ficha;
   - el área del terreno;
@@ -95,6 +96,14 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 ## Pendiente para el 1-ene
 
+### Subida del día (con Gina, ARQUITECTURA §2-bis)
+
+Hecho el 25-dic y guardado solo en commits locales:
+
+- **condomanager**: 5 commits (`391ae82`, `2d26b7a`, `6b05f49`, `39643b7`, `5f22392`). **Primero se aplican las migraciones** `20261226180000_aviso_deuda_por_vencer` y `20261226190000_foto_comprobante_pago`, y después se sube. Las dos sirven también con el código que está en línea: el código nuevo las necesita, el viejo no se rompe.
+- **crm_inmobiliario**: `ac9cca9` (red de alianzas). Con él entra también `229393c` (panel y favicon): se subió, pero no se desplegó porque el 25-dic se llegó al tope de Vercel. Domus en producción sigue en `9dbaa6a`, comprobado el 25-dic.
+- **diseno-sorsabsa**: estos documentos, con `npm version patch` y `git push --follow-tags`.
+
 ### A · Lo decide o lo hace Gina (no se puede programar)
 
 1. **Datos del emisor del comprobante.** Hoy el RUC es `9999999999001` y la ciudad «Quito»: son de relleno. Hace falta el RUC real del comité, su razón social y su dirección.
@@ -103,24 +112,32 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 4. **Cuándo invitar a los propietarios.** Hay 71 con correo real; el cron envía 20 invitaciones por día (Hobby). Decidir la fecha de arranque.
 5. **Hotmail y Outlook**: marcar «No es correo no deseado» y agregar no-reply@auth.sorsabsa.com a los remitentes seguros. Conviene decírselo también a los propietarios en la invitación.
 6. **Clave propia de CondoManager para notificaciones.** La vieja tiene solo 11 caracteres.
-   - Hecho el 26-dic: la clave nueva (43 caracteres) está en Railway como `NOTIFICACIONES_API_KEY_CONDOMANAGER` (notificaciones-sorsabsa `38411de`). Comprobado: la nueva y la vieja responden 200.
-   - Hecho el 26-dic: `NOTIFICACIONES_API_KEY` de Vercel (Production) cambiada a la clave nueva con la CLI de Vercel (ya instalada y con sesión de Gina; Vercel no deja leer el valor, solo confirma «Updated»), producción redesplegada y archivo del Escritorio borrado. La CLI pide aprobación humana para **borrar** variables; para cambiar el valor usar `vercel env update <NOMBRE> -e production`.
+   - Hecho el 25-dic: la clave nueva (43 caracteres) está en Railway como `NOTIFICACIONES_API_KEY_CONDOMANAGER` (notificaciones-sorsabsa `38411de`). Comprobado: la nueva y la vieja responden 200.
+   - Hecho el 25-dic: `NOTIFICACIONES_API_KEY` de Vercel (Production) cambiada a la clave nueva con la CLI de Vercel (ya instalada y con sesión de Gina; Vercel no deja leer el valor, solo confirma «Updated»), producción redesplegada y archivo del Escritorio borrado. La CLI pide aprobación humana para **borrar** variables; para cambiar el valor usar `vercel env update <NOMBRE> -e production`.
    - Falta: comprobar la campana con un aviso real en la sesión de prueba de Gina; luego revisar qué otros productos usan la clave vieja antes de quitarla de Railway.
    - Hecho el 25-dic (DomusCRM): **la campana de DomusCRM nunca llamaba al servicio** — los registros de Vercel decían `NOTIFICACIONES_API_URL/KEY no configuradas` en cada carga. Ahora tiene clave propia: `NOTIFICACIONES_API_KEY_DOMUSCRM` (64 caracteres) en Railway (notificaciones-sorsabsa `be24718`, desplegado), y `NOTIFICACIONES_API_URL` + `NOTIFICACIONES_API_KEY` cargadas con la CLI en Vercel (Production y Preview), producción redesplegada. Comprobado con la cuenta de EcoInmobiliaria: `/api/notifications` → 200. **La clave vieja (corta) ya solo la usa JustiRed**, que está archivado.
-7. Si se borra el pago de prueba y el comprobante n.º 1 para reiniciar la numeración (listar y confirmar antes de borrar).
+7. Si se borran los pagos de prueba y sus comprobantes para que la numeración empiece en 1. Hoy existe el n.º 1, y la prueba B6 hará el n.º 2. Antes de borrar se listan y se confirman.
+8. **Encender la foto del comprobante (B5).** Son 4 pasos en Cloudflare y Vercel, detallados en `condomanager/docs/PAGOS.md` → «Foto del comprobante»:
+   - crear el cubo privado `condomanager-comprobantes`;
+   - ampliar el token `condomanager-vercel` a ese cubo;
+   - configurar CORS para `https://www.condomanager.vip`;
+   - cargar la variable `S3_BUCKET_COMPROBANTES` en Vercel (Production).
+
+   Los hace Gina, o Claude si Gina abre la sesión de Cloudflare con `wrangler login` y da el visto bueno a cada paso: el token y la variable son configuración de seguridad.
 
 ### B · Desarrollo, en orden
 
 1. ✅ **Revertir un pago manual aprobado** (`360e379`): Reportes → Historial de Pagos → «Revertir». Las deudas vuelven a pendiente, el comprobante queda ANULADO y se avisa al propietario. Los pagos con tarjeta se devuelven en PayPhone.
 2. ✅ **Alícuota automática y tarifas reducidas** (`d01fa12`, `2a2636a`). Falta que el comité la configure: crear el rubro «Alícuota» ($5), activar la tercera edad ($3), «Pago por adelantado» hasta diciembre de 2027, poner el día de vencimiento y encender la generación automática.
-3. ✅ **Pagar meses por adelantado** (condomanager `6fe45ca`, 26-dic): Mis Pagos → «Pagar meses por adelantado», de 1 a 12 meses, cada uno a su tarifa; el cron no los duplica. Solo hasta diciembre del año que el comité habilita en Parametrización → Alícuota (`2a9a4de`): Sector 46 = 2027, no 2028. Probado con rollback en el lote 046-114-014. El **descuento anual NO se construyó**: Sector 46 no lo tiene y, si un comité lo pide, hay que atarlo a pagar los 12 meses juntos (GENERACION-DEUDAS §12).
-4. ⏳ **Aviso de deuda «por vencer»**, antes del vencimiento.
-5. ⏳ **Foto del comprobante** en los pagos manuales. Necesita un cubo **privado** en R2 y sus variables en Vercel.
-6. ⏳ Recorrido completo del propietario en el navegador, con el lote de prueba de Gina (046-114-014): entrar → ver deuda → reportar pago → aprobación → comprobante → correo y campana.
+3. ✅ **Pagar meses por adelantado** (condomanager `6fe45ca`, 25-dic): Mis Pagos → «Pagar meses por adelantado», de 1 a 12 meses, cada uno a su tarifa; el cron no los duplica. Solo hasta diciembre del año que el comité habilita en Parametrización → Alícuota (`2a9a4de`): Sector 46 = 2027, no 2028. Probado con rollback en el lote 046-114-014. El **descuento anual NO se construyó**: Sector 46 no lo tiene y, si un comité lo pide, hay que atarlo a pagar los 12 meses juntos (GENERACION-DEUDAS §12).
+4. ✅ **Aviso de deuda «por vencer»** (condomanager `391ae82`, 25-dic; en local, sube con su migración `20261226180000`). En Parametrización → Morosidad → «Antes del vencimiento», el comité elige si avisa y con cuántos días de anticipación (de 0 a 30). El aviso sale una vez por deuda, a las 8:00, agrupado por persona. Ni este aviso ni el recordatorio de mora le cobran al propietario lo que ya reportó y está en verificación. Probado con rollback: la ventana de días, que salga una sola vez y que no avise lo que está en verificación. El monto se escribe igual que en Mis Pagos («$1.00», `39643b7`).
+5. ✅ **Foto del comprobante** en los pagos manuales (condomanager `6b05f49`, 25-dic; en local, sube con su migración `20261226190000`). El propietario puede adjuntarla al reportar (JPG, PNG, WEBP o PDF, hasta 10 MB). El comité la abre desde «Pagos por verificar». Se guarda en un cubo **privado** de R2 y se abre con enlaces de 5 minutos. **Se enciende con el punto A8**; mientras tanto la pantalla no muestra el campo y lo demás funciona igual.
+6. ⏳ **Recorrido completo del propietario, lo prueba Gina después de la subida.** La lista paso a paso, con qué tocar y qué debe aparecer, está en `condomanager/docs/PRUEBA-RECORRIDO-PROPIETARIO.md`: lote 046-114-014, con sus dos cuentas (administradora y propietaria). Recorre entrar → ver deuda → reportar pago → aprobación → comprobante → correo y campana.
+7. ⏳ **Anular una deuda generada por error** (falta encontrada el 25-dic). Hoy no hay botón para anularla: solo se puede reemplazar, generándola otra vez con el mismo rubro y período. Si el comité carga una deuda al lote equivocado, no tiene cómo quitarla. **Decide Gina** si se construye antes del 1-ene.
 
 ### C · Después del lanzamiento
 
-- **Asistente con IA dentro de CondoManager** (propuesta de Gina, 26-dic): responde dudas del administrador y del propietario con base en los manuales (`docs/MANUAL-ADMIN.md`, `docs/MANUAL-RESIDENTE.md`). Funciona solo si los manuales se mantienen al día con cada cambio, como se viene haciendo. Tiene costo por uso: decide Gina.
+- **Asistente con IA dentro de CondoManager** (propuesta de Gina, 25-dic): responde dudas del administrador y del propietario con base en los manuales (`docs/MANUAL-ADMIN.md`, `docs/MANUAL-RESIDENTE.md`). Funciona solo si los manuales se mantienen al día con cada cambio, como se viene haciendo. Tiene costo por uso: decide Gina.
 - Deudas por consumo de agua, luz o gas (GENERACION-DEUDAS §3.2).
 - Contabilidad, caja chica, control de acceso (Fase 7 del ROADMAP de CondoManager).
 - Volver el cron de activaciones a cada 5 minutos cuando se vuelva a Pro.
