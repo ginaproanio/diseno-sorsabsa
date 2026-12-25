@@ -67,7 +67,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - con una sola propiedad, la tarjeta ocupaba toda la pantalla;
   - sin foto, la portada era un bloque azul del 85 % de la pantalla.
 - **Falta en el perfil de EcoInmobiliaria (lo llena la inmobiliaria):** logo, teléfono, WhatsApp y dirección. Sin eso el visitante no tiene cómo contactarla.
-  - Logo de Eco cargado el 25-dic (isotipo recortado de su letrero, en Storage de Domus). Siguen faltando teléfono, WhatsApp y dirección: en el Drive aparecen tres números distintos, así que Gina debe decir cuál es.
+  - Logo de Eco cargado el 25-dic (isotipo recortado de su letrero, en Storage de Domus). El teléfono y el WhatsApp de Eco quedan fuera **a propósito** hasta que Gina habilite la línea (25-dic); no cargar ninguno de los números viejos del Drive. Mientras tanto, los anuncios de CondoManager llevan el celular del propietario.
 - **Plantillas de Domus (25-dic):** catálogo único y nueva plantilla «Contemporánea» con estructura de portal (crm_inmobiliario `0befcb7`, `3593413`). Tiene barra de filtros, fichas horizontales y contacto directo con el propietario. **La elige el administrador de Eco** en Perfil → «Plantilla de tu web pública»; no se le asigna desde aquí. Vista previa: `/vista/contemporary`.
 - **Anuncio del propietario (25-dic):**
   - El título va por **código predial** y sin el nombre del comité: «Terreno de 250 m² en Punta Blanca · código predial 046-114-014» (condomanager `e1095b9`).
