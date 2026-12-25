@@ -41,6 +41,10 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Alícuota automática** por comité: Parametrización → Alícuota (rubro, tarifa normal, vencimiento, generación cada mes). Cron diario; un lote activado a mitad de mes debe desde ese mes (`d01fa12`; GENERACION-DEUDAS §12).
 - **Tarifas reducidas**: tercera edad (65+), discapacidad y menor de edad, configurables por comité. El propietario la pide en Mis Pagos y el administrador la aprueba en Recaudación → Tarifas reducidas (`2a2636a`).
 - **Correos con un solo diseño**, asunto propio por aviso y remitente con el nombre del comité (`496bd75`).
+- **Pago adelantado dentro de la vigencia de la tarifa**: el administrador registra «Tarifa vigente hasta» (ej.: octubre de 2027, cuando la asamblea puede revisar el valor) y el propietario adelanta solo hasta ese mes. La alícuota mensual se sigue generando aunque la vigencia termine (`6fe45ca`, `a8adac4`; GENERACION-DEUDAS §12).
+- **Vercel sin despliegues duplicados**: el robot del grafo (graphify) quedó apagado en los 9 repos, solo a mano. Su commit hacía que Vercel volviera a publicar el sitio en cada cambio (PENDIENTES-ECOSISTEMA §30).
+- **Domus**: quitado el comodín `*.domuscrm.app` de Vercel. Avisaba «mal configurado» porque el DNS está en Cloudflare. ecoinmobiliaria.domuscrm.app sigue registrada aparte y en línea. Cada inmobiliaria nueva se registra con su subdominio propio en el proyecto domuscrm.
+- Herramientas de comandos con sesión de Gina en esta computadora: **Vercel** (26-dic, permite cambiar claves y ajustes) y **gh** de GitHub (inicio de sesión abierto el 26-dic; falta que Gina lo autorice con el código).
 
 ## Pendiente para el 1-ene
 

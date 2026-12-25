@@ -2548,7 +2548,17 @@ aristas son imports y contención; los defectos de este ecosistema viven en
 HTTP, en SQL y entre repos, donde tiene **cero aristas** (medición completa en
 `diseno-sorsabsa/docs/graphify-ci.md`).
 
-**Decisión: no se borra, pero se deja de arreglar.** Ya se mantiene solo, 9 de
+> **Actualización 26-dic-2026 — APAGADO.** «No cuesta tiempo» resultó falso por
+> otro lado: el commit automático del grafo («[skip ci]») hacía que **Vercel
+> reconstruyera y publicara el sitio en cada cambio** (Vercel no respeta
+> `[skip ci]`); en CondoManager 7 de 12 despliegues eran del robot, y lo mismo
+> en Domus, JustiRed, Portero, Agente24siete y el showcase, con el almacenamiento
+> de funciones del plan Hobby avisando 75 %. Gina decidió darlo de baja: en los
+> 9 repos el workflow pasó a **solo a mano** (`workflow_dispatch`; commits
+> «ci(graphify): apagar el grafo automático»). No se borró nada; se reenciende
+> agregando `push: branches: [main]`.
+
+**Decisión (23-ago): no se borra, pero se deja de arreglar.** Ya se mantiene solo, 9 de
 10 en verde, y no cuesta tiempo si nadie lo toca. Lo que costaba era tratar su
 salida como hallazgos.
 

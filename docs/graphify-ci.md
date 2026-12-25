@@ -1,6 +1,6 @@
 # Grafo de conocimiento (graphify) generado por CI
 
-> 🗄️ **ARCHIVADO el 29-sep-2026.** Los workflows siguen corriendo en cada push. El 23-ago Gina
+> 🗄️ **ARCHIVADO el 29-sep-2026. APAGADO el 26-dic-2026:** los 9 workflows ya NO corren en cada push, solo a mano (duplicaban los despliegues de Vercel; ver `PENDIENTES-ECOSISTEMA.md` §30). El 23-ago Gina
 > concluyó que el grafo no se gana el puesto (`PENDIENTES-ECOSISTEMA.md` #30).
 > Estado final de cada punto: [`CIERRE-ECOSISTEMA.md`](CIERRE-ECOSISTEMA.md). El resto del texto se
 > conserva tal como estaba al archivarse.
