@@ -1,7 +1,7 @@
 # Graph Report - diseno-sorsabsa  (2026-12-25)
 
 ## Corpus Check
-- 113 files · ~169,868 words
+- 113 files · ~169,888 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `daaee6b3`
+- Built from commit: `b16ef102`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -306,7 +306,7 @@ Nodes (10): Alcance real, verificado leyendo cada archivo (no asumido), Causa ra
 
 ### Community 42 - "Arquitectura del ecosistema SORSABSA"
 Cohesion: 0.18
-Nodes (11): 1. Inventario, 2-bis. CondoManager en la cuenta gratuita de Vercel (24-dic-2026) — TEMPORAL, 4. Almacenamiento, 5. Roturas verificadas el 2026-07-26, 6. Lo que NO está verificado, 8. Por qué Vercel para la web y Railway para el resto, Arquitectura del ecosistema SORSABSA, Defectos verificados (+3 more)
+Nodes (11): 1. Inventario, 2-bis. El equipo Vercel en plan Hobby (24-dic-2026) — TEMPORAL, 4. Almacenamiento, 5. Roturas verificadas el 2026-07-26, 6. Lo que NO está verificado, 8. Por qué Vercel para la web y Railway para el resto, Arquitectura del ecosistema SORSABSA, Defectos verificados (+3 more)
 
 ### Community 43 - "29.7 · Autoauditoría de esta tanda contra `ESTANDAR-DESARROLLO.md`"
 Cohesion: 0.18
