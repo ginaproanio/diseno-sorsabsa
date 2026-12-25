@@ -1075,6 +1075,27 @@ que moverlas a ciegas cortaría en producción al producto que las usa.
 `lib/auth.js` acepta las dos fuentes; un producto **nuevo** ya no obliga a
 tocar código.
 
+**El aviso de «pago aprobado» llega DENTRO de la confirmación** (25-dic-2026,
+leído en `pagos-sorsabsa/api/confirmar.js`). Cuando un producto llama a
+`/api/confirmar` y el pago se aprueba en esa llamada, pagos-sorsabsa avisa al
+`callback_url` del producto y **después** le responde: el producto recibe su
+propio aviso mientras espera la respuesta. Se suma el aviso directo de PayPhone,
+si está configurado. **Regla para todo producto que cobre con pagos-sorsabsa:**
+la aprobación se aplica en la base del producto con el pago bloqueado, y el
+estado cambia solo si hace falta. El comprobante, los avisos y lo que se
+acredite salen solo de la llamada que lo cambió, nunca de lo que se leyó antes
+de llamar.
+
+- Lo cumple: CondoManager (Recaudación), desde el 25-dic-2026
+  (`confirmar_pago_tarjeta`, migración `20261226210000`; antes duplicaba avisos
+  y comprobantes).
+- No lo cumple: pagos-sorsabsa mismo. Su `confirmarYRegistrarPago`
+  (`lib/payphone.js`) mira el estado y después actúa, así que dos confirmaciones
+  simultáneas del mismo pago extenderían dos veces una suscripción y avisarían
+  dos veces al producto. Pendiente: HOJA-DE-RUTA-LANZAMIENTO, B9.
+- Sin revisar: agente24siete (`api/portal/webhook-recarga.js`, archivado) y el
+  Convertidor.
+
 La lista completa de lo que queda —el receptor del aviso de vencimiento, la
 Capa 2 sin comercios, DomusCRM y Forensic sin cobro, las suscripciones
 huérfanas— vive en [`PENDIENTES-ECOSISTEMA.md`](PENDIENTES-ECOSISTEMA.md) §24.
