@@ -38,6 +38,8 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - pagos-sorsabsa vuelto a levantar en Railway, con periodo de gracia de la suscripción (repo pagos-sorsabsa; §2-ter).
 - Campana: notificaciones-sorsabsa levantado en Railway (25-dic). Comprobado el 25-dic a las 13:40 UTC: crea y lista avisos. Se dejó un aviso de prueba en la campana de las dos cuentas de Gina.
 - Revertir un pago manual aprobado (`360e379`).
+- **Alícuota automática** por comité: Parametrización → Alícuota (rubro, tarifa normal, vencimiento, generación cada mes). Cron diario; un lote activado a mitad de mes debe desde ese mes (`d01fa12`; GENERACION-DEUDAS §12).
+- **Tarifas reducidas**: tercera edad (65+), discapacidad y menor de edad, configurables por comité. El propietario la pide en Mis Pagos y el administrador la aprueba en Recaudación → Tarifas reducidas (`2a2636a`).
 - **Correos con un solo diseño**, asunto propio por aviso y remitente con el nombre del comité (`496bd75`).
 
 ## Pendiente para el 1-ene
@@ -49,19 +51,24 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 3. **Cobro con tarjeta real**: PayPhone en producción y Vercel de vuelta a **Pro** (Hobby no admite uso comercial, §2-bis). Si no, se lanza **solo con pagos manuales**. Ambas cosas cuestan dinero: decide Gina.
 4. **Cuándo invitar a los propietarios.** Hay 71 con correo real; el cron envía 20 invitaciones por día (Hobby). Decidir la fecha de arranque.
 5. **Hotmail y Outlook**: marcar «No es correo no deseado» y agregar no-reply@auth.sorsabsa.com a los remitentes seguros. Conviene decírselo también a los propietarios en la invitación.
-6. **Rotar la clave del servicio de notificaciones** (`NOTIFICACIONES_API_KEY`): tiene solo 11 caracteres. Hay que cambiarla a la vez en Railway (notificaciones-sorsabsa) y en Vercel (CondoManager); Vercel no se puede tocar desde una sesión (403), así que la cambia Gina o se hace juntas.
+6. **Clave propia de CondoManager para notificaciones.** La vieja tiene solo 11 caracteres.
+   - Hecho el 26-dic: la clave nueva (43 caracteres) está en Railway como `NOTIFICACIONES_API_KEY_CONDOMANAGER` (notificaciones-sorsabsa `38411de`). Comprobado: la nueva y la vieja responden 200.
+   - Falta Gina: en Vercel → condomanager → Settings → Environment Variables, cambiar el valor de `NOTIFICACIONES_API_KEY` por el del archivo `C:\Users\ginap\Desktop\clave-notificaciones-condomanager.txt` y volver a desplegar. Luego borrar ese archivo.
+   - Después: cuando ningún producto use la clave vieja, quitarla de Railway.
 7. Si se borra el pago de prueba y el comprobante n.º 1 para reiniciar la numeración (listar y confirmar antes de borrar).
 
 ### B · Desarrollo, en orden
 
 1. ✅ **Revertir un pago manual aprobado** (`360e379`): Reportes → Historial de Pagos → «Revertir». Las deudas vuelven a pendiente, el comprobante queda ANULADO y se avisa al propietario. Los pagos con tarjeta se devuelven en PayPhone.
-2. ⏳ **Aviso de deuda «por vencer»**, antes del vencimiento.
-3. ⏳ **Deudas recurrentes**: la alícuota mensual sin generarla a mano cada mes.
-4. ⏳ **Foto del comprobante** en los pagos manuales. Necesita un cubo **privado** en R2 y sus variables en Vercel.
-5. ⏳ Recorrido completo del propietario en el navegador, con el lote de prueba de Gina (046-114-014): entrar → ver deuda → reportar pago → aprobación → comprobante → correo y campana.
+2. ✅ **Alícuota automática y tarifas reducidas** (`d01fa12`, `2a2636a`). Falta que el comité la configure: crear el rubro «Alícuota» ($5), activar la tercera edad ($3), poner el día de vencimiento y encender la generación automática.
+3. ⏳ **Pagar meses por adelantado**: el propietario elige cuántos meses. Incluye un descuento anual configurable, apagado en Sector 46.
+4. ⏳ **Aviso de deuda «por vencer»**, antes del vencimiento.
+5. ⏳ **Foto del comprobante** en los pagos manuales. Necesita un cubo **privado** en R2 y sus variables en Vercel.
+6. ⏳ Recorrido completo del propietario en el navegador, con el lote de prueba de Gina (046-114-014): entrar → ver deuda → reportar pago → aprobación → comprobante → correo y campana.
 
 ### C · Después del lanzamiento
 
+- **Asistente con IA dentro de CondoManager** (propuesta de Gina, 26-dic): responde dudas del administrador y del propietario con base en los manuales (`docs/MANUAL-ADMIN.md`, `docs/MANUAL-RESIDENTE.md`). Funciona solo si los manuales se mantienen al día con cada cambio, como se viene haciendo. Tiene costo por uso: decide Gina.
 - Deudas por consumo de agua, luz o gas (GENERACION-DEUDAS §3.2).
 - Contabilidad, caja chica, control de acceso (Fase 7 del ROADMAP de CondoManager).
 - Volver el cron de activaciones a cada 5 minutos cuando se vuelva a Pro.
