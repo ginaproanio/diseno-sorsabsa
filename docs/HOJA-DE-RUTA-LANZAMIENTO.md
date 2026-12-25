@@ -154,6 +154,7 @@ Hecho el 25-dic y guardado solo en commits locales:
 - Deudas por consumo de agua, luz o gas (GENERACION-DEUDAS §3.2).
 - Contabilidad, caja chica, control de acceso (Fase 7 del ROADMAP de CondoManager).
 - Volver el cron de activaciones a cada 5 minutos cuando se vuelva a Pro.
+- **Avisos masivos en cola** (CondoManager, visto el 25-dic). Los recordatorios de mora, el aviso «por vencer» y el aviso de una deuda anulada «a todos» salen uno por uno, dentro de una llamada que dura como máximo 300 segundos. Alcanza para unos cientos de personas con cuenta. Con miles, en el cron los que no alcanzan salen al día siguiente; al anular «a todos», se quedan sin aviso (la anulación sí se completa). Hoy el Sector 46 tiene una sola cuenta, y las invitaciones salen de a 20 por día. Hacerlo antes de que haya cientos de cuentas.
 - Reputación de correo: DMARC con reportes (`rua`) y luego `p=quarantine`.
 
 ## Lo que NO entra en esta hoja de ruta
