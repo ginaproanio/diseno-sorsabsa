@@ -128,8 +128,8 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 Hecho el 25-dic y guardado solo en commits locales:
 
-- **condomanager**: 23 commits (`391ae82`, `2d26b7a`, `6b05f49`, `39643b7`, `5f22392`, `eb6dbf7`, `f6b9c71`, `410b261`, `0e8ae6e`, `cb680d1`, `c7ccdb8`, `f697298`, `1538029`, `a240490`, `993598e`, `81736e4`, `c205734`, `fe125fc`, `162afd7`, `54edbf7`, `3188bc6`, `4b270ae`, `6b6f6d5`). **Primero se aplican las migraciones**, en este orden: `20261226180000_aviso_deuda_por_vencer`, `20261226190000_foto_comprobante_pago`, `20261226200000_anular_deuda`, `20261226210000_confirmar_pago_tarjeta`, `20261226220000_modulos_una_autoridad`, `20261226230000_reservas_en_la_base` y `20261226240000_alicuota_proporcional`. Después de cada una de las cuatro últimas se corre su prueba en el editor SQL (están en `condomanager/supabase/pruebas/`): `confirmar_pago_tarjeta.sql` debe decir «OK», `modulos_activacion.sql` «OK … (30 comprobaciones)», `reservas_en_la_base.sql` «OK … (24 comprobaciones)» y `alicuota_proporcional.sql` «OK … (15 comprobaciones)». Si alguna dice «FALLA», no se sube. Después se sube.
-  - Las siete sirven con el código que está en línea, salvo dos cosas que hoy nadie usa: activar un módulo desde el marketplace del comité y reservar (ningún comité tiene módulos activados).
+- **condomanager**: 24 commits (`391ae82`, `2d26b7a`, `6b05f49`, `39643b7`, `5f22392`, `eb6dbf7`, `f6b9c71`, `410b261`, `0e8ae6e`, `cb680d1`, `c7ccdb8`, `f697298`, `1538029`, `a240490`, `993598e`, `81736e4`, `c205734`, `fe125fc`, `162afd7`, `54edbf7`, `3188bc6`, `4b270ae`, `6b6f6d5`, `71e48f4`). **Primero se aplican las ocho migraciones**, en este orden: `20261226180000_aviso_deuda_por_vencer`, `20261226190000_foto_comprobante_pago`, `20261226200000_anular_deuda`, `20261226210000_confirmar_pago_tarjeta`, `20261226220000_modulos_una_autoridad`, `20261226230000_reservas_en_la_base`, `20261226240000_alicuota_proporcional` y `20261226250000_reservas_con_cobro`. **Con las ocho aplicadas** se corren las cinco pruebas en el editor SQL (están en `condomanager/supabase/pruebas/`; la de reservas usa funciones de la última migración): `confirmar_pago_tarjeta.sql` debe decir «OK … (22 comprobaciones)», `modulos_activacion.sql` «OK … (30 comprobaciones)», `reservas_en_la_base.sql` «OK … (24 comprobaciones)», `alicuota_proporcional.sql` «OK … (15 comprobaciones)» y `reservas_con_cobro.sql` «OK … (33 comprobaciones)». Si alguna dice «FALLA», no se sube. Después se sube, en ese mismo momento.
+  - Las ocho sirven con el código que está en línea, salvo tres cosas que hoy nadie usa (ningún comité tiene módulos activados ni reservas): activar un módulo desde el marketplace del comité, reservar, y aprobar o rechazar una reserva (la `20261226250000` quita el cambio directo que usa el código de hoy).
   - Al revés no: **si se sube el código sin la migración `20261226220000`, el menú del administrador y del propietario queda sin módulos.** Por eso las migraciones van primero.
 - **crm_inmobiliario**: `ac9cca9` (red de alianzas), `fd35ce1` (compartir con foto), `9f75a74` y `32aba8c` (documentos de Meta), `f175757` (publicar en Facebook e Instagram; su migración `20261225160000_social_display_name` **ya aplicada**, columna nueva y vacía), `50eddb9` (política de privacidad y página para eliminar datos; su migración `20261225170000_social_token_al_desconectar` **ya aplicada**) `380894c` y `339444d` (documentos de Meta). Después de subir: comprobar que `https://www.domuscrm.app/privacidad` y `/eliminar-datos` abren (sin www redirige ahí; en Meta va la dirección con www). Con ellos entra también `229393c` (panel y favicon): se subió, pero no se desplegó porque el 25-dic se llegó al tope de Vercel. Domus en producción sigue en `9dbaa6a`, comprobado el 25-dic.
 - **pagos-sorsabsa**: `05edb11` (B9). Va a Railway, no a Vercel: en `c:\pagos-sorsabsa`, primero `npm test` (debe decir 5 de 5; si falla algo, no se sube), después `railway up` y `git push`. No necesita migración.
@@ -161,7 +161,7 @@ Hecho el 25-dic y guardado solo en commits locales:
    - (b) cobro con tarjeta al reservar (depende de A3);
    - (c) por ahora, no crear áreas con costo.
 
-   Detalle: `condomanager/docs/reservas.md` §7. **Decidido por Gina el 25-dic:** se cobra dentro de CondoManager, sin arreglos a mano. Se construye en B16. Hasta que B16 suba, no crear áreas con costo.
+   Detalle: `condomanager/docs/reservas.md` §7. **Decidido por Gina el 25-dic:** se cobra dentro de CondoManager, sin arreglos a mano. ✅ Construido en B16 (condomanager `71e48f4`, opción a). Hasta que B16 suba, no crear áreas con costo.
 10. **Firmas** (Gina lo preguntó el 25-dic). **No existe un módulo de firmas.** Lo que hay:
     - la firma electrónica `.p12` en Configuración → Facturación, que firma los comprobantes electrónicos del SRI;
     - en la ficha de cada residente, un campo «Firma electrónica» que guarda la imagen de su firma. Nada la usa todavía: ningún documento sale firmado con ella.
@@ -255,7 +255,15 @@ Hecho el 25-dic y guardado solo en commits locales:
     - Ahora: un módulo desactivado en el catálogo queda «En mantenimiento» para los comités que lo tienen, incluidos los módulos de la base. No sale en el menú ni se puede usar, y sus datos quedan guardados. Al reactivarlo vuelve como estaba. Si estaba en prueba, la prueba sigue corriendo durante el mantenimiento.
     - Probado con rollback: `modulos_activacion.sql` dice «OK» con 30 comprobaciones, y «FALLA: en mantenimiento, el comité sigue entrando al módulo» con el defecto puesto a propósito. Reservas sigue en «OK» (24 comprobaciones).
     - El **modo mantenimiento global** (Superadmin → Mantenimiento) es otra cosa: guarda el interruptor, pero todavía no lo aplica.
-16. ⏳ **Reservas con cobro** (A9). Las canchas van a $0 y el arbitraje de $10 como adicional. El cargo aparece en Mis Pagos y se paga por los canales de siempre.
+16. ✅ **Reservas con cobro** (A9; condomanager `71e48f4`, 25-dic; sube con su migración `20261226250000`, la última).
+    - Cada área tiene su precio y sus **adicionales** con precio: las canchas a $0 y «Arbitraje $10» como adicional. El propietario marca los que quiere y ve el total.
+    - **Cada reserva con costo es su propio cobro** (Gina, 25-dic: «una persona bien puede pedir reservar 2 o mas veces en el mes si esta dispuesto a pagar»). Aparece en Mis Pagos con el detalle («Reserva de Cancha de fútbol, 9 de enero de 2027, de 10:00 a 12:00, con Arbitraje»), vence el día de la reserva y se paga por los canales de siempre. Si tiene varios lotes, elige a cuál se carga.
+    - Al reservar le llega el aviso a la campana con el monto. Pagada, la reserva se confirma sola (si el área no pide aprobación) y el comprobante queda con los demás.
+    - Cancelar o rechazar anula el cobro que no se pagó, con el motivo. Una reserva pagada solo la cancela la administración; si se le devuelve el dinero, se revierte el pago y la reserva queda «Pago devuelto».
+    - La administración aprueba y rechaza con funciones de la base (un doble clic ya no manda dos avisos) y puede cancelar desde su lista.
+    - Probado con rollback: `condomanager/supabase/pruebas/reservas_con_cobro.sql`, 33 comprobaciones. Dice «OK», y «FALLA» con cada defecto puesto a propósito (el segundo cobro del mes no se crea; pagada, la reserva no se confirma). Las otras cuatro pruebas siguen en «OK». Manuales al día.
+    - **Lo prepara el administrador después de subir:** activar el módulo Reservas, crear las tres canchas a $0 y agregarle a cada una el adicional «Arbitraje» de $10.
+    - **Por decidir (Gina):** si una reserva pagada se cancela, ¿se devuelve el dinero siempre, hasta cierto tiempo antes, o nunca? Hoy lo decide la administración en cada caso.
 17. ⏳ **Cobro de módulos.** La regla la dio Gina el 25-dic y quedó escrita en `condomanager/docs/modulos.md` §15 (`993598e`):
     - se cobra **por usuario activado, nunca por lote**: no todos los dueños activan su cuenta. A $0,30 por cada uno de los 4.351 lotes de Sector 46 serían $1.305 al mes, con una cuota de $5;
     - cada módulo tiene un valor por usuario y uno por módulo. Si el cobro por usuario no le conviene al comité, el vendedor negocia un valor fijo por el módulo. Por ahora lo registra el superadmin en «Activar por Condominio» (Gina, 25-dic; `condominio_modulos.precio_acordado`, que ya existe y nada usa). Los roles de ventas vendrán después: ya estaban contemplados (`modulos.md` §1 y el CRM de ventas de PENDIENTES-ECOSISTEMA);
@@ -281,7 +289,7 @@ Hecho el 25-dic y guardado solo en commits locales:
 **Plan hasta el 1-ene:**
 
 - 25 y 26-dic: B14, B15, B19 y la subida con Gina (B19 sube si su prueba dice «OK»).
-- 27-dic: B16.
+- ~~27-dic: B16.~~ Hecho el 25-dic (`71e48f4`); sube con el resto.
 - 28 y 29-dic: B17.
 - Firmas (B18) en paralelo, en su sesión.
 - 30 y 31-dic: pruebas de Gina en vivo y correcciones.
