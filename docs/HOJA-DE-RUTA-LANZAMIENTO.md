@@ -14,6 +14,23 @@
 **1-ene-2027:** el comité opera CondoManager con sus propietarios: entran,
 ven su deuda, pagan (manual o con tarjeta) y reciben comprobante y avisos.
 
+**Alcance (decisión de Gina, 25-dic).** El 1-ene sale la base (Recaudación,
+Comunicados, Mensajes y Notificaciones) con el **marketplace de módulos**,
+**Reservas** y **Firmas**:
+
+- **Marketplace:**
+  - el comité prueba un módulo, lo desactiva si no le sirve y lo reactiva;
+  - el superadmin lo desactiva por mantenimiento;
+  - el módulo se cobra prorrateado por los días de uso, por módulo o por usuario, con PayPhone.
+- **Reservas:** el comité registra sus áreas (canchas, áreas verdes) y cobra lo
+  que tiene costo, como el arbitraje.
+- **Firmas:** módulo nuevo (B18).
+- **Quedan fuera** Caja Chica, Contabilidad, Control Acceso y RRHH. Nunca se
+  construyeron y siguen inactivos en el catálogo: no se activan.
+
+Hasta el 25-dic esta hoja solo tenía recaudación. El marketplace, Reservas y
+Firmas se agregaron ese día.
+
 ## Qué está en línea hoy
 
 | Pieza | Dónde | Estado |
@@ -143,13 +160,18 @@ Hecho el 25-dic y guardado solo en commits locales:
    - (b) cobro con tarjeta al reservar (depende de A3);
    - (c) por ahora, no crear áreas con costo.
 
-   Detalle: `condomanager/docs/reservas.md` §7. Mientras no se decida, conviene no crear áreas con costo.
+   Detalle: `condomanager/docs/reservas.md` §7. **Decidido por Gina el 25-dic:** se cobra dentro de CondoManager, sin arreglos a mano. Se construye en B16. Hasta que B16 suba, no crear áreas con costo.
 10. **Firmas** (Gina lo preguntó el 25-dic). **No existe un módulo de firmas.** Lo que hay:
     - la firma electrónica `.p12` en Configuración → Facturación, que firma los comprobantes electrónicos del SRI;
     - en la ficha de cada residente, un campo «Firma electrónica» que guarda la imagen de su firma. Nada la usa todavía: ningún documento sale firmado con ella.
 
     Si se quiere firmar actas u otros documentos dentro de CondoManager, es un módulo nuevo: hay que decidir qué se firma, quién firma y con qué (por ejemplo, FirmaEC).
-11. **Qué módulos se publican en el marketplace.** Hoy el comité ve solo **Reservas**. Contabilidad, Caja chica, RRHH y Visitantes están en borrador: no tienen pantallas listas. La prueba dura **30 días**, que es lo que dice el catálogo y lo que ya usaba el código; los documentos decían 15 y se corrigieron. Se cambia en Superadmin → Módulos.
+
+    **Decidido por Gina el 25-dic: Firmas entra el 1-ene** (B18). Falta que diga qué se firma:
+    - (a) el comité firma sus documentos con su .p12;
+    - (b) los propietarios firman documentos del comité;
+    - (c) las dos.
+11. **Qué módulos se publican en el marketplace.** Hoy el comité ve solo **Reservas**. Contabilidad, Caja chica, RRHH y Visitantes (Control Acceso) están en borrador: no tienen pantallas listas. **Decidido el 25-dic:** siguen inactivos hasta que se construyan. La prueba dura **30 días**, que es lo que dice el catálogo y lo que ya usaba el código; los documentos decían 15 y se corrigieron. Se cambia en Superadmin → Módulos.
 
 ### B · Desarrollo, en orden
 
@@ -203,7 +225,28 @@ Hecho el 25-dic y guardado solo en commits locales:
     - Ahora: la base valida todo y crea la reserva con el área bloqueada. Cancela con la hora de Ecuador. Aprobar o rechazar dos veces responde «La reserva ya fue procesada.».
     - Probado con rollback: `condomanager/supabase/pruebas/reservas_en_la_base.sql`, 24 comprobaciones. Dice «OK» con la corrección y «FALLA» con la base de hoy.
     - Nunca pasó en producción: no hay áreas comunes ni reservas.
-    - Queda para Gina el pago de las áreas con costo (A9).
+    - El cobro de las áreas con costo va en B16.
+14. ⏳ **Avisos de principio a fin** (Gina, 25-dic: «las notificaciones no estaba emitiendo y nunca pudo»).
+    - Las 18 reglas de aviso existen (7 son de reservas, desde junio). El código las dispara hacia notificaciones-sorsabsa, que estuvo apagado por falta de pago hasta el 25-dic.
+    - Los avisos se guardan en dos lugares. La aprobación y el rechazo de residentes los escriben en la tabla `notificaciones` de la base, y la portada del residente lee esa tabla. Todo lo demás va al servicio, que es lo que lee la campana. Queda uno solo: el servicio.
+    - Se prueba con un aviso real en la cuenta de prueba de Gina (lote 046-114-014).
+15. ⏳ **Mantenimiento de un módulo** (visto con Gina el 25-dic).
+    - Hoy: el botón «desactivar» de Superadmin → Módulos marca el módulo inactivo en el catálogo, pero la regla que decide quién entra (`is_modulo_activo`) no lo mira. Los comités que ya lo tienen siguen entrando. Pasa en producción y en `cb680d1`.
+    - Arreglo, antes de la subida: un módulo inactivo queda «En mantenimiento» para los comités que lo tienen, sin acceso y con sus datos guardados. Al reactivarlo, vuelve como estaba.
+16. ⏳ **Reservas con cobro** (A9). Las canchas van a $0 y el arbitraje de $10 como adicional. El cargo aparece en Mis Pagos y se paga por los canales de siempre.
+17. ⏳ **Cobro de módulos.**
+    - Al terminar la prueba, el módulo se cobra prorrateado por los días de uso, por módulo o por usuario, con PayPhone, y queda contratado con su fecha de renovación.
+    - Hoy no existe: `docs/modulos.md` §13 y §15 lo dan por pendiente («no hay medición ni generación de cargos»).
+    - El prorrateo no estaba escrito en ningún repositorio. La regla es la que dio Gina el 25-dic.
+18. ⏳ **Firmas** (A10). Es un módulo nuevo. Va en una sesión aparte, en su propia copia del repositorio, y se junta con lo demás antes de cada subida. Falta que Gina defina qué se firma.
+
+**Plan hasta el 1-ene:**
+
+- 25 y 26-dic: B14, B15 y la subida con Gina.
+- 27-dic: B16.
+- 28 y 29-dic: B17.
+- Firmas (B18) en paralelo, en su sesión.
+- 30 y 31-dic: pruebas de Gina en vivo y correcciones.
 
 ### C · Después del lanzamiento
 
