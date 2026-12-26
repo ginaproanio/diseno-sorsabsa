@@ -128,6 +128,20 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 **Segunda subida del 26-dic (B20): hecha.** Se aplicó la migración `20261226260000_politicas_de_reserva` y las seis pruebas dijeron «OK» en la base real. condomanager subió hasta `3968b7f` y diseno-sorsabsa a v0.1.70; los dos despliegues quedaron READY. El cron `/api/cron/vencer-reservas` ya está en `vercel.json`.
 
+**Sexta subida del 26-dic (planes, IVA y facturación de CondoManager): hecha.**
+- **Planes medidos en usuarios activos:** en la portada y en Suscripción se cambió «unidades» por «usuarios activos».
+- **El plan se cobra con 15 % de IVA:** Inicial $33,35, Profesional $90,85 y Premium $171,35. Los planes y la tarifa viven en `lib/suscripcion/planes.ts`; `test:planes` OK (3).
+- **pagos-sorsabsa `a39ed54`** (Railway SUCCESS y git): el IVA se envía desglosado a PayPhone. `npm test` OK (8).
+- **condomanager hasta `e962d3d`.**
+- **Decisiones de Gina** (en condomanager `docs/modulos.md` §15):
+  - CondoManager le factura al comité por los usuarios activados y por los módulos contratados.
+  - Se cobra solo por PayPhone.
+  - Por ahora el emisor es Gina, como persona natural y con su RUC.
+  - Solo cuentan los activados de la base.
+  - Módulo futuro: campañas de activación.
+- **Lo hace Gina:** cargar los datos del emisor en Superadmin → Configuración → Facturación. Hoy está vacío.
+- **Falta construir (B17):** contar los usuarios activos y emitir la factura de CondoManager al comité.
+
 **Quinta subida del 26-dic (comprobante y contabilidad): hecha.** condomanager `0d7a444` (el recibo lee régimen y «obligado a llevar contabilidad» de Legales; sin RUC ni dirección de relleno; «Unidad» separada de «Dirección»; forma de pago real con código SRI; «SUBTOTAL NO OBJETO DE IVA»; `npm run test:datos-sri` 5/5), `f40f432` (docs/CONTABILIDAD-Y-TRIBUTACION.md) y `eb761ac` (el rubro de las reservas queda enlazado a «3.8 Reserva Áreas Comunales» del catálogo; mapa contable en §8). Migración `20261226290000_rubro_reservas_en_catalogo` aplicada; `rubro_reservas_en_catalogo` OK (4), `reservas_con_cobro` OK (34), `politicas_de_reserva` OK (26), `reservas_en_la_base` OK (24). El recibo de prueba 001-001-000000001 se actualizó con los datos de Legales (respaldo previo).
 
 **Cuarta subida del 26-dic (condiciones de venta, B17): hecha.** Se aplicó la migración `20261226280000_condiciones_de_venta` y las siete pruebas dieron «OK» en la base real: `condiciones_de_venta` (17), `modulos_activacion` (30), `politicas_de_reserva` (26), `reservas_con_cobro` (34), `reservas_en_la_base` (24), `confirmar_pago_tarjeta` (22) y `alicuota_proporcional` (15). Subió condomanager `c9a60fd`. **Lo hace Gina:** en el Marketplace, en Reservas, marcar «gratis» y «por usuario» si corresponde y volver a escribir el mínimo por usuario ($0,30). El formulario viejo solo guardó «por módulo $100».
