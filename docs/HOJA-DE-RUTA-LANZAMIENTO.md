@@ -126,11 +126,23 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 ### Subida del día (con Gina, ARQUITECTURA §2-bis)
 
-Hecho el 25-dic y guardado solo en commits locales:
+**Próxima subida — condomanager, B20** (commits locales en `main`: `39d436a`, `46ef90b`, `3a8daaf`, `0f141cc`, `209fd5d`):
 
-- **condomanager**: 24 commits (`391ae82`, `2d26b7a`, `6b05f49`, `39643b7`, `5f22392`, `eb6dbf7`, `f6b9c71`, `410b261`, `0e8ae6e`, `cb680d1`, `c7ccdb8`, `f697298`, `1538029`, `a240490`, `993598e`, `81736e4`, `c205734`, `fe125fc`, `162afd7`, `54edbf7`, `3188bc6`, `4b270ae`, `6b6f6d5`, `71e48f4`). **Primero se aplican las ocho migraciones**, en este orden: `20261226180000_aviso_deuda_por_vencer`, `20261226190000_foto_comprobante_pago`, `20261226200000_anular_deuda`, `20261226210000_confirmar_pago_tarjeta`, `20261226220000_modulos_una_autoridad`, `20261226230000_reservas_en_la_base`, `20261226240000_alicuota_proporcional` y `20261226250000_reservas_con_cobro`. **Con las ocho aplicadas** se corren las cinco pruebas en el editor SQL (están en `condomanager/supabase/pruebas/`; la de reservas usa funciones de la última migración): `confirmar_pago_tarjeta.sql` debe decir «OK … (22 comprobaciones)», `modulos_activacion.sql` «OK … (30 comprobaciones)», `reservas_en_la_base.sql` «OK … (24 comprobaciones)», `alicuota_proporcional.sql` «OK … (15 comprobaciones)» y `reservas_con_cobro.sql` «OK … (33 comprobaciones)». Si alguna dice «FALLA», no se sube. Después se sube, en ese mismo momento.
-  - Las ocho sirven con el código que está en línea, salvo tres cosas que hoy nadie usa (ningún comité tiene módulos activados ni reservas): activar un módulo desde el marketplace del comité, reservar, y aprobar o rechazar una reserva (la `20261226250000` quita el cambio directo que usa el código de hoy).
-  - Al revés no: **si se sube el código sin la migración `20261226220000`, el menú del administrador y del propietario queda sin módulos.** Por eso las migraciones van primero.
+1. Aplicar **una** migración: `20261226260000_politicas_de_reserva`.
+2. Con ella aplicada, correr las seis pruebas de `condomanager/supabase/pruebas/`. Todas deben decir «OK»; si alguna dice «FALLA», no se sube.
+   - `politicas_de_reserva.sql`: 26 comprobaciones.
+   - `reservas_con_cobro.sql`: 34.
+   - `reservas_en_la_base.sql`: 24.
+   - `confirmar_pago_tarjeta.sql`: 22.
+   - `modulos_activacion.sql`: 30.
+   - `alicuota_proporcional.sql`: 15.
+3. Subir condomanager (`git push`). Trae el cron nuevo `/api/cron/vencer-reservas` en `vercel.json` (diario, 10:00 UTC), que usa el `CRON_SECRET` que ya existe.
+4. La migración sirve con el código en línea salvo en reservas, que hoy ningún comité usa: cambia los parámetros de `crear_reserva` y `cancelar_reserva`. Por eso va justo antes del push.
+
+Ya probadas el 26-dic con rollback, la migración junto con cada prueba: las seis dicen «OK». Con defectos puestos a propósito dicen «FALLA» (la devolución tocó el pago o se pudo revertir; pagada, la reserva no se confirmó).
+
+**Subida del 26-dic: hecha** (Vercel volvió a aceptar despliegues). Se aplicaron las ocho migraciones del 25-dic y las cinco pruebas dijeron «OK». condomanager subió hasta `71e48f4`, pagos-sorsabsa `05edb11` (Railway y git) y diseno-sorsabsa v0.1.69. Los despliegues de condomanager, domuscrm y showcase quedaron READY.
+
 - **crm_inmobiliario**: `ac9cca9` (red de alianzas), `fd35ce1` (compartir con foto), `9f75a74` y `32aba8c` (documentos de Meta), `f175757` (publicar en Facebook e Instagram; su migración `20261225160000_social_display_name` **ya aplicada**, columna nueva y vacía), `50eddb9` (política de privacidad y página para eliminar datos; su migración `20261225170000_social_token_al_desconectar` **ya aplicada**) `380894c` y `339444d` (documentos de Meta). Después de subir: comprobar que `https://www.domuscrm.app/privacidad` y `/eliminar-datos` abren (sin www redirige ahí; en Meta va la dirección con www). Con ellos entra también `229393c` (panel y favicon): se subió, pero no se desplegó porque el 25-dic se llegó al tope de Vercel. Domus en producción sigue en `9dbaa6a`, comprobado el 25-dic.
 - **pagos-sorsabsa**: `05edb11` (B9). Va a Railway, no a Vercel: en `c:\pagos-sorsabsa`, primero `npm test` (debe decir 5 de 5; si falla algo, no se sube), después `railway up` y `git push`. No necesita migración.
 - **diseno-sorsabsa**: estos documentos, con `npm version patch` y `git push --follow-tags`.
@@ -259,17 +271,28 @@ Hecho el 25-dic y guardado solo en commits locales:
     - Cada área tiene su precio y sus **adicionales** con precio: las canchas a $0 y «Arbitraje $10» como adicional. El propietario marca los que quiere y ve el total.
     - **Cada reserva con costo es su propio cobro** (Gina, 25-dic: «una persona bien puede pedir reservar 2 o mas veces en el mes si esta dispuesto a pagar»). Aparece en Mis Pagos con el detalle («Reserva de Cancha de fútbol, 9 de enero de 2027, de 10:00 a 12:00, con Arbitraje»), vence el día de la reserva y se paga por los canales de siempre. Si tiene varios lotes, elige a cuál se carga.
     - Al reservar le llega el aviso a la campana con el monto. Pagada, la reserva se confirma sola (si el área no pide aprobación) y el comprobante queda con los demás.
-    - Cancelar o rechazar anula el cobro que no se pagó, con el motivo. Una reserva pagada solo la cancela la administración; si se le devuelve el dinero, se revierte el pago y la reserva queda «Pago devuelto».
+    - Cancelar o rechazar anula el cobro que no se pagó, con el motivo. Lo pagado se devuelve con B20 (abajo), no revirtiendo el pago.
     - La administración aprueba y rechaza con funciones de la base (un doble clic ya no manda dos avisos) y puede cancelar desde su lista.
     - Probado con rollback: `condomanager/supabase/pruebas/reservas_con_cobro.sql`, 33 comprobaciones. Dice «OK», y «FALLA» con cada defecto puesto a propósito (el segundo cobro del mes no se crea; pagada, la reserva no se confirma). Las otras cuatro pruebas siguen en «OK». Manuales al día.
     - **Lo prepara el administrador después de subir:** activar el módulo Reservas, crear las tres canchas a $0 y agregarle a cada una el adicional «Arbitraje» de $10.
     - **Decidido por Gina (25-dic):** «si se devuelve el dinero siempre que sea por falla de la administración, pero si el propietario cancela depende de la aprobación de la administración la devolución». Las políticas las documenta cada administración («cuantos dias para cancelar, cuantos dias para reservar, se reserva con el pago»). «las reservas pueden estar bajo la aprobacion del adminsitrador nada mas cuando no hay pagos». Y «cada condominio es un mundo». Se construye en B20.
-    - ⚠️ **Defecto de B16 que corrige B20:** para devolver una reserva pagada, el manual y el aviso dicen «revertir el pago». Pero si ese pago incluyó otras deudas (Mis Pagos deja pagar varias juntas), revertirlo le vuelve a cobrar la alícuota, y un pago con tarjeta no se revierte. **Hasta que suba B20, no revertir un pago para devolver una reserva.** Hoy ningún comité tiene reservas.
-    - ⏳ **B20, políticas de reserva y devoluciones:** está en la rama `reservas-politicas` de condomanager (`39d436a`), **sin probar**. No sube con la subida del 26-dic: `main` queda con las 8 migraciones probadas.
-      - Hecho: la migración `20261226260000_politicas_de_reserva`. Cada área tiene sus políticas: días de anticipación para reservar, hasta cuántos días antes se cancela una reserva pagada, horas para pagar, y un texto que el propietario acepta. Sin configurar, el área funciona como antes.
-      - La reserva con costo se confirma con el pago y sin aprobación; la que no se paga a tiempo se libera. La aprobación queda para las gratis.
-      - La devolución no toca el pago: si cancela la administración, se devuelve todo; si cancela el propietario, decide la administración (todo, una parte o nada, con motivo). Revertir un pago con una devolución en trámite queda bloqueado.
-      - Falta: la prueba nueva, y ajustar `reservas_con_cobro.sql` y `reservas_en_la_base.sql` a las reglas nuevas. También la API (cancelar con causa, la devolución, el aviso de las reservas liberadas), el cron diario `/api/cron/vencer-reservas`, las pantallas (las políticas en el formulario del área, el «acepto» del propietario, «Devoluciones» del administrador, aprobar y rechazar solo las gratis) y los manuales.
+    - ⚠️ **Hasta que suba B20, no revertir un pago para devolver una reserva.** Si ese pago incluyó otras deudas (Mis Pagos deja pagar varias juntas), revertirlo vuelve a cobrar la alícuota. Y un pago con tarjeta no se revierte. Hoy ningún comité tiene reservas.
+    - ✅ **B20, políticas de reserva y devoluciones** (condomanager `39d436a`…`209fd5d`, 26-dic; en `main`, sin subir; sube con su migración `20261226260000`, ver «Próxima subida»):
+      - Cada área tiene sus políticas, que pone la administración:
+        - días de anticipación para reservar;
+        - hasta cuántos días antes puede el propietario cancelar una reserva pagada;
+        - horas para pagar;
+        - un texto que el propietario acepta para reservar.
+      - Sin configurar, el área funciona como antes. La reserva guarda las políticas que se aceptaron, y un cambio posterior no la afecta.
+      - Con costo, la reserva se confirma al pagarse, sin aprobación. La que no se paga a tiempo se cancela sola y el horario queda libre: hay un cron diario y también se libera al pedir ese horario. La aprobación queda para las reservas gratis, por ejemplo para no aceptar a quien reservó y no fue.
+      - Cancelar una reserva pagada:
+        - Si la cancela la administración, elige la causa. «Por la administración» devuelve todo. «A pedido del propietario» la deja para decidir.
+        - El propietario la cancela dentro de su plazo, y la devolución la decide la administración.
+      - Devoluciones: en el filtro «Devoluciones» la administración anota lo devuelto (todo o una parte) o lo niega con motivo. El propietario recibe el aviso en la campana.
+      - El pago no se toca. Revertir un pago con una devolución abierta o hecha queda bloqueado.
+      - Probado con rollback: `politicas_de_reserva.sql` tiene 26 comprobaciones; las otras cinco pruebas se ajustaron a las reglas nuevas. tsc y eslint sin errores. Manuales al día.
+      - **Gina lo prueba en vivo** después de subir, en el recorrido de Reservas.
+      - Idea que Gina no pidió (no se construyó): marcar «no se usó» y llevar el historial por propietario, para que la administración vea quién reservó y no fue antes de aprobar.
 17. ⏳ **Cobro de módulos.** La regla la dio Gina el 25-dic y quedó escrita en `condomanager/docs/modulos.md` §15 (`993598e`):
     - se cobra **por usuario activado, nunca por lote**: no todos los dueños activan su cuenta. A $0,30 por cada uno de los 4.351 lotes de Sector 46 serían $1.305 al mes, con una cuota de $5;
     - cada módulo tiene un valor por usuario y uno por módulo. Si el cobro por usuario no le conviene al comité, el vendedor negocia un valor fijo por el módulo. Por ahora lo registra el superadmin en «Activar por Condominio» (Gina, 25-dic; `condominio_modulos.precio_acordado`, que ya existe y nada usa). Los roles de ventas vendrán después: ya estaban contemplados (`modulos.md` §1 y el CRM de ventas de PENDIENTES-ECOSISTEMA);
@@ -295,7 +318,8 @@ Hecho el 25-dic y guardado solo en commits locales:
 **Plan hasta el 1-ene:**
 
 - 25 y 26-dic: B14, B15, B19 y la subida con Gina (B19 sube si su prueba dice «OK»).
-- ~~27-dic: B16.~~ Hecho el 25-dic (`71e48f4`); sube con el resto.
+- ~~27-dic: B16.~~ Hecho el 25-dic (`71e48f4`); subido el 26-dic.
+- ~~26-dic: B20.~~ Hecho el 26-dic; sube en la próxima subida.
 - 28 y 29-dic: B17.
 - Firmas (B18) en paralelo, en su sesión.
 - 30 y 31-dic: pruebas de Gina en vivo y correcciones.
