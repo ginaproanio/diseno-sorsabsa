@@ -126,20 +126,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 ### Subida del día (con Gina, ARQUITECTURA §2-bis)
 
-**Próxima subida — condomanager, B20** (commits locales en `main`: `39d436a`, `46ef90b`, `3a8daaf`, `0f141cc`, `209fd5d`):
-
-1. Aplicar **una** migración: `20261226260000_politicas_de_reserva`.
-2. Con ella aplicada, correr las seis pruebas de `condomanager/supabase/pruebas/`. Todas deben decir «OK»; si alguna dice «FALLA», no se sube.
-   - `politicas_de_reserva.sql`: 26 comprobaciones.
-   - `reservas_con_cobro.sql`: 34.
-   - `reservas_en_la_base.sql`: 24.
-   - `confirmar_pago_tarjeta.sql`: 22.
-   - `modulos_activacion.sql`: 30.
-   - `alicuota_proporcional.sql`: 15.
-3. Subir condomanager (`git push`). Trae el cron nuevo `/api/cron/vencer-reservas` en `vercel.json` (diario, 10:00 UTC), que usa el `CRON_SECRET` que ya existe.
-4. La migración sirve con el código en línea salvo en reservas, que hoy ningún comité usa: cambia los parámetros de `crear_reserva` y `cancelar_reserva`. Por eso va justo antes del push.
-
-Ya probadas el 26-dic con rollback, la migración junto con cada prueba: las seis dicen «OK». Con defectos puestos a propósito dicen «FALLA» (la devolución tocó el pago o se pudo revertir; pagada, la reserva no se confirmó).
+**Segunda subida del 26-dic (B20): hecha.** Se aplicó la migración `20261226260000_politicas_de_reserva` y las seis pruebas dijeron «OK» en la base real. condomanager subió hasta `3968b7f` y diseno-sorsabsa a v0.1.70; los dos despliegues quedaron READY. El cron `/api/cron/vencer-reservas` ya está en `vercel.json`.
 
 **Subida del 26-dic: hecha** (Vercel volvió a aceptar despliegues). Se aplicaron las ocho migraciones del 25-dic y las cinco pruebas dijeron «OK». condomanager subió hasta `71e48f4`, pagos-sorsabsa `05edb11` (Railway y git) y diseno-sorsabsa v0.1.69. Los despliegues de condomanager, domuscrm y showcase quedaron READY.
 
@@ -276,8 +263,7 @@ Ya probadas el 26-dic con rollback, la migración junto con cada prueba: las sei
     - Probado con rollback: `condomanager/supabase/pruebas/reservas_con_cobro.sql`, 33 comprobaciones. Dice «OK», y «FALLA» con cada defecto puesto a propósito (el segundo cobro del mes no se crea; pagada, la reserva no se confirma). Las otras cuatro pruebas siguen en «OK». Manuales al día.
     - **Lo prepara el administrador después de subir:** activar el módulo Reservas, crear las tres canchas a $0 y agregarle a cada una el adicional «Arbitraje» de $10.
     - **Decidido por Gina (25-dic):** «si se devuelve el dinero siempre que sea por falla de la administración, pero si el propietario cancela depende de la aprobación de la administración la devolución». Las políticas las documenta cada administración («cuantos dias para cancelar, cuantos dias para reservar, se reserva con el pago»). «las reservas pueden estar bajo la aprobacion del adminsitrador nada mas cuando no hay pagos». Y «cada condominio es un mundo». Se construye en B20.
-    - ⚠️ **Hasta que suba B20, no revertir un pago para devolver una reserva.** Si ese pago incluyó otras deudas (Mis Pagos deja pagar varias juntas), revertirlo vuelve a cobrar la alícuota. Y un pago con tarjeta no se revierte. Hoy ningún comité tiene reservas.
-    - ✅ **B20, políticas de reserva y devoluciones** (condomanager `39d436a`…`209fd5d`, 26-dic; en `main`, sin subir; sube con su migración `20261226260000`, ver «Próxima subida»):
+    - ✅ **B20, políticas de reserva y devoluciones** (condomanager `39d436a`…`209fd5d`, 26-dic; **subido el 26-dic** con su migración `20261226260000`):
       - Cada área tiene sus políticas, que pone la administración:
         - días de anticipación para reservar;
         - hasta cuántos días antes puede el propietario cancelar una reserva pagada;
@@ -301,7 +287,7 @@ Ya probadas el 26-dic con rollback, la migración junto con cada prueba: las sei
     - la prueba no se cobra; después se prorratea por días de uso, se paga con PayPhone y el módulo queda contratado con su fecha de renovación.
     - Hoy contradice la regla: el catálogo dice «Por Unidad (precio × unidades del condominio)», el comité ve «$0,30/unidad/mes» en su marketplace y la tarjeta «Precio» de Superadmin → Módulos muestra «—» en Reservas. Nada mide ni cobra todavía.
     - **Quién paga (Gina, 25-dic: opción a):** el propietario le paga al comité la alícuota proporcional del mes en que se registra (B19), y el comité le paga a CondoManager por cada propietario que paga, también prorrateado: «me parece injusto cobrarle a alguien por un servicio que no recibe».
-    - Por definir al empezar B17: si un propietario que ya pagó deja de pagar (moroso), ¿sigue contando?
+    - **Moroso (Gina, 26-dic):** sigue contando como usuario activado; la administración fija en un campo cuántos meses de mora se toleran antes de que deje de contar (`condomanager/docs/modulos.md` §15).
 18. ⏳ **Firmas, fase 1** (A10). Es un módulo nuevo; la definición está en `condomanager/docs/firmas.md` (`81736e4`, `c205734`, `fe125fc`, `54edbf7`, `3188bc6`, `4b270ae`, `6b6f6d5`). Gina dijo sí a las dos fases el 25-dic; solo la directiva crea cartas.
     - Se construye en una sesión aparte, en su propia copia del repositorio: `C:\condomanager-firmas`, rama `firmas`, creada desde `main` en `54edbf7`. Las librerías están enlazadas a las de `C:\condomanager` (no se instaló nada) y la conexión a la base funciona desde ahí.
     - Esa sesión hace commits solo en la rama `firmas`: no sube nada y no la junta con `main`. Antes de cada subida, la sesión principal la junta con `main`, aplica sus migraciones después de las demás y corre su prueba.
@@ -319,7 +305,7 @@ Ya probadas el 26-dic con rollback, la migración junto con cada prueba: las sei
 
 - 25 y 26-dic: B14, B15, B19 y la subida con Gina (B19 sube si su prueba dice «OK»).
 - ~~27-dic: B16.~~ Hecho el 25-dic (`71e48f4`); subido el 26-dic.
-- ~~26-dic: B20.~~ Hecho el 26-dic; sube en la próxima subida.
+- ~~26-dic: B20.~~ Hecho y subido el 26-dic.
 - 28 y 29-dic: B17.
 - Firmas (B18) en paralelo, en su sesión.
 - 30 y 31-dic: pruebas de Gina en vivo y correcciones.
