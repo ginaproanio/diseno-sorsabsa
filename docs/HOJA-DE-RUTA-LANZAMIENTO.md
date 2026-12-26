@@ -128,20 +128,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 **Segunda subida del 26-dic (B20): hecha.** Se aplicó la migración `20261226260000_politicas_de_reserva` y las seis pruebas dijeron «OK» en la base real. condomanager subió hasta `3968b7f` y diseno-sorsabsa a v0.1.70; los dos despliegues quedaron READY. El cron `/api/cron/vencer-reservas` ya está en `vercel.json`.
 
-**Próxima subida — condomanager `c9a60fd` (condiciones de venta, B17):**
-
-1. Aplicar la migración `20261226280000_condiciones_de_venta`. Cambia `asignar_modulo`, que ahora pide la forma de cobro, y renombra columnas del catálogo. Por eso va justo antes del push.
-2. Correr las siete pruebas de `condomanager/supabase/pruebas/`. Todas deben decir «OK».
-   - `condiciones_de_venta.sql`: 17 comprobaciones.
-   - `modulos_activacion.sql`: 30.
-   - `politicas_de_reserva.sql`: 26.
-   - `reservas_con_cobro.sql`: 34.
-   - `reservas_en_la_base.sql`: 24.
-   - `confirmar_pago_tarjeta.sql`: 22.
-   - `alicuota_proporcional.sql`: 15.
-   Ya dieron «OK» el 26-dic con la migración, con rollback.
-3. `git push` de condomanager.
-4. **Después de subir, Gina vuelve a escribir en el Marketplace el mínimo por usuario de Reservas ($0,30):** el formulario viejo lo borró al guardar «Plano $100».
+**Cuarta subida del 26-dic (condiciones de venta, B17): hecha.** Se aplicó la migración `20261226280000_condiciones_de_venta` y las siete pruebas dieron «OK» en la base real: `condiciones_de_venta` (17), `modulos_activacion` (30), `politicas_de_reserva` (26), `reservas_con_cobro` (34), `reservas_en_la_base` (24), `confirmar_pago_tarjeta` (22) y `alicuota_proporcional` (15). Subió condomanager `c9a60fd`. **Lo hace Gina:** en el Marketplace, en Reservas, marcar «gratis» y «por usuario» si corresponde y volver a escribir el mínimo por usuario ($0,30). El formulario viejo solo guardó «por módulo $100».
 
 **Tercera subida del 26-dic: hecha.** «Activar por Condominio» tenía como único control un interruptor sin texto que no se veía, y Gina no encontraba cómo activar Reservas. Ahora hay botones «Activar Reservas en este comité» y «Desactivar Reservas», y un campo de precio acordado por comité que fija solo el superadmin (vacío = precio del catálogo). El costo de cada área común lo sigue poniendo el administrador del comité. Migración `20261226270000_precio_acordado` aplicada; `precio_acordado.sql` OK (5) y `modulos_activacion.sql` OK (30). condomanager `b16b574`, `dbd401c`.
 
@@ -302,7 +289,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
     - **usuario activado es el que paga** (Gina, 25-dic): el registro tiene costo desde ese día, prorrateado hasta fin de mes (quien se registra el 20 de enero paga del 20 al 31), y cuenta como activo cuando paga;
     - el alcance limita a quién se cuenta: un módulo activado solo para la directiva cobra solo a la directiva;
     - la prueba no se cobra; después se prorratea por días de uso, se paga con PayPhone y el módulo queda contratado con su fecha de renovación.
-    - ✅ **Condiciones de venta** (condomanager `c9a60fd`, 26-dic; sin subir, ver «Próxima subida»). Gina: «habrá módulos que no se puedan dar gratis, pero las opciones deben aparecer para que el marketplace pueda establecer sus condiciones mínimas».
+    - ✅ **Condiciones de venta** (condomanager `c9a60fd`, 26-dic; subido el 26-dic). Gina: «habrá módulos que no se puedan dar gratis, pero las opciones deben aparecer para que el marketplace pueda establecer sus condiciones mínimas».
       - En el Marketplace, cada módulo muestra siempre las tres formas de venta: gratis (sí o no), por módulo con su mínimo al mes, y por usuario activado con su mínimo al mes.
       - En «Activar por Condominio» el superadmin elige una de las formas permitidas y el valor acordado. La base rechaza una forma no permitida y un valor menor que el mínimo. Lo acordado es lo que se cobra, y un cambio posterior del Marketplace no lo toca.
       - El comité ve su tarifa acordada, no los mínimos.
