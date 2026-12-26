@@ -128,7 +128,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 Hecho el 25-dic y guardado solo en commits locales:
 
-- **condomanager**: 17 commits (`391ae82`, `2d26b7a`, `6b05f49`, `39643b7`, `5f22392`, `eb6dbf7`, `f6b9c71`, `410b261`, `0e8ae6e`, `cb680d1`, `c7ccdb8`, `f697298`, `1538029`, `a240490`, `993598e`, `81736e4`, `c205734`). **Primero se aplican las migraciones**, en este orden: `20261226180000_aviso_deuda_por_vencer`, `20261226190000_foto_comprobante_pago`, `20261226200000_anular_deuda`, `20261226210000_confirmar_pago_tarjeta`, `20261226220000_modulos_una_autoridad` y `20261226230000_reservas_en_la_base`. Después de cada una de las tres últimas se corre su prueba en el editor SQL (están en `condomanager/supabase/pruebas/`): `confirmar_pago_tarjeta.sql` debe decir «OK», `modulos_activacion.sql` «OK … (30 comprobaciones)» y `reservas_en_la_base.sql` «OK … (24 comprobaciones)». Si alguna dice «FALLA», no se sube. Después se sube.
+- **condomanager**: 18 commits (`391ae82`, `2d26b7a`, `6b05f49`, `39643b7`, `5f22392`, `eb6dbf7`, `f6b9c71`, `410b261`, `0e8ae6e`, `cb680d1`, `c7ccdb8`, `f697298`, `1538029`, `a240490`, `993598e`, `81736e4`, `c205734`, `fe125fc`). **Primero se aplican las migraciones**, en este orden: `20261226180000_aviso_deuda_por_vencer`, `20261226190000_foto_comprobante_pago`, `20261226200000_anular_deuda`, `20261226210000_confirmar_pago_tarjeta`, `20261226220000_modulos_una_autoridad` y `20261226230000_reservas_en_la_base`. Después de cada una de las tres últimas se corre su prueba en el editor SQL (están en `condomanager/supabase/pruebas/`): `confirmar_pago_tarjeta.sql` debe decir «OK», `modulos_activacion.sql` «OK … (30 comprobaciones)» y `reservas_en_la_base.sql` «OK … (24 comprobaciones)». Si alguna dice «FALLA», no se sube. Después se sube.
   - Las seis sirven con el código que está en línea, salvo dos cosas que hoy nadie usa: activar un módulo desde el marketplace del comité y reservar (ningún comité tiene módulos activados).
   - Al revés no: **si se sube el código sin la migración `20261226220000`, el menú del administrador y del propietario queda sin módulos.** Por eso las migraciones van primero.
 - **crm_inmobiliario**: `ac9cca9` (red de alianzas), `fd35ce1` (compartir con foto), `9f75a74` y `32aba8c` (documentos de Meta), `f175757` (publicar en Facebook e Instagram; su migración `20261225160000_social_display_name` **ya aplicada**, columna nueva y vacía), `50eddb9` (política de privacidad y página para eliminar datos; su migración `20261225170000_social_token_al_desconectar` **ya aplicada**) `380894c` y `339444d` (documentos de Meta). Después de subir: comprobar que `https://www.domuscrm.app/privacidad` y `/eliminar-datos` abren (sin www redirige ahí; en Meta va la dirección con www). Con ellos entra también `229393c` (panel y favicon): se subió, pero no se desplegó porque el 25-dic se llegó al tope de Vercel. Domus en producción sigue en `9dbaa6a`, comprobado el 25-dic.
@@ -168,16 +168,17 @@ Hecho el 25-dic y guardado solo en commits locales:
 
     Si se quiere firmar actas u otros documentos dentro de CondoManager, es un módulo nuevo: hay que decidir qué se firma, quién firma y con qué (por ejemplo, FirmaEC).
 
-    **Decidido por Gina el 25-dic: Firmas entra el 1-ene** (B18), y firman la directiva y los propietarios. La definición quedó en `condomanager/docs/firmas.md`:
+    **Decidido por Gina el 25-dic: Firmas entra el 1-ene** (B18). Es una plataforma de firmas, como un FirmaEC del barrio. La definición quedó en `condomanager/docs/firmas.md`:
+    - cada persona guarda su firma una vez y la estampa cada vez que firma; quien no tiene firma electrónica sube la imagen de la suya;
+    - se redacta una carta ahí mismo y se firma, y muchas personas firman un mismo documento;
     - no es solo para la directiva: en un barrio importan la recolección de firmas para pedir obras y servicios, y las asambleas de socios;
-    - con el módulo, los propietarios suben su firma electrónica o digital; sin él, el sistema les pregunta si tienen firma electrónica, para que el comité vea si le conviene comprarlo;
-    - el comité puede activarlo solo para la directiva o para toda la comunidad;
+    - sin el módulo, el sistema pregunta si tienen firma electrónica, para que el comité vea si le conviene comprarlo;
+    - el comité lo activa solo para la directiva o para toda la comunidad;
     - la directiva es propietaria (la base ya lo exige) y un propietario no siempre es residente.
 
-    **Falta el sí de Gina a las propuestas** (`firmas.md` §3):
-    - dos formas de firmar: electrónica (FirmaEC o en el navegador), con validez legal; y simple (dibujada), solo para apoyo dentro del barrio;
-    - CondoManager nunca guarda el `.p12` ni la clave de un propietario;
-    - riesgo: una entidad pública puede rechazar un pedido con firmas dibujadas.
+    Gina no sabe si se llega a toda la plataforma. **Propuesta, falta su sí** (`firmas.md` §3): fase 1 para el 1-ene con la imagen de la firma guardada, cartas y firma en comunión; fase 2 después, con la firma electrónica `.p12` (el archivo guardado en privado, la clave nunca). Riesgo: una entidad pública puede rechazar un pedido firmado solo con imágenes.
+
+    Hallazgo del 25-dic: el componente que ya sube la imagen de la firma la guarda en un cubo **público** de Supabase (`condomanager-firmas`). Está vacío, no se expuso ninguna firma. La sesión de Firmas la pasa a privado.
 11. **Qué módulos se publican en el marketplace.** Hoy el comité ve solo **Reservas**. Contabilidad, Caja chica, RRHH y Visitantes (Control Acceso) están en borrador: no tienen pantallas listas. **Decidido el 25-dic:** siguen inactivos hasta que se construyan. La prueba dura **30 días**, que es lo que dice el catálogo y lo que ya usaba el código; los documentos decían 15 y se corrigieron. Se cambia en Superadmin → Módulos.
 12. **Marca de agua en las fotos de Domus** (Gina, 25-dic: «toda inmobiliaria lo hace»).
     - No existe. Estaba en el plan original («galería de fotos con orden y marca de agua», `domuscrm/fase1_arquitectura_bd.md`) y nunca se construyó. Hoy la ficha pública además enlaza la foto original.
@@ -260,12 +261,14 @@ Hecho el 25-dic y guardado solo en commits locales:
     - el alcance limita a quién se cuenta: un módulo activado solo para la directiva cobra solo a la directiva;
     - la prueba no se cobra; después se prorratea por días de uso, se paga con PayPhone y el módulo queda contratado con su fecha de renovación.
     - Hoy contradice la regla: el catálogo dice «Por Unidad (precio × unidades del condominio)», el comité ve «$0,30/unidad/mes» en su marketplace y la tarjeta «Precio» de Superadmin → Módulos muestra «—» en Reservas. Nada mide ni cobra todavía.
-    - **Falta que Gina confirme quién paga ese proporcional:** (a) el propietario al comité, como alícuota proporcional, y el comité a CondoManager por cada propietario que paga (hoy la alícuota de quien se activa a mitad de mes es la del mes completo, GENERACION-DEUDAS §10-bis: habría que cambiarla); o (b) el propietario a CondoManager.
-18. ⏳ **Firmas** (A10). Es un módulo nuevo; la definición está en `condomanager/docs/firmas.md` (`81736e4`, `c205734`). Va en una sesión aparte, en su propia copia del repositorio, y se junta con lo demás antes de cada subida. Arranca cuando Gina diga sí a las propuestas de A10.
+    - **Quién paga (Gina, 25-dic: opción a):** el propietario le paga al comité la alícuota proporcional del mes en que se registra (B19), y el comité le paga a CondoManager por cada propietario que paga, también prorrateado: «me parece injusto cobrarle a alguien por un servicio que no recibe».
+    - Por definir al empezar B17: si un propietario que ya pagó deja de pagar (moroso), ¿sigue contando?
+18. ⏳ **Firmas** (A10). Es un módulo nuevo; la definición está en `condomanager/docs/firmas.md` (`81736e4`, `c205734`, `fe125fc`). Va en una sesión aparte, en su propia copia del repositorio, y se junta con lo demás antes de cada subida. Arranca cuando Gina diga sí a las dos fases de A10.
+19. ⏳ **Alícuota proporcional del mes de activación** (Gina, 25-dic; `condomanager/docs/GENERACION-DEUDAS.txt` §10-bis). Quien se activa el 20 de enero paga la alícuota de enero del 20 al 31: $5 × 12/31 = $1,94. Hoy el sistema cobra el mes completo. Va en la base, en un solo lugar, para que la generación automática y el pago por adelantado calculen lo mismo, con su prueba con rollback.
 
 **Plan hasta el 1-ene:**
 
-- 25 y 26-dic: B14, B15 y la subida con Gina.
+- 25 y 26-dic: B14, B15, B19 y la subida con Gina (B19 sube si su prueba dice «OK»).
 - 27-dic: B16.
 - 28 y 29-dic: B17.
 - Firmas (B18) en paralelo, en su sesión.
