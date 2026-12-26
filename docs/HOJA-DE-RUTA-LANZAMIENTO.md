@@ -128,6 +128,8 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 **Segunda subida del 26-dic (B20): hecha.** Se aplicó la migración `20261226260000_politicas_de_reserva` y las seis pruebas dijeron «OK» en la base real. condomanager subió hasta `3968b7f` y diseno-sorsabsa a v0.1.70; los dos despliegues quedaron READY. El cron `/api/cron/vencer-reservas` ya está en `vercel.json`.
 
+**Sin subir (26-dic, comprobante):** condomanager `0d7a444` (el recibo lee régimen y «obligado a llevar contabilidad» de Legales; sin RUC ni dirección de relleno; «Unidad» separada de «Dirección»; forma de pago real con código SRI; «SUBTOTAL NO OBJETO DE IVA»; `npm run test:datos-sri` 5/5) y `f40f432` (documento de contabilidad y tributación). No llevan migración.
+
 **Cuarta subida del 26-dic (condiciones de venta, B17): hecha.** Se aplicó la migración `20261226280000_condiciones_de_venta` y las siete pruebas dieron «OK» en la base real: `condiciones_de_venta` (17), `modulos_activacion` (30), `politicas_de_reserva` (26), `reservas_con_cobro` (34), `reservas_en_la_base` (24), `confirmar_pago_tarjeta` (22) y `alicuota_proporcional` (15). Subió condomanager `c9a60fd`. **Lo hace Gina:** en el Marketplace, en Reservas, marcar «gratis» y «por usuario» si corresponde y volver a escribir el mínimo por usuario ($0,30). El formulario viejo solo guardó «por módulo $100».
 
 **Tercera subida del 26-dic: hecha.** «Activar por Condominio» tenía como único control un interruptor sin texto que no se veía, y Gina no encontraba cómo activar Reservas. Ahora hay botones «Activar Reservas en este comité» y «Desactivar Reservas», y un campo de precio acordado por comité que fija solo el superadmin (vacío = precio del catálogo). El costo de cada área común lo sigue poniendo el administrador del comité. Migración `20261226270000_precio_acordado` aplicada; `precio_acordado.sql` OK (5) y `modulos_activacion.sql` OK (30). condomanager `b16b574`, `dbd401c`.
@@ -140,7 +142,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 ### A · Lo decide o lo hace Gina (no se puede programar)
 
-1. **Datos del emisor del comprobante.** Hoy el RUC es `9999999999001` y la ciudad «Quito»: son de relleno. Hace falta el RUC real del comité, su razón social y su dirección.
+1. **Datos del emisor del comprobante.** ✅ RUC, razón social y dirección del comité ya están en Legales (verificado en la base el 26-dic). Falta: en Legales, elegir **RIMPE Emprendedor o Negocio Popular** (hoy dice solo «RIMPE»), y que un contador confirme el régimen correcto, el IVA de cada cobro y el tope del interés por mora (condomanager `docs/CONTABILIDAD-Y-TRIBUTACION.md`, todo marcado ⚠️). El recibo de prueba 001-001-000000001 se emitió antes y conserva los datos de relleno.
 2. **Cuenta bancaria del comité** en Configuración → Medios de pago. Sin ella, el propietario no sabe a dónde transferir.
 3. **Cobro con tarjeta real**: PayPhone en producción y Vercel de vuelta a **Pro** (Hobby no admite uso comercial, §2-bis). Si no, se lanza **solo con pagos manuales**. Ambas cosas cuestan dinero: decide Gina. Lo que había que corregir antes (B8, B9 y B11) ya está; entra con la subida del día.
 4. **Cuándo invitar a los propietarios.** Hay 71 con correo real; el cron envía 20 invitaciones por día (Hobby). Decidir la fecha de arranque.
