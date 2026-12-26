@@ -128,6 +128,21 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 **Segunda subida del 26-dic (B20): hecha.** Se aplicó la migración `20261226260000_politicas_de_reserva` y las seis pruebas dijeron «OK» en la base real. condomanager subió hasta `3968b7f` y diseno-sorsabsa a v0.1.70; los dos despliegues quedaron READY. El cron `/api/cron/vencer-reservas` ya está en `vercel.json`.
 
+**Próxima subida — condomanager `c9a60fd` (condiciones de venta, B17):**
+
+1. Aplicar la migración `20261226280000_condiciones_de_venta`. Cambia `asignar_modulo`, que ahora pide la forma de cobro, y renombra columnas del catálogo. Por eso va justo antes del push.
+2. Correr las siete pruebas de `condomanager/supabase/pruebas/`. Todas deben decir «OK».
+   - `condiciones_de_venta.sql`: 17 comprobaciones.
+   - `modulos_activacion.sql`: 30.
+   - `politicas_de_reserva.sql`: 26.
+   - `reservas_con_cobro.sql`: 34.
+   - `reservas_en_la_base.sql`: 24.
+   - `confirmar_pago_tarjeta.sql`: 22.
+   - `alicuota_proporcional.sql`: 15.
+   Ya dieron «OK» el 26-dic con la migración, con rollback.
+3. `git push` de condomanager.
+4. **Después de subir, Gina vuelve a escribir en el Marketplace el mínimo por usuario de Reservas ($0,30):** el formulario viejo lo borró al guardar «Plano $100».
+
 **Tercera subida del 26-dic: hecha.** «Activar por Condominio» tenía como único control un interruptor sin texto que no se veía, y Gina no encontraba cómo activar Reservas. Ahora hay botones «Activar Reservas en este comité» y «Desactivar Reservas», y un campo de precio acordado por comité que fija solo el superadmin (vacío = precio del catálogo). El costo de cada área común lo sigue poniendo el administrador del comité. Migración `20261226270000_precio_acordado` aplicada; `precio_acordado.sql` OK (5) y `modulos_activacion.sql` OK (30). condomanager `b16b574`, `dbd401c`.
 
 **Subida del 26-dic: hecha** (Vercel volvió a aceptar despliegues). Se aplicaron las ocho migraciones del 25-dic y las cinco pruebas dijeron «OK». condomanager subió hasta `71e48f4`, pagos-sorsabsa `05edb11` (Railway y git) y diseno-sorsabsa v0.1.69. Los despliegues de condomanager, domuscrm y showcase quedaron READY.
@@ -287,7 +302,12 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
     - **usuario activado es el que paga** (Gina, 25-dic): el registro tiene costo desde ese día, prorrateado hasta fin de mes (quien se registra el 20 de enero paga del 20 al 31), y cuenta como activo cuando paga;
     - el alcance limita a quién se cuenta: un módulo activado solo para la directiva cobra solo a la directiva;
     - la prueba no se cobra; después se prorratea por días de uso, se paga con PayPhone y el módulo queda contratado con su fecha de renovación.
-    - Hoy contradice la regla: el catálogo dice «Por Unidad (precio × unidades del condominio)», el comité ve «$0,30/unidad/mes» en su marketplace y la tarjeta «Precio» de Superadmin → Módulos muestra «—» en Reservas. Nada mide ni cobra todavía.
+    - ✅ **Condiciones de venta** (condomanager `c9a60fd`, 26-dic; sin subir, ver «Próxima subida»). Gina: «habrá módulos que no se puedan dar gratis, pero las opciones deben aparecer para que el marketplace pueda establecer sus condiciones mínimas».
+      - En el Marketplace, cada módulo muestra siempre las tres formas de venta: gratis (sí o no), por módulo con su mínimo al mes, y por usuario activado con su mínimo al mes.
+      - En «Activar por Condominio» el superadmin elige una de las formas permitidas y el valor acordado. La base rechaza una forma no permitida y un valor menor que el mínimo. Lo acordado es lo que se cobra, y un cambio posterior del Marketplace no lo toca.
+      - El comité ve su tarifa acordada, no los mínimos.
+      - Probado con rollback: `condiciones_de_venta.sql` tiene 17 comprobaciones.
+    - Falta en B17: medir los usuarios activados y generar el cobro. El reporte de ingresos de Superadmin → Reportes → Módulos todavía usa el mínimo del catálogo. Detalle en `condomanager/docs/modulos.md` §15.
     - **Quién paga (Gina, 25-dic: opción a):** el propietario le paga al comité la alícuota proporcional del mes en que se registra (B19), y el comité le paga a CondoManager por cada propietario que paga, también prorrateado: «me parece injusto cobrarle a alguien por un servicio que no recibe».
     - **Moroso (Gina, 26-dic):** sigue contando como usuario activado; la administración fija en un campo cuántos meses de mora se toleran antes de que deje de contar (`condomanager/docs/modulos.md` §15).
 18. ⏳ **Firmas, fase 1** (A10). Es un módulo nuevo; la definición está en `condomanager/docs/firmas.md` (`81736e4`, `c205734`, `fe125fc`, `54edbf7`, `3188bc6`, `4b270ae`, `6b6f6d5`). Gina dijo sí a las dos fases el 25-dic; solo la directiva crea cartas.
