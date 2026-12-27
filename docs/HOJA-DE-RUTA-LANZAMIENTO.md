@@ -137,7 +137,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - desde ahora la subida se hace siempre con `--service <nombre>`;
   - se reenviaron los avisos de los dos registros.
 
-**Subida del 27-dic (registro sin código predial → asociación): por subir.**
+**Subida del 27-dic (registro sin código predial → asociación): hecha.** condomanager `6c77699` en Vercel quedó READY; diseno v0.1.76. Producción comprobada: Punta Blanca ofrece las tres respuestas y 046-114-014 se encuentra. La cuenta de la asociación (puntablanca.ecuador@hotmail.com) se creó en identity sin contraseña y le llegó el correo para elegirla, comprobado en Thunderbird.
 - **Decisión de Gina** (condomanager `docs/FLUJO-PUNTA-BLANCA.txt` §3-bis): en la web de una asociación, el registro pregunta si la persona tiene su código predial. Con código, pasa al comité dueño del lote. Si no sabe su código, o si no escrituró (promesa de compraventa, una opción que enciende cada asociación), va a la bandeja de la asociación. La asociación la orienta por correo y solo asigna el código; el comité aprueba. Los condominios sin asociación no cambian.
 - **Migraciones aplicadas:**
   - `20261227100000_asociacion_bandeja_sin_codigo`;
@@ -147,7 +147,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **🔴 Seguridad, arreglado y aplicado:** `20261227120000_perfiles_sin_autoedicion`. Hasta hoy, cualquier usuario podía cambiar su propio rol, por ejemplo a superadmin. La prueba falla antes del arreglo y da OK después. Hay un solo superadmin, así que nadie lo aprovechó.
 - **Commits en condomanager:** `db02ca2` y `b8deb5e`.
 - **Después de subir:**
-  - crear la cuenta de la asociación con su correo y mandar el enlace para elegir la contraseña (Gina tiene acceso a ese correo);
+  - Gina elige la contraseña de la asociación con el enlace de ese correo;
   - decidir qué pasa con José y Grace, que siguen PENDIENTES en el Sector 46.
 - **Queda abierto:** la limpieza de cuentas no confirmadas todavía no toca los registros de la bandeja.
 
