@@ -200,6 +200,11 @@ Gina pagó la factura pendiente (USD 19) y el plan Hobby el 25-dic.
 - **Los datos eran de prueba** (Gina: *"nunca ingresó plata de verdad"*): se
   borraron pagos, suscripciones y avisos. Se conservaron las 6 filas de
   `productos`, que son configuración (a dónde avisar pagos y vencimientos).
+- ⚠️ **Siempre `railway up --service <nombre>`** (27-dic-2026). Un `railway up` sin `--service` sube al
+  servicio que esté enlazado en esa carpeta. `c:\pagos-sorsabsa` estaba enlazado a
+  `notificaciones-sorsabsa` y lo pisó tres veces, con la campana caída del 25 al 27-dic (detalle en
+  HOJA-DE-RUTA-LANZAMIENTO.md).
+  - Antes de subir, comprobar que la raíz del servicio responde con su propio nombre (`{"service": "..."}`).
 - `pagos-sorsabsa` desplegado con `railway up` (mismo dominio
   `pagos-sorsabsa-production.up.railway.app`, así que CondoManager y el portero
   no cambiaron de URL). Su `DATABASE_URL` apuntaba a un TCP proxy público que

@@ -128,6 +128,15 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 **Segunda subida del 26-dic (B20): hecha.** Se aplicó la migración `20261226260000_politicas_de_reserva` y las seis pruebas dijeron «OK» en la base real. condomanager subió hasta `3968b7f` y diseno-sorsabsa a v0.1.70; los dos despliegues quedaron READY. El cron `/api/cron/vencer-reservas` ya está en `vercel.json`.
 
+**🔴 Incidente resuelto el 27-dic: la campana y los correos de aviso estaban caídos.**
+- **Síntoma:** José y Grace se registraron el 27-dic y quedaron PENDIENTES, sin aviso a la administración. El servicio de notificaciones respondía 404.
+- **Causa:** `c:\pagos-sorsabsa` estaba enlazado en Railway al servicio `notificaciones-sorsabsa`. Cada `railway up` de pagos (25-dic 09:45, 26-dic 07:41 y 26-dic 13:31) reemplazó el servicio de notificaciones por el código de pagos, y el servicio de pagos real se quedó en la versión del 25-dic 00:04, sin B9 ni el IVA.
+- **Arreglo (27-dic 11:43):**
+  - cada código se volvió a desplegar en su servicio, y los dos responden con su nombre;
+  - las carpetas se enlazaron a su servicio;
+  - desde ahora la subida se hace siempre con `--service <nombre>`;
+  - se reenviaron los avisos de los dos registros.
+
 **Sexta subida del 26-dic (planes, IVA y facturación de CondoManager): hecha.**
 - **Planes medidos en usuarios activos:** en la portada y en Suscripción se cambió «unidades» por «usuarios activos».
 - **El plan se cobra con 15 % de IVA:** Inicial $33,35, Profesional $90,85 y Premium $171,35. Los planes y la tarifa viven en `lib/suscripcion/planes.ts`; `test:planes` OK (3).
@@ -151,7 +160,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 **Subida del 26-dic: hecha** (Vercel volvió a aceptar despliegues). Se aplicaron las ocho migraciones del 25-dic y las cinco pruebas dijeron «OK». condomanager subió hasta `71e48f4`, pagos-sorsabsa `05edb11` (Railway y git) y diseno-sorsabsa v0.1.69. Los despliegues de condomanager, domuscrm y showcase quedaron READY.
 
 - **crm_inmobiliario**: `ac9cca9` (red de alianzas), `fd35ce1` (compartir con foto), `9f75a74` y `32aba8c` (documentos de Meta), `f175757` (publicar en Facebook e Instagram; su migración `20261225160000_social_display_name` **ya aplicada**, columna nueva y vacía), `50eddb9` (política de privacidad y página para eliminar datos; su migración `20261225170000_social_token_al_desconectar` **ya aplicada**) `380894c` y `339444d` (documentos de Meta). Después de subir: comprobar que `https://www.domuscrm.app/privacidad` y `/eliminar-datos` abren (sin www redirige ahí; en Meta va la dirección con www). Con ellos entra también `229393c` (panel y favicon): se subió, pero no se desplegó porque el 25-dic se llegó al tope de Vercel. Domus en producción sigue en `9dbaa6a`, comprobado el 25-dic.
-- **pagos-sorsabsa**: `05edb11` (B9). Va a Railway, no a Vercel: en `c:\pagos-sorsabsa`, primero `npm test` (debe decir 5 de 5; si falla algo, no se sube), después `railway up` y `git push`. No necesita migración.
+- **pagos-sorsabsa**: `05edb11` (B9). Va a Railway, no a Vercel: en `c:\pagos-sorsabsa`, primero `npm test` (debe decir 5 de 5; si falla algo, no se sube), después `railway up --service pagos-sorsabsa` y `git push`. No necesita migración.
 - **diseno-sorsabsa**: estos documentos, con `npm version patch` y `git push --follow-tags`.
 
 ### A · Lo decide o lo hace Gina (no se puede programar)
