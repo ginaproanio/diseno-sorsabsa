@@ -126,6 +126,23 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 ### Subida del día (con Gina, ARQUITECTURA §2-bis)
 
+**🔴 Incidente resuelto el 30-dic: la bóveda de PayPhone no podía guardar y aceptaba una clave pública.**
+- **Síntoma:** al guardar el PayPhone del comité 46 en Medios de pago salía «Error al guardar credenciales de PayPhone». Las credenciales de Gina estaban bien: Token para el RUC + StoreId del listado de tiendas.
+- **Causa:** al levantar los servicios el 25-dic quedó la máscara `[SENSITIVE]` como valor en `COMERCIOS_MASTER_KEY` y `PAGOS_API_KEY_DOMUSCRM` (pagos) y en `NOTIFICACIONES_API_KEY` (notificaciones). La bóveda no podía cifrar, y esa máscara entraba como clave válida a los dos servicios.
+- **Arreglo, aprobado por Gina:** llave nueva de 32 bytes, se borraron las dos claves con máscara y se hizo `railway redeploy` de los dos servicios. Verificado: la máscara da 401 y CondoManager sigue entrando. Detalle en ARQUITECTURA-ECOSISTEMA.md («Railway: las variables selladas»).
+- **Lo hace Gina:** volver a guardar el PayPhone del comité e invitar un probador en PayPhone Developer, porque en modo prueba solo pagan los probadores.
+- **Pendiente:** clave nueva de DomusCRM para pagos, que `auth.js` ignore la máscara y que `salud-pasarela` revise la bóveda.
+
+**Subida del 30-dic: hecha.** condomanager `f61ace0`: páginas `/privacidad` y `/eliminar-datos` con SORSABSA como responsable y CondoManager como marca, y la casilla de consentimiento en el registro. La migración `20261227160000_consentimiento_datos` ya estaba aplicada; `asociacion_bandeja.sql` OK (22).
+
+**Para la subida del 31-dic** (las migraciones ya están aplicadas en la base):
+- **condomanager:** `a8ef3ee`…`665144e`. Incluye:
+  - el módulo Expediente del lote (`20261230100000_modulo_expediente`, prueba OK 10);
+  - el almacenamiento como condición de venta (`20261230110000_almacenamiento_modulos`, OK 7): Expediente $50 al mes con 20 GB, $0,50 por usuario con 200 MB y $1 por GB adicional; gratis en Punta Blanca;
+  - los documentos de estados de la persona y de gestión documental.
+- **Para que se puedan subir documentos al expediente** falta el cubo privado `condomanager-expedientes` en R2 y la variable `S3_BUCKET_EXPEDIENTES` en Vercel. Lo hace Gina cuando reactive Cloudflare.
+- **diseno-sorsabsa:** `625f6b7` y estos documentos.
+
 **Segunda subida del 26-dic (B20): hecha.** Se aplicó la migración `20261226260000_politicas_de_reserva` y las seis pruebas dijeron «OK» en la base real. condomanager subió hasta `3968b7f` y diseno-sorsabsa a v0.1.70; los dos despliegues quedaron READY. El cron `/api/cron/vencer-reservas` ya está en `vercel.json`.
 
 **🔴 Incidente resuelto el 27-dic: la campana y los correos de aviso estaban caídos.**

@@ -972,7 +972,9 @@ es deducible leyendo el código.
 ### Railway: las variables selladas no se leen, ni desde la sesión
 
 `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID`, `COMERCIOS_MASTER_KEY` y
-`PAGOS_API_KEY_DOMUSCRM` están **selladas**. `railway variables` devuelve el
+`PAGOS_API_KEY_DOMUSCRM` estaban **selladas** (22-ago; desde el 30-dic la llave
+de la bóveda es nueva y sin sellar, y la de DomusCRM ya no existe — ver la nota
+de abajo). `railway variables` devuelve el
 literal `[SENSITIVE]` (11 caracteres, idéntico en las cuatro — parece un
 placeholder y no lo es), y **`railway run` tampoco las inyecta**: un script
 local recibe la máscara, no el valor. Solo el contenedor desplegado las ve. Se
@@ -980,6 +982,39 @@ pueden **escribir** (`railway variables --set`), no leer.
 
 `DATABASE_URL` y `PAGOS_API_KEY` **no** están selladas y sí llegan a
 `railway run` — por eso los diagnósticos contra la base funcionan así.
+
+> **⚠️ 30-dic-2026 — la máscara quedó escrita como valor en tres variables.**
+> Al levantar los servicios el 25-dic, `COMERCIOS_MASTER_KEY` y
+> `PAGOS_API_KEY_DOMUSCRM` (pagos) y `NOTIFICACIONES_API_KEY` (notificaciones)
+> quedaron con el texto literal `[SENSITIVE]` **dentro del contenedor**: se
+> copió la máscara, no el valor. `PAYPHONE_TOKEN` y `PAYPHONE_STORE_ID` se
+> salvaron (`/api/salud-pasarela` = ok).
+> - **Síntoma:** «Error al guardar credenciales de PayPhone» en Medios de Pago
+>   del comité 46. Registro de pagos: *«COMERCIOS_MASTER_KEY debe ser
+>   exactamente 32 bytes en base64»*. La bóveda (`pagos.comercios`) no pudo
+>   guardar ninguna credencial desde el 25-dic (0 filas, también en el respaldo).
+> - **Hueco de seguridad:** `lib/auth.js` de pagos y de notificaciones aceptan
+>   una clave por igualdad de texto, así que `Authorization: Bearer [SENSITIVE]`
+>   entraba como producto válido. Comprobado en vivo: pagos 200 y notificaciones
+>   400 (pasó la puerta, faltaban datos), contra 401 con una clave inventada.
+>   Riesgo: extender suscripciones, registrar un PayPhone ajeno en un comité,
+>   enviar avisos falsos a la campana. No había credenciales en la bóveda, así
+>   que lo segundo no llegó a pasar.
+> - **Arreglo (aprobado por Gina, 30-dic):** borradas las dos claves con máscara;
+>   `COMERCIOS_MASTER_KEY` nueva, al azar, de 32 bytes (creada sin mostrarse; no
+>   está sellada, se ve en el panel de Railway); `railway redeploy` de los dos
+>   servicios (mismo código, no `railway up`). Verificado: `[SENSITIVE]` → 401 en
+>   ambos; la clave de CondoManager → 200 en pagos y pasa la puerta de
+>   notificaciones (`NOTIFICACIONES_API_KEY_CONDOMANAGER`); llave = 32 bytes.
+> - **Pendiente:** DomusCRM ya no tiene clave para pagos (ningún producto tiene
+>   `clave_hash` en `pagos.productos`): darle una nueva por la tabla, nunca
+>   reponer la variable. JustiRed usaba la `NOTIFICACIONES_API_KEY` histórica.
+>   Propuesto: que `auth.js` ignore la máscara y las claves cortas, y que
+>   `salud-pasarela` informe si la bóveda puede cifrar, para que `qa_sorsabsa`
+>   lo vea.
+> - **Regla:** nunca copiar valores desde `railway variables`; para saber qué ve
+>   el servicio, medir **dentro** del contenedor con `railway ssh` (largo y
+>   formato, nunca el valor).
 
 > Nota de shell: `railway run bash -c 'psql "$DATABASE_URL" -f archivo.sql'`
 > falla en Git Bash — psql ignora el `-f` al cruzar el puente MSYS. Con
