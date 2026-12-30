@@ -968,6 +968,10 @@ es deducible leyendo el código.
    `PAYPHONE_API_BASE` (nuevo, 21-ago-2026) permite apuntar a otro; sin la
    variable, produce el mismo comportamiento de siempre. Un token de una app en
    **Prueba** contra producción da 401 — fue la causa raíz del cobro caído.
+   **30-dic-2026: no se reprodujo.** El token de la app «PUNTA BLANCA» (comité
+   46, app en **Prueba**) contra producción, con cuerpo vacío, dio **400**: la
+   credencial pasó y faltaba el cuerpo. No se creó ningún cobro. Con app en
+   Prueba, PayPhone exige además al menos un **probador** invitado.
 
 ### Railway: las variables selladas no se leen, ni desde la sesión
 
