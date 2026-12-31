@@ -146,11 +146,22 @@ Ninguno de los dos. Cada correo tiene un solo papel:
 | Correo | Dónde se escribe | Para qué sirve |
 | --- | --- | --- |
 | **De ingreso del administrador** | su cuenta | Es de la persona. Recibe los avisos del sistema al administrador: residente registrado, reserva solicitada, pago con deuda anulada. Cambia cuando cambia la directiva, por eso nunca firma los masivos |
-| **Cuenta de envío** (nueva) | Configuración → Correo de envío | La cuenta conectada por SMTP. Firma todo lo que el comité manda a su gente, masivo o uno a uno |
-| **Del comité** («contacto@») | Configuración → Perfil | El correo institucional. Recibe las respuestas de los propietarios («Responder a») y lo que SORSABSA le manda al comité: hoy, el aviso de vencimiento de la suscripción. Lo normal es que sea la misma cuenta de envío |
-| **De facturación** | Configuración → Facturación | Va impreso en el comprobante, como contacto del emisor; si está vacío, se imprime el del comité (`lib/facturacion/service.ts`). No firma correos |
+| **Cuenta de envío** (nueva) | Configuración → Correo de envío | La cuenta conectada por SMTP. Firma todo lo que el comité manda a su gente, masivo o uno a uno. Es la que se puede cambiar: si la bloquean o cae en una lista negra, el comité conecta otra |
+| **Del comité** («contacto@») | Configuración → Perfil | El correo institucional. Recibe las respuestas de los propietarios («Responder a») y lo que SORSABSA le manda al comité: hoy, el aviso de vencimiento de la suscripción |
+| **De facturación** | Configuración → Facturación | El oficial. Va impreso en el comprobante, como contacto del emisor; si está vacío, se imprime el del comité (`lib/facturacion/service.ts`). No firma correos |
 | **Del representante legal** | Configuración → Perfil | Dato del representante. Hoy recibe el aviso de vencimiento solo si el comité no tiene correo |
 
+- **La cuenta de envío es distinta del correo de facturación** (Gina, 31-dic:
+  «yo creo que si deben tener 2 correos porque el que esta en facturacion si
+  les bloquean o estan en listas negras pueden cambiar»).
+  - El de facturación es el oficial: va en los comprobantes y, con el módulo
+    Facturación, en la factura. No debe quemarse con los envíos masivos.
+  - Si la cuenta de envío cae en una lista negra, el comité conecta otra, y
+    nada de lo oficial cambia.
+  - Configuración → Correo de envío no acepta el correo de facturación ni el
+    del comité, que son los oficiales, y dice por qué.
+  - Las respuestas van al correo del comité, así que llegan al mismo lugar
+    aunque se cambie la cuenta de envío.
 - El correo institucional sigue al comité, no a la persona: cuando cambia la
   directiva, el comité conserva su correo, sus respuestas y su historial.
 - **Decide Gina:** a qué correo del comité llega la factura de SORSABSA por la
