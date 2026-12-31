@@ -136,12 +136,29 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 **Subida del 30-dic: hecha.** condomanager `f61ace0`: páginas `/privacidad` y `/eliminar-datos` con SORSABSA como responsable y CondoManager como marca, y la casilla de consentimiento en el registro. La migración `20261227160000_consentimiento_datos` ya estaba aplicada; `asociacion_bandeja.sql` OK (22).
 
 **Para la subida del 31-dic** (las migraciones ya están aplicadas en la base):
-- **condomanager:** `a8ef3ee`…`665144e`. Incluye:
+- **condomanager:** `a8ef3ee`…`3ba1b20`. Incluye:
   - el módulo Expediente del lote (`20261230100000_modulo_expediente`, prueba OK 10);
   - el almacenamiento como condición de venta (`20261230110000_almacenamiento_modulos`, OK 7): Expediente $50 al mes con 20 GB, $0,50 por usuario con 200 MB y $1 por GB adicional; gratis en Punta Blanca;
+  - Medios de pago ya no dice «Entorno: producción» (`9f9ef73`): CondoManager no sabe en qué modo está la app de PayPhone;
+  - **contribución o alícuota, y cobro solo con el comité vigente** (`3ba1b20`, migración `20261230120000_contribucion_cobro_vigente`, prueba OK 12; `alicuota_proporcional` OK 15). Regla de Gina: mientras el comité está en prueba no se cobra a nadie; desde el día en que su suscripción queda pagada se genera, con el primer mes proporcional. Detalle en condomanager `docs/GENERACION-DEUDAS.txt` §12-bis;
+  - Rubros y Cobros vuelve a funcionar: no se podía crear un rubro propio, cargar del catálogo ni guardar (faltaba la columna `en_presupuesto`);
+  - al volver de PayPhone sin datos, la pantalla dice «El pago no se completó en PayPhone» en vez de «Parámetros de confirmación incompletos»;
   - los documentos de estados de la persona y de gestión documental.
+- **Comité 46, ya cargado en la base (aprobado por Gina):** rubro «Contribución» de $5, tercera edad $3, vence el día 5 de cada mes y generación automática encendida. Está en demo, así que no se cobra nada: verificado en producción, la generación responde «período de prueba» y crea 0 deudas.
 - **Para que se puedan subir documentos al expediente** falta el cubo privado `condomanager-expedientes` en R2 y la variable `S3_BUCKET_EXPEDIENTES` en Vercel. Lo hace Gina cuando reactive Cloudflare.
-- **diseno-sorsabsa:** `625f6b7` y estos documentos.
+- **diseno-sorsabsa:** `625f6b7`, `b8089dc`, `82cb43a` y estos documentos.
+
+**Prueba de cobro con PayPhone del comité 46 (30-dic): falta el reintento como probadora.**
+- El intento de las 18:39 llegó a la página de PayPhone. Eso prueba que PayPhone aceptó el token y el Store ID: si los rechaza, CondoManager borra el intento y no sale del sistema.
+- PayPhone devolvió sin `id` ni `clientTransactionId`, y su consulta por referencia dice «la transacción no existe». No se cobró nada.
+- Causa probable: Gina todavía no era probadora, y la app está en modo Prueba. Ya lo es; falta reintentar la deuda de $1 del lote 046-114-014 y mirar en el momento la base, el motor y PayPhone. Vercel Hobby guarda una hora de registros.
+- **Pendiente:** el motor no le pregunta a PayPhone por la referencia, así que un pago que PayPhone cobre sin volver con datos no se concilia solo.
+
+**Por decidir con Gina (sin apuro):**
+- La morosidad del comité 46 (3 días de gracia y 0,1 % diario, que es 36,5 % al año) ya estaba cargada y no tiene registro de quién la puso. Revisar la tasa con un contador y agregar auditoría a esa pantalla.
+- En propiedad horizontal la alícuota va por el coeficiente de cada unidad. `unidades.coeficiente` existe y no se usa; hoy el cobro es una tarifa fija por lote, que es lo que corresponde a un comité.
+- El comité 45 sigue con el nombre «Alícuota»: si sus estatutos dicen contribución, se cambia en Parametrización.
+- El panel del superadmin muestra una demo vencida en su gracia como «Pago vencido».
 
 **Segunda subida del 26-dic (B20): hecha.** Se aplicó la migración `20261226260000_politicas_de_reserva` y las seis pruebas dijeron «OK» en la base real. condomanager subió hasta `3968b7f` y diseno-sorsabsa a v0.1.70; los dos despliegues quedaron READY. El cron `/api/cron/vencer-reservas` ya está en `vercel.json`.
 
