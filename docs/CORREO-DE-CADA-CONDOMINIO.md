@@ -39,6 +39,10 @@
   - auth-sorsabsa usa el mismo dominio para la verificación de la cuenta y el
     cambio de contraseña de **todo el ecosistema**
     (`auth-sorsabsa/src/app/api/auth-hook/send-email/route.ts`).
+  - El nombre que se ve es «CondoManager», pero la dirección es de
+    `auth.sorsabsa.com`: `condomanager.vip` no está registrado en Resend
+    (comprobado el 31-dic). La confirmación de cuenta del Condominio Demo
+    salió como `CondoManager <no-reply@auth.sorsabsa.com>`.
 - **El riesgo que vio Gina es real, y tiene dos caras:**
   - `auth.sorsabsa.com` cuelga de `sorsabsa.com`, el dominio profesional; su
     correo está en Hostinger. Si los envíos de CondoManager ponen el
@@ -65,6 +69,13 @@
     - avisos internos y formulario de contacto.
 - **Los avisos al propietario no llevan «Responder a».** Si un propietario
   contesta un aviso de cobro, la respuesta va a `no-reply@` y se pierde.
+- **La bienvenida del administrador tampoco, y pide que le respondan.** Dice
+  «Si tienes alguna duda, responde a este correo» y sale sin «Responder a»
+  (`sendWelcomeAdmin` en `condomanager/lib/email/service.ts`). La respuesta de
+  un comité que se acaba de registrar se pierde. Visto el 31-dic, en el alta
+  del Condominio Demo. Propuesta: que los correos de la plataforma respondan a
+  `soporte@condomanager.vip`, que ya reenvía Cloudflare. **Decide Gina** la
+  dirección.
 - **Las invitaciones salen de a 20 por día.** Hay una sola corrida diaria,
   porque Vercel Hobby no permite más. Hasta hoy hay 2 invitados: no hubo
   envíos masivos a propietarios reales.

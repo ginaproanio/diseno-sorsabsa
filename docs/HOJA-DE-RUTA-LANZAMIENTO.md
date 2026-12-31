@@ -128,6 +128,32 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 ### Subida del día (con Gina, ARQUITECTURA §2-bis)
 
+**🔴 La portada de condomanager.vip promete lo que el sistema no hace** (visto el 31-dic, al comprobar la subida). El lanzamiento es el 1-ene, y con esa portada se capacita a los vendedores.
+- **La facturación electrónica.**
+  - La portada la anuncia como característica («comprobantes legales autorizados por el SRI»).
+  - La pregunta frecuente «¿La facturación electrónica es válida ante el SRI?» responde «Sí».
+  - Figura en los planes Profesional y Premium.
+  - Dentro del sistema, el Plan Profesional se describe como «Usuarios activos ilimitados + Facturación SRI» (`condomanager/lib/suscripcion/planes.ts`). Eso es lo que lee el comité al pagar en Suscripción.
+  - Hoy CondoManager emite solo recibos internos: el módulo Facturación no existe (`condomanager/docs/CONTABILIDAD-Y-TRIBUTACION.md` §1).
+- **Premium** promete también «Control de caja y conciliación rápida», que no existe.
+- **Las cifras y los testimonios.**
+  - La banda dice «+100 condominios activos», «12k+ unidades gestionadas», «99.9% disponibilidad» y «<24h tiempo de respuesta».
+  - Hay tres testimonios con nombre, cargo y conjunto.
+  - Entraron el 25-jun-2026 como texto de relleno de un rediseño (condomanager `af57a99`). Hoy ningún comité paga: el 45 y el 46 están en prueba.
+- **La ley.** La Ley Orgánica de Defensa del Consumidor:
+  - define la publicidad engañosa como la comunicación comercial cuyo contenido sea «total o parcialmente contrario a las condiciones reales» del servicio (art. 2);
+  - la prohíbe (art. 6);
+  - cuenta como infracción inducir a error sobre los beneficios del servicio (art. 7, num. 2) y sobre sus características (num. 3).
+  
+  Texto leído en la versión consolidada al 16-ene-2015 ([WIPO Lex](https://www.wipo.int/wipolex/edocs/lexdocs/laws/es/ec/ec128es.pdf)). La multa del art. 72 no se leyó en el texto.
+- **Propuesta (decide Gina):**
+  - quitar la banda de cifras y los testimonios hasta tener datos y clientes reales;
+  - decir «en construcción» en la facturación electrónica y en el control de caja: en la portada, en la pregunta frecuente, en los planes y en Suscripción;
+  - responder la pregunta frecuente con lo que hay hoy: recibo interno para alícuotas y cuotas, que no llevan IVA.
+  
+  Con su sí, sube el 1-ene, antes del lanzamiento.
+- **Aparte, también decide Gina:** si el Plan Profesional se vende a $79 mientras no exista su facturación.
+
 **🔴 Incidente resuelto el 30-dic: la bóveda de PayPhone no podía guardar y aceptaba una clave pública.**
 - **Síntoma:** al guardar el PayPhone del comité 46 en Medios de pago salía «Error al guardar credenciales de PayPhone». Las credenciales de Gina estaban bien: Token para el RUC + StoreId del listado de tiendas.
 - **Causa:** al levantar los servicios el 25-dic quedó la máscara `[SENSITIVE]` como valor en `COMERCIOS_MASTER_KEY` y `PAGOS_API_KEY_DOMUSCRM` (pagos) y en `NOTIFICACIONES_API_KEY` (notificaciones). La bóveda no podía cifrar, y esa máscara entraba como clave válida a los dos servicios.
@@ -203,12 +229,25 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Nada de esto dependía de código sin subir.** La segunda subida del 30-dic solo cambió el mensaje del regreso de PayPhone *sin datos* (`3ba1b20`); el camino del pago aprobado quedó igual.
 - **Pendiente:** el motor no le pregunta a PayPhone por la referencia, así que un pago que PayPhone cobre sin volver con datos no se concilia solo.
 
-**Subida del 31-dic (por hacer, con el sí de Gina), en este orden:**
-1. Base: aplicar `20261231090000_expediente_un_solo_activo` en su transacción y correr `expediente_un_solo_activo`, `expediente` y `situacion_unidades_residentes`. Después `20261231100000_cobro_de_servicios_requiere_facturacion`, y correr `cobro_de_servicios_requiere_facturacion`, `reservas_con_cobro`, `politicas_de_reserva` y `reservas_en_la_base`. Más la migración de los datos sensibles, si queda lista.
-2. `railway up --service notificaciones-sorsabsa --detach` desde `c:\notificaciones-sorsabsa`, comprobar que `listar` devuelve `noLeidas`, y `git push` de ese repo (`438bf74`).
-3. condomanager: `6c443fe`, `504a086`, `d4fabee`, `8ae39c7` (lo reemplazan `7c362c0` y `d13d261`), `ff869e4`, `7c362c0`, `d13d261`, `5670106`, `bf956f1` y lo de privacidad.
-4. diseno-sorsabsa: esta hoja, con `npm version patch` y `git push --follow-tags`.
-5. Gina mira: el panel en computadora y en celular (cada pantalla se dibuja una vez), la campana, el expediente del administrador y Configuración → Facturación.
+**Subida del 31-dic: hecha** (Gina: «si sube»), de madrugada.
+- **Base de datos.** Dos migraciones, cada una en su transacción y con `supabase db query --linked -f`. Antes se ensayaron juntas en una transacción que se deshizo.
+  1. `20261231090000_expediente_un_solo_activo`: `expediente_habilitado` usa la misma regla de «activo» que la lista y el cobro.
+  2. `20261231100000_cobro_de_servicios_requiere_facturacion`: sin el módulo Facturación, la base no acepta precio en un área ni en un adicional, ni el cobro de una reserva.
+  - Pruebas en la base real después de aplicar, todas OK: expediente_un_solo_activo 2, expediente 10, situacion_unidades_residentes 6, cobro_de_servicios_requiere_facturacion 7, reservas_con_cobro 35, politicas_de_reserva 26, reservas_en_la_base 24.
+- **notificaciones-sorsabsa** `438bf74`: subido a Railway (despliegue SUCCESS) y a GitHub. Comprobado desde dentro del servicio: `listar` responde `notificaciones`, `noLeidas` y `siguiente`.
+- **condomanager** `6c443fe`…`e42b7b2` (10 commits): READY en Vercel.
+  - Responden condomanager.vip, `/privacidad`, `/eliminar-datos`, `/login` y `/register`.
+  - Antes de subir: `tsc` limpio y las pruebas de código en verde (situacion 4, datos-sri 5, planes 3, comprobante 12, politicas 10, importacion 11).
+  - Al ensayar, las tres pruebas de reservas dijeron «FALLA: faltan cuentas». Tomaban el administrador con el `user_id` más bajo del sistema, que desde el 31-dic es el del Condominio Demo, sin residentes. Desde `e42b7b2` eligen administrador y residente del mismo comité, con las mismas comprobaciones.
+- **No entró lo de privacidad** (datos sensibles opcionales, con su casilla aparte): va en la subida del 1-ene.
+- **diseno-sorsabsa:** `98b4d18`…`c547f86` y esta hoja.
+- **Gina mira en producción:**
+  - Residentes: la columna «Estado» dice lo mismo que el filtro (Activo, Pendiente de aprobación, Invitado, Pasivo, Rechazado o Inactivo);
+  - el panel en computadora y en celular;
+  - la campana con el número de no leídas, y en Notificaciones el botón «Traer notificaciones anteriores»;
+  - el expediente del administrador: abre en la lista de lotes con expediente, una fila corta por tipo;
+  - Configuración → Facturación: ya no está el menú «Este condominio emite»;
+  - Reservas, en el formulario de un área: sin el módulo Facturación, el precio avisa que hace falta ese módulo y queda sin costo.
 
 **Encontrado en la revisión del cobro (30-dic), por hacer:**
 - Los intentos con tarjeta que no se completan quedan «PENDIENTE» para siempre en el historial del administrador (hay dos del 30-dic). PayPhone vence el enlace a los 10 minutos y anula lo que no se confirma en 5. Hace falta un estado propio («no completado»), no un texto en pantalla.
@@ -249,7 +288,13 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
     - La *Url de respuesta* de esa app es la de la tienda de WordPress en `sorsabsa.com`: no se toca. El motor manda la suya en cada cobro, y cambiarla rompería la tienda.
     - La *Plataforma* «Python» no importa: la app «PUNTA BLANCA» dice WordPress y cobró.
     - Las variables de Railway no cambian si el token es de esta app. Lo más probable es que sí: la misma app autoriza `convertidor.sorsabsa.com`, que cobra por el mismo motor. Lo confirma el primer cobro de prueba.
-  - **Falta, antes de probar:** el comité de prueba (lo decide Gina) y que Gina se invite como probadora en la app «Sorsabsa». La app está en Prueba, y en Prueba solo pagan los probadores.
+  - ✅ **Listo para probar (31-dic).**
+    - Gina creó el comité de prueba «Condominio Demo» desde el registro público, con la cuenta de SORSABSA. Gina: «este va a servir para capacitar a los vendedores».
+    - Gina es probadora en la app «Sorsabsa». En Prueba solo pagan los probadores, y no se mueve dinero.
+    - La prueba de 15 días está en pagos-sorsabsa: plan `trial` hasta el 15-ene-2027.
+    - Llegaron los dos correos del alta: la confirmación de la cuenta y el aviso «Nuevo condominio registrado» al superadmin.
+  - **Siguiente:** Gina paga un plan en Configuración → Suscripción del demo. Se comprueba en pagos-sorsabsa el pago `APROBADO` y que la suscripción se extiende. El demo no tiene lotes ni residentes, así que pagado no genera cobros a nadie.
+  - **Por hacer, para capacitar:** cargar en el demo lotes y propietarios inventados, sin correo, para que nada se envíe. Se carga por la importación del producto, la misma que usa un comité.
   - Antes del primer cobro real: PayPhone en producción y Vercel en Pro.
 - ✅ **Residentes: con el filtro «Activos (con cuenta)» la columna «Estado» decía «Aprobado»** (Gina, 31-dic, con captura: «no era en vez de aprobados activos?»). El 30-dic (`f96fca4`) el filtro pasó a la situación calculada en la base, pero la columna siguió mostrando la aprobación del padrón. «Aprobado» no dice si la persona tiene cuenta: un propietario cargado del listado está aprobado y no la activó. Ahora la columna dice lo mismo que el filtro: Activo, Pendiente de aprobación, Invitado, Pasivo, Rechazado o Inactivo. Sube el 31-dic (condomanager `bf956f1`). La prueba `test:situacion` falla si la columna vuelve a la aprobación.
 - ✅ **El expediente del administrador abría vacío y era larguísimo** (Gina, 30-dic, con captura: «por qué no puedo ver el expediente siendo que soy un administrador?», «es un formulario super largo»). Construido, sube el 31-dic (condomanager `d4fabee`): abre en la lista de los lotes con expediente (2 en el 46), cada tipo de documento es una fila corta con su «Subir», «Retirar» pide confirmación, y sin el cubo de R2 la pantalla avisa que la subida no está habilitada. La migración `20261231090000_expediente_un_solo_activo` hace que `expediente_habilitado` use la misma regla de «activo» que la lista y el cobro; su prueba dice «FALLA» sin ella y «OK: 2» con ella.
