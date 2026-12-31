@@ -132,13 +132,17 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Base real, en este orden:** `20261231110000_datos_sensibles_con_autorizacion`, `20261231130000_eliminar_cuenta_con_plazo` y `20261231140000_cada_quien_ve_lo_suyo` antes de subir; `20261231120000_quitar_datos_sensibles_de_residentes` después del READY (las cuatro columnas estaban vacías). Antes se respaldaron las funciones, las reglas y las vistas.
 - **Pruebas en la base real, con rollback:** 22 de 23 pasan con las migraciones. `modulos_activacion.sql` falla igual que antes, porque le falta una cuenta de propietario en el comité de su administrador (ver la pendiente de «Cada quien ve lo suyo»).
 - **Producción comprobada:** `/eliminar-datos` tiene el texto nuevo. `/privacidad` tiene la fecha del 31-dic, nombra la fecha de nacimiento y la discapacidad, y ya no dice «No tratamos datos de salud». `/register` y `/cuenta/reactivar` responden. El cron `/api/cron/eliminar-cuentas` rechaza a quien no está autorizado.
-- **En local, sin subir:** condomanager `303e74d`: la prueba de datos sensibles acepta la columna ya quitada. Va en la próxima subida.
+- **En local, sin subir:**
+  - condomanager `303e74d`: la prueba de datos sensibles acepta la columna ya quitada.
+  - condomanager `649ccaa`: la cédula y el correo del representante legal, solo para la administración (ver «Cada quien ve lo suyo»). Espera el sí de Gina. Orden: `20261231150000` en la base, subir, y después del READY, `20261231160000`.
 - **Eliminar mi cuenta, en corto:** Mi perfil → «Eliminar mi cuenta». La cuenta se desactiva en el acto: no entra, no cuenta como usuario activado, su lote no genera alícuotas si nadie más del lote tiene cuenta, no le llegan recordatorios de mora y su aviso en EcoInmobiliaria se baja. Le llega un correo con 15 días para reactivarla. La administración y el superadministrador reciben el aviso. A los 15 días un cron borra lo personal y conserva nombre, cédula o RUC, lote, pagos y comprobantes. El acceso de SORSABSA no se borra: cada producto borra lo suyo (Gina, 31-dic).
-- **Gina prueba eliminar mi cuenta** con su cuenta de probadora del comité de prueba, y **la reactiva al terminar**: si no, a los 15 días se borra de verdad.
+- **Gina prueba eliminar mi cuenta** en Condominio Demo, y **la reactiva al terminar**: si no, a los 15 días se borra de verdad.
+  - **No con la cuenta de probadora de Sector 46:** el aviso, con campana y correo, le llega a la administración de Sector 46, que no es cuenta de Gina (comprobado el 31-dic). En Condominio Demo la administración es de Gina.
+  - Registrarse en `/register/residente?condominio=condominio-demo` con un correo suyo que todavía no tenga cuenta. Demo no tiene lotes, y el registro no pide lote cuando el comité no tiene ninguno. Aprobarla desde la administración de Demo.
   - Mi perfil → «Eliminar mi cuenta» → confirmar: sale de la sesión y ve «Su cuenta fue eliminada» con la fecha.
-  - Le llega el correo de confirmación, y al administrador del comité de prueba, el aviso con campana y correo.
+  - Le llega el correo de confirmación, y a la administración de Demo, el aviso con campana y correo.
   - Como administrador: el panel avisa «1 persona pidió eliminar su cuenta», y en Residentes aparece «Por eliminar»; la ficha dice la fecha de borrado.
-  - Entra de nuevo con la cuenta de probadora: va a «Su cuenta está por eliminarse» → «Reactivar mi cuenta» → vuelve a su panel. El administrador recibe «reactivó su cuenta».
+  - Entra de nuevo con esa cuenta: va a «Su cuenta está por eliminarse» → «Reactivar mi cuenta» → vuelve a su panel. El administrador recibe «reactivó su cuenta».
 - **Aprobado por Gina el 31-dic** («si»): el correo a la persona, los avisos a la administración y al superadministrador (`condomanager/lib/cuenta/eliminacion.ts` y la migración `20261231130000`) y la página pública `/eliminar-datos`.
 - **Por decidir, Gina (eliminar mi cuenta):**
   - El interés de mora de las deudas que ya tenía sigue corriendo durante los 15 días y después, según la política del comité, porque es deuda del lote. ¿Se congela desde el día del pedido? Recomendación: no; si se congela, pedir eliminar la cuenta y reactivarla serviría para frenar el interés.
@@ -162,9 +166,10 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - Reservas ya estaba bien: el propietario lee solo sus reservas y ve «Ocupado» en los horarios tomados.
 - La clave de PayPhone nunca estuvo en `medios_pago`: vive en la bóveda central.
 - La prueba `cada_quien_ve_lo_suyo.sql` falla si otra tabla vuelve a dejar leer todo el comité o si una vista se salta las reglas. Detalle en `condomanager/docs/QUIEN-VE-QUE.md`.
-- **Pendiente de enero:**
-  - la identificación y el correo del representante legal están en la fila del comité, que leen todos sus miembros;
-  - `modulos_activacion.sql` tiene que crear su propio propietario inventado.
+- **🟡 Los datos del representante legal, listo en local** (condomanager `649ccaa`, espera el sí de Gina). La fila del comité la leen todos sus miembros, y con ella la cédula y el correo del representante legal. Ninguna pantalla del propietario los muestra, pero se podían leer desde la base con la propia sesión. En Sector 46 la cédula está cargada.
+  - Arreglo: las sesiones leen la fila del comité sin esas dos columnas. La administración de ese comité y el superadministrador las leen con `representante_del_comite()`. Datos legales las sigue guardando igual.
+  - Pruebas: `representante_solo_administracion.sql` (OK 11; sin el arreglo, falla) y `tests/representante-solo-administracion.test.ts`. Ensayado bajo las otras pruebas de la base, todo deshecho: 22 OK, y `modulos_activacion` falla igual que antes.
+- **Pendiente de enero:** `modulos_activacion.sql` tiene que crear su propio propietario inventado.
 
 **🔴 `contactenos@condomanager.vip` no existe: los correos de ventas se pierden** (visto el 31-dic, con la captura de Cloudflare de Gina).
 - En condomanager.vip, Cloudflare recibe solo en `soporte@`, que reenvía al correo de Gina; todo lo demás lo descarta («Catch-all → Drop»).
