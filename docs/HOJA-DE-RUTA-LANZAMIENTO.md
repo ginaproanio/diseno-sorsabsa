@@ -633,6 +633,11 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - **Hoy no funciona:** los avisos al propietario no traen «Responder a», así que una respuesta a un aviso de cobro se pierde.
   - Diseño, fuentes, qué correo es cuál y lo que decide Gina: `CORREO-DE-CADA-CONDOMINIO.md`.
 - **Enero, después: el módulo Facturación** (conexión con el SRI). Primero para la factura de SORSABSA por la suscripción, después para los servicios de cada comité. Lo que necesita: `CONTABILIDAD-Y-TRIBUTACION.md` §4.
+  - **31-dic: arquitectura escrita y motor, paso 1, construido** en la rama `modulo-facturacion` (copia `C:\condomanager-facturacion`, condomanager `cedd9df`; no juntada con `main`, no subida). El diseño y las cuatro fases están en `condomanager/docs/facturacion.md`.
+  - Hecho: clave de acceso y XML de la factura; `test:facturacion-sri` 14/14.
+  - Sigue: la firma XAdES-BES con `node-forge`, que ya está instalado, y el envío al SRI.
+  - **Lo necesita Gina para la primera factura de prueba:** su `.p12` y habilitar su RUC en el ambiente de pruebas de SRI en Línea.
+  - Hallazgo: el recibo y la factura no pueden compartir el contador de números (`facturacion.md` A5).
 - **Enero, la primera tarea: Firmas fase 2, firmar con el `.p12`** (Gina, 31-dic: «si por favor»). Plan y librerías candidatas en `condomanager/docs/firmas.md`, fase 2; instalar las librerías necesita el sí de Gina.
 - **Enero, primera prioridad: Firmas y la gestión documental de la administración** (Gina, 30-dic: «esto es para la demanda; en prioridades en enero lo pondría primero»). Definición: `condomanager/docs/firmas.md` y `gestion-documental.md` §4. Necesitan Cloudflare R2: las firmas y los documentos se guardan en privado.
 - **Asistente con IA dentro de CondoManager** (propuesta de Gina, 25-dic): responde dudas del administrador y del propietario con base en los manuales (`docs/MANUAL-ADMIN.md`, `docs/MANUAL-RESIDENTE.md`). Funciona solo si los manuales se mantienen al día con cada cambio, como se viene haciendo. Tiene costo por uso: decide Gina.
