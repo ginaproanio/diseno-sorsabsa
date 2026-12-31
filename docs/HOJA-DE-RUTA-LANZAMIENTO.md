@@ -206,7 +206,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 **Subida del 31-dic (por hacer, con el sí de Gina), en este orden:**
 1. Base: aplicar `20261231090000_expediente_un_solo_activo` en su transacción y correr `expediente_un_solo_activo`, `expediente` y `situacion_unidades_residentes`. Más la migración de los datos sensibles, si queda lista.
 2. `railway up --service notificaciones-sorsabsa --detach` desde `c:\notificaciones-sorsabsa`, comprobar que `listar` devuelve `noLeidas`, y `git push` de ese repo (`438bf74`).
-3. condomanager: `6c443fe`, `504a086`, `d4fabee`, `8ae39c7`, `ff869e4` y lo de privacidad.
+3. condomanager: `6c443fe`, `504a086`, `d4fabee`, `8ae39c7` (lo reemplazan `7c362c0` y `d13d261`), `ff869e4`, `7c362c0`, `d13d261` y lo de privacidad.
 4. diseno-sorsabsa: esta hoja, con `npm version patch` y `git push --follow-tags`.
 5. Gina mira: el panel en computadora y en celular (cada pantalla se dibuja una vez), la campana, el expediente del administrador y Configuración → Facturación.
 
@@ -232,7 +232,11 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Pantallas que todavía traen todos los lotes al navegador:** «Generar deuda» y «Cargo individual» piden los 4.351 lotes para elegir. Conviene un buscador que pida a la base solo lo que se escribe. Morosos y Rubros por unidad son reportes: se piden solo al abrirlos.
 - Varias pantallas guardan reescribiendo la configuración entera del comité: Facturación, Parametrización, Legales y otras. Si dos personas guardan a la vez, una pisa a la otra. Falta que la base guarde solo la parte que cambia, como ya hace el número del recibo.
 - El recibo se genera sin esperar a que termine (`generarComprobante` sin `await`). En Vercel, el trabajo que sigue después de responder puede cortarse. Hasta hoy salió bien. Falta esperarlo o pasarlo a `waitUntil`.
-- ✅ **La factura electrónica era falsa** (visto el 30-dic, al revisar los comprobantes). Construido, sube el 31-dic (condomanager `8ae39c7`). Con «Facturas» elegido, el emisor completo y la firma `.p12` activa, salía un documento tipo FACTURA con una clave de acceso inventada (código numérico fijo `12345678`), y la pantalla decía «emite factura electrónica (SRI)»: no se armaba el XML, no se firmaba y no se enviaba al SRI (no hay código de envío en ningún repo). Al 46 no le afectó: emite Recibo Interno, y los 2 comprobantes que existen son recibos. Ahora pedir Factura emite Recibo Interno con el motivo, y la pantalla lo dice (`CONTABILIDAD-Y-TRIBUTACION.md` §1). Hacer la factura real es un trabajo aparte.
+- ✅ **El comprobante sale de lo que se cobra, no de un menú** (visto el 30-dic, al revisar los comprobantes). Gina (30-dic): «de acuerdo al SRI un condominio no emite facturas por las alícuotas o por las contribuciones […] y no graba IVA, pero sí emite factura por servicios». Construido, sube el 31-dic (condomanager `7c362c0` y `d13d261`).
+  - Configuración → Facturación tenía un menú «Este condominio emite: Recibos / Facturas / Notas de venta». Con «Facturas» se armaba un documento titulado FACTURA con una clave de acceso de relleno: una función a medio hacer, nunca enviada al SRI ni usada. Los 2 comprobantes que existen son recibos.
+  - El primer arreglo (`8ae39c7`) hacía que «Facturas» emitiera recibo. Gina lo señaló como ilógico, y lo era. Después, `7c362c0` estrechó la regla a «servicios a terceros», y `d13d261` volvió a la regla de Gina tal cual.
+  - Ahora no hay menú. Alícuotas, cuotas, contribuciones y mora llevan recibo, sin IVA. La factura electrónica, para los servicios, es un trabajo aparte (`CONTABILIDAD-Y-TRIBUTACION.md` §1).
+  - **Por decidir con Gina:** la reserva de un área común que paga un copropietario, ¿es servicio (factura) o contribución según el reglamento (recibo)? Hoy sale recibo. Al 30-dic no hay áreas ni reservas en la base.
 - ✅ **El expediente del administrador abría vacío y era larguísimo** (Gina, 30-dic, con captura: «por qué no puedo ver el expediente siendo que soy un administrador?», «es un formulario super largo»). Construido, sube el 31-dic (condomanager `d4fabee`): abre en la lista de los lotes con expediente (2 en el 46), cada tipo de documento es una fila corta con su «Subir», «Retirar» pide confirmación, y sin el cubo de R2 la pantalla avisa que la subida no está habilitada. La migración `20261231090000_expediente_un_solo_activo` hace que `expediente_habilitado` use la misma regla de «activo» que la lista y el cobro; su prueba dice «FALLA» sin ella y «OK: 2» con ella.
 
 **Por decidir con Gina (sin apuro):**
@@ -483,6 +487,12 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 - **Enero, primera prioridad: Firmas y la gestión documental de la administración** (Gina, 30-dic: «esto es para la demanda; en prioridades en enero lo pondría primero»). Definición: `condomanager/docs/firmas.md` y `gestion-documental.md` §4. Necesitan Cloudflare R2: las firmas y los documentos se guardan en privado.
 - **Asistente con IA dentro de CondoManager** (propuesta de Gina, 25-dic): responde dudas del administrador y del propietario con base en los manuales (`docs/MANUAL-ADMIN.md`, `docs/MANUAL-RESIDENTE.md`). Funciona solo si los manuales se mantienen al día con cada cambio, como se viene haciendo. Tiene costo por uso: decide Gina.
+  - **Diseño (Gina, 30-dic: «une lo que corresponde a condominio y lo que corresponde a su personalización»):** un solo asistente con tres fuentes, no una IA por condominio.
+    - Cómo se usa CondoManager, igual para todos: los manuales. «No sé cómo pagar» → los pasos, con el enlace a la pantalla.
+    - Lo que configuró ese comité, y su asociación: tarifa, políticas de cobro, vencimiento, mora, reglamento. Se lee en el momento de la pregunta; no se entrena nada.
+    - Lo de esa persona: sus lotes, su deuda y sus pagos, con los mismos permisos con que ya los ve.
+  - Responde solo con esas fuentes y dice de dónde sacó el dato. Si no está, dice que lo define la administración. No inventa, no paga y no da consejo tributario.
+  - Decide Gina: qué manda cuando la asociación y el sector dicen cosas distintas, y cómo se cobra el uso. Va después de Firmas.
 - Deudas por consumo de agua, luz o gas (GENERACION-DEUDAS §3.2).
 - Contabilidad, caja chica, control de acceso (Fase 7 del ROADMAP de CondoManager).
 - Volver el cron de activaciones a cada 5 minutos cuando se vuelva a Pro.
