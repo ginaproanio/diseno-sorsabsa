@@ -939,6 +939,13 @@ aplicó a mano por el editor SQL. Los archivos del repo son la verdad; ese
 historial no. **No correr `supabase db push`** contra el proyecto sin resolver
 antes ese desfase: intentaría reaplicar migraciones ya aplicadas.
 
+Al 30-dic-2026 (`supabase migration list --linked`): 113 registradas, la última
+`20261225222523`, y 72 archivos del repo sin registro aunque varios están
+aplicados. Cómo se aplica hoy: archivo por archivo, en orden, con
+`npx supabase db query --linked -f` y el archivo envuelto en `begin;` …
+`commit;` (si algo falla, no queda nada a medias). Después, las pruebas de
+`supabase/pruebas`, cada una entre `begin;` y `rollback;`.
+
 ---
 
 ## 4-ter. El cobro y el portero — ✅ verificado en vivo 22-ago-2026

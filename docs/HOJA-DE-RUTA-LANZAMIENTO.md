@@ -135,19 +135,34 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 **Subida del 30-dic: hecha.** condomanager `f61ace0`: páginas `/privacidad` y `/eliminar-datos` con SORSABSA como responsable y CondoManager como marca, y la casilla de consentimiento en el registro. La migración `20261227160000_consentimiento_datos` ya estaba aplicada; `asociacion_bandeja.sql` OK (22).
 
-**Para la subida del 31-dic.** Las migraciones de `a8ef3ee`…`5fe0210` ya están aplicadas. Las tres del 30-dic en la noche **no**: se aplican justo antes de subir, en este orden, porque el código nuevo las necesita y la primera no es compatible con el código de hoy:
-
-1. `20261230130000_politicas_cobro_mensual`. Antes, comprobar que no haya solicitudes de tarifa reducida guardadas: si hay, la migración se detiene sin cambiar nada. El 30-dic en la noche había 0.
-2. `20261230140000_catalogo_de_intereses`.
-3. `20261230150000_numero_comprobante_atomico`.
-4. `20261230160000_estado_cuenta_por_lote`.
-5. `20261230170000_recaudado_con_interes`.
-
-La 4 y la 5 son compatibles con el código de hoy.
-
-Después, las pruebas en la base: `politicas_cobro` (14), `alicuota_proporcional` (15), `cobro_vigente` (12), `numero_comprobante` (5), `estado_cuenta_por_lote` (5) y `recaudado_con_interes` (4). El 30-dic dieron OK en una transacción deshecha; las tres últimas fallan sin su migración.
-
-- **condomanager:** `a8ef3ee`…`bbf7a99`. Lo del 30-dic en la noche:
+**Segunda subida del 30-dic: hecha (estaba prevista para el 31-dic).** Gina preguntó si no se subía por el plan de Vercel. No: el plan gratuito sirve mientras el 46 esté en prueba y no se cobre de verdad (ARQUITECTURA §2-bis); lo que frenaba era la regla de una subida al día. Gina dijo «de acuerdo, sube».
+- **Base de datos.** Antes de empezar había 0 solicitudes de tarifa reducida guardadas. Se aplicaron seis migraciones, en este orden y cada una en su propia transacción:
+  1. `20261230130000_politicas_cobro_mensual`;
+  2. `20261230140000_catalogo_de_intereses`;
+  3. `20261230150000_numero_comprobante_atomico`;
+  4. `20261230160000_estado_cuenta_por_lote`;
+  5. `20261230170000_recaudado_con_interes`;
+  6. `20261230180000_situacion_unidades_residentes`.
+- **Cómo se aplicaron.** Archivo por archivo con `supabase db query --linked -f`, **no** con `db push`. El historial remoto no está al día: tiene 113 migraciones registradas, hasta `20261225222523`, y 72 archivos sin registro, varios ya aplicados (ARQUITECTURA §4-bis, «Desfase conocido»).
+- **Pruebas, después de aplicar: las 18 de `supabase/pruebas` dieron OK en la base real.**
+  - Las del cobro: politicas_cobro 14, alicuota_proporcional 15, cobro_vigente 12.
+  - Las del recibo y la recaudación: numero_comprobante 5, estado_cuenta_por_lote 5, recaudado_con_interes 4.
+  - situacion_unidades_residentes 6.
+  - Reservas, módulos, expediente, bandeja de la asociación y pago con tarjeta.
+  - `reservas_en_la_base` dio 23 en vez de 24: una comprobación se salta de noche, cuando dos horas más tarde ya es otro día.
+- **Comprobado contra la API:** reconoce `activa` y `situacion` como columnas calculadas. Al público le niega el permiso, como debe ser; una columna inventada da otro error.
+- **condomanager:** `a8ef3ee`…`f96fca4` (23 commits). En Vercel quedó READY a las 10:06 p. m. y condomanager.vip responde. Lo último del 30-dic:
+  - **Unidades y Residentes abren en los activos** (`f96fca4`, Gina: «el administrador trabaja con los activos»):
+    - un selector a la vista cambia a los demás o a todos;
+    - la base filtra y cuenta, y siguen llegando 20 filas por página;
+    - «activo» quedó en un solo lugar, `situacion(residentes)`, que también usa el cobro: lo que el administrador ve activo es lo que se cobra;
+    - si la lista no carga, la pantalla lo dice en vez de mostrarse vacía.
+  - **Los cuadros del panel del administrador salían mal** (`f96fca4`): traían filas para contarlas y la API corta en 1.000. El sector 46 tiene 2.027 personas.
+    - Ahora los cuenta la base: Activos, Pasivos, Invitados y Pendientes, y Pendientes, Pagados y Monto Adeudado.
+    - Cada cuadro de personas abre la lista ya filtrada.
+    - Una persona rechazada ya no cuenta como «pasiva sin invitar».
+  - **El botón de invitación masiva** ya no promete «Invitar a los N»: solo reciben el correo los pasivos con correo registrado. La confirmación es en línea, no un cartel del navegador.
+- **condomanager, del 30-dic en la noche:**
   - **el recibo de pago en palabras de condominio** (`2a0697a`, `e960bd1`). Dice quién pagó y a quién, y por cada valor el rubro con su código del catálogo, el concepto, el lote y el mes. El interés por mora va en su línea, con «3.4 Intereses». Los dos recibos de prueba del 46 ya se rehicieron en la base, con respaldo. Detalle en condomanager `docs/CONTABILIDAD-Y-TRIBUTACION.md` §7.1;
   - **las políticas de cobro de cada comité** (`7c90c38`, `d68ae52`, `e854cba`, `7116fcf`, `aa9ba3e`):
     - varios lotes (por lote, o una vez y para quién), copropiedad y primer mes;
@@ -170,6 +185,7 @@ Después, las pruebas en la base: `politicas_cobro` (14), `alicuota_proporcional
   - al volver de PayPhone sin datos, la pantalla dice «El pago no se completó en PayPhone» en vez de «Parámetros de confirmación incompletos»;
   - los documentos de estados de la persona y de gestión documental.
 - **Comité 46, ya cargado en la base (aprobado por Gina):** rubro «Contribución» de $5, tercera edad $3, vence el día 5 de cada mes y generación automática encendida. Está en demo, así que no se cobra nada: verificado en producción, la generación responde «período de prueba» y crea 0 deudas.
+- **Expediente del lote.** El módulo estaba activado en la base del 46 desde el 30-dic, pero su pantalla no estaba publicada. Por eso la propietaria no lo veía en su menú y el Marketplace del administrador lo mostraba activo. Con esta subida aparece.
 - **Para que se puedan subir documentos al expediente** falta el cubo privado `condomanager-expedientes` en R2 y la variable `S3_BUCKET_EXPEDIENTES` en Vercel. Lo hace Gina cuando reactive Cloudflare.
 - **diseno-sorsabsa:** `625f6b7`, `b8089dc`, `82cb43a`, `22ca3f2`, `df0fc3c` y estos documentos.
 - **pagos-sorsabsa:** `daed8ed`, que solo cambia el README (el comercio autoriza en PayPhone el dominio del producto que cobra). Va con `git push`; no hace falta `railway up` porque no cambia el código.
@@ -193,6 +209,17 @@ Después, las pruebas en la base: `politicas_cobro` (14), `alicuota_proporcional
 - El registro del propietario no pregunta cómo se identifica (él o ella). El dato ya existe (`residentes.genero`) y las fichas del administrador ya lo tienen; falta en el registro y en la bandeja de la asociación (`registros_asociacion` no tiene la columna). **Antes de agregarlo, decide Gina:** la LOPDP pone la identidad de género entre los datos sensibles (art. 4). La propuesta es que sea opcional, diga para qué se pide y figure en la política de privacidad.
 - El tablero del administrador muestra cuatro cifras (deudas, pendiente y vencido, pagadas, recaudado) y el reporte de morosos. Faltan los cuadros que pide Gina: cuánto se emitió y cuánto se cobró cada mes, porcentaje de morosidad y antigüedad de la deuda.
 - ✅ Construido, sube el 31-dic: las políticas de cobro como configuración de cada comité. Las del 46, dichas por Gina (30-dic): un lote con varios dueños paga la tarifa completa, y quien tiene varios lotes en el mismo comité paga una sola vez. Otro comité, como el 42, puede cobrar por lote. Se cargan después de la subida.
+- **Notificaciones: se guardan para siempre y cada consulta las trae todas** (revisado el 30-dic, a pedido de Gina).
+  - Viven en el servicio común `notificaciones-sorsabsa`, no en CondoManager, y no se borran solas: su README lo tiene como pendiente.
+  - No hay consultas cada cierto tiempo. Se pide la lista al entrar al panel, una vez para la campana y otra para la página o el cuadro del inicio: son dos pedidos iguales.
+  - Al marcarlas leídas en la página, la campana sigue mostrando el número viejo hasta recargar.
+  - **Propuesta, para decidir con Gina:**
+    - el servicio entrega las últimas 20 y el número de no leídas, con «ver anteriores»;
+    - CondoManager pide una sola vez y la campana, la página y el cuadro comparten ese pedido;
+    - con un índice, la consulta cuesta lo mismo con 10 que con 10.000 guardadas.
+  - **Borrar las viejas es aparte:** sería borrar datos y lo decide Gina. Recomendación: no borrar por ahora.
+  - Va en dos repos y se despliega `notificaciones-sorsabsa` con `railway up`.
+- **Pantallas que todavía traen todos los lotes al navegador:** «Generar deuda» y «Cargo individual» piden los 4.351 lotes para elegir. Conviene un buscador que pida a la base solo lo que se escribe. Morosos y Rubros por unidad son reportes: se piden solo al abrirlos.
 - Varias pantallas guardan reescribiendo la configuración entera del comité: Facturación, Parametrización, Legales y otras. Si dos personas guardan a la vez, una pisa a la otra. Falta que la base guarde solo la parte que cambia, como ya hace el número del recibo.
 - El recibo se genera sin esperar a que termine (`generarComprobante` sin `await`). En Vercel, el trabajo que sigue después de responder puede cortarse. Hasta hoy salió bien. Falta esperarlo o pasarlo a `waitUntil`.
 
