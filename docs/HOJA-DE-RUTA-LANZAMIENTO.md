@@ -204,9 +204,9 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Pendiente:** el motor no le pregunta a PayPhone por la referencia, así que un pago que PayPhone cobre sin volver con datos no se concilia solo.
 
 **Subida del 31-dic (por hacer, con el sí de Gina), en este orden:**
-1. Base: aplicar `20261231090000_expediente_un_solo_activo` en su transacción y correr `expediente_un_solo_activo`, `expediente` y `situacion_unidades_residentes`. Más la migración de los datos sensibles, si queda lista.
+1. Base: aplicar `20261231090000_expediente_un_solo_activo` en su transacción y correr `expediente_un_solo_activo`, `expediente` y `situacion_unidades_residentes`. Después `20261231100000_cobro_de_servicios_requiere_facturacion`, y correr `cobro_de_servicios_requiere_facturacion`, `reservas_con_cobro`, `politicas_de_reserva` y `reservas_en_la_base`. Más la migración de los datos sensibles, si queda lista.
 2. `railway up --service notificaciones-sorsabsa --detach` desde `c:\notificaciones-sorsabsa`, comprobar que `listar` devuelve `noLeidas`, y `git push` de ese repo (`438bf74`).
-3. condomanager: `6c443fe`, `504a086`, `d4fabee`, `8ae39c7` (lo reemplazan `7c362c0` y `d13d261`), `ff869e4`, `7c362c0`, `d13d261` y lo de privacidad.
+3. condomanager: `6c443fe`, `504a086`, `d4fabee`, `8ae39c7` (lo reemplazan `7c362c0` y `d13d261`), `ff869e4`, `7c362c0`, `d13d261`, `5670106` y lo de privacidad.
 4. diseno-sorsabsa: esta hoja, con `npm version patch` y `git push --follow-tags`.
 5. Gina mira: el panel en computadora y en celular (cada pantalla se dibuja una vez), la campana, el expediente del administrador y Configuración → Facturación.
 
@@ -236,7 +236,16 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - Configuración → Facturación tenía un menú «Este condominio emite: Recibos / Facturas / Notas de venta». Con «Facturas» se armaba un documento titulado FACTURA con una clave de acceso de relleno: una función a medio hacer, nunca enviada al SRI ni usada. Los 2 comprobantes que existen son recibos.
   - El primer arreglo (`8ae39c7`) hacía que «Facturas» emitiera recibo. Gina lo señaló como ilógico, y lo era. Después, `7c362c0` estrechó la regla a «servicios a terceros», y `d13d261` volvió a la regla de Gina tal cual.
   - Ahora no hay menú. Alícuotas, cuotas, contribuciones y mora llevan recibo, sin IVA. La factura electrónica, para los servicios, es un trabajo aparte (`CONTABILIDAD-Y-TRIBUTACION.md` §1).
-  - **Por decidir con Gina:** la reserva de un área común que paga un copropietario, ¿es servicio (factura) o contribución según el reglamento (recibo)? Hoy sale recibo. Al 30-dic no hay áreas ni reservas en la base.
+  - ✅ **Resuelto con la ley el 31-dic, sube el 31-dic** (condomanager `5670106`, migración `20261231100000`). La reserva de un área común es un servicio: no es una cuota de mantenimiento (LRTI art. 54, num. 7), y el IVA solo va en factura (art. 64). Gina (31-dic): «caso contrario el sistema emite básicamente solo comprobantes internos». Sin el módulo Facturación, la base no deja ponerle precio a un área ni a un adicional, ni crear el cobro de una reserva (`puede_cobrar_servicios`). Prueba: «FALLA» sin la migración y «OK: 7» con ella; las tres de reservas siguen en OK.
+- ❌ **La mora no cumple el Decreto Ejecutivo 462** (31-jul-2026, reforma al Reglamento de Propiedad Horizontal; revisado el 31-dic). El decreto: tasa activa del Banco Central, por mes o fracción, desde el día siguiente al vencimiento. CondoManager: un porcentaje diario y días de gracia que pone el administrador. El 46 tiene 0,1 % diario (36,5 % al año). Nadie pagó interés: el 46 no tiene deudas generadas. **Va en enero, antes del primer vencimiento.** Detalle y fuentes: `CONTABILIDAD-Y-TRIBUTACION.md` §2.
+- **Pagos parciales en propiedad horizontal:** el decreto fija el orden (cobranza, intereses, extraordinarias, fondo de reserva, ordinarias más antiguas). En CondoManager el propietario elige qué paga. Antes del primer condominio en propiedad horizontal.
+- **Rubros de servicio:** un rubro que sea un servicio (por ejemplo, alquiler de parqueadero) hoy se cobra con recibo. Va con el módulo Facturación.
+- **La suscripción lleva factura de SORSABSA.** El plan se cobra con 15 % de IVA, y el sistema no emite esa factura. Hasta que exista Facturación, se emite por fuera. El primer emisor que necesita Facturación es SORSABSA; el superadmin ya guarda sus datos de facturación (`global_config`, clave `facturacion`).
+- **El cobro de la suscripción no se ha probado** (Gina, 31-dic). Es el cobro de SORSABSA a cada comité, la «capa 1».
+  - Las claves de PayPhone de SORSABSA son variables de `pagos-sorsabsa` en Railway (`PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID`), en modo prueba. No están en el superadmin.
+  - Recomendación: que sigan ahí, porque `pagos-sorsabsa` es el único que habla con PayPhone. En el superadmin, solo el estado: conectado, prueba o producción, sin las claves.
+  - **No se puede probar con el 45 ni con el 46:** al quedar pagada la suscripción empiezan los cobros a los propietarios, que son reales (128 y 73 con correo). Hace falta un comité de prueba, con su cuenta de administrador creada por Gina.
+  - Antes del primer cobro real: PayPhone en producción y Vercel en Pro.
 - ✅ **El expediente del administrador abría vacío y era larguísimo** (Gina, 30-dic, con captura: «por qué no puedo ver el expediente siendo que soy un administrador?», «es un formulario super largo»). Construido, sube el 31-dic (condomanager `d4fabee`): abre en la lista de los lotes con expediente (2 en el 46), cada tipo de documento es una fila corta con su «Subir», «Retirar» pide confirmación, y sin el cubo de R2 la pantalla avisa que la subida no está habilitada. La migración `20261231090000_expediente_un_solo_activo` hace que `expediente_habilitado` use la misma regla de «activo» que la lista y el cobro; su prueba dice «FALLA» sin ella y «OK: 2» con ella.
 
 **Por decidir con Gina (sin apuro):**
@@ -485,6 +494,8 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 ### C · Después del lanzamiento
 
+- **Enero, antes que Firmas por tener fecha: la mora según el Decreto Ejecutivo 462**, antes del primer vencimiento de cualquier comité (propuesta del 31-dic; Gina puede cambiar el orden). Detalle: `condomanager/docs/CONTABILIDAD-Y-TRIBUTACION.md` §2.
+- **Enero, después: el módulo Facturación** (conexión con el SRI). Primero para la factura de SORSABSA por la suscripción, después para los servicios de cada comité. Lo que necesita: `CONTABILIDAD-Y-TRIBUTACION.md` §4.
 - **Enero, primera prioridad: Firmas y la gestión documental de la administración** (Gina, 30-dic: «esto es para la demanda; en prioridades en enero lo pondría primero»). Definición: `condomanager/docs/firmas.md` y `gestion-documental.md` §4. Necesitan Cloudflare R2: las firmas y los documentos se guardan en privado.
 - **Asistente con IA dentro de CondoManager** (propuesta de Gina, 25-dic): responde dudas del administrador y del propietario con base en los manuales (`docs/MANUAL-ADMIN.md`, `docs/MANUAL-RESIDENTE.md`). Funciona solo si los manuales se mantienen al día con cada cambio, como se viene haciendo. Tiene costo por uso: decide Gina.
   - **Diseño (Gina, 30-dic: «une lo que corresponde a condominio y lo que corresponde a su personalización»):** un solo asistente con tres fuentes, no una IA por condominio.
