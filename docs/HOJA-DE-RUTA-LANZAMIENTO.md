@@ -14,9 +14,9 @@
 **1-ene-2027:** el comité opera CondoManager con sus propietarios: entran,
 ven su deuda, pagan (manual o con tarjeta) y reciben comprobante y avisos.
 
-**Alcance (decisión de Gina, 25-dic).** El 1-ene sale la base (Recaudación,
-Comunicados, Mensajes y Notificaciones) con el **marketplace de módulos**,
-**Reservas** y **Firmas**:
+**Alcance (decisión de Gina, 25-dic; Firmas, 30-dic).** El 1-ene sale la base (Recaudación,
+Comunicados, Mensajes y Notificaciones) con el **marketplace de módulos** y
+**Reservas**. **Firmas** queda para enero:
 
 - **Marketplace:**
   - el comité prueba un módulo, lo desactiva si no le sirve y lo reactiva;
@@ -24,7 +24,9 @@ Comunicados, Mensajes y Notificaciones) con el **marketplace de módulos**,
   - el módulo se cobra prorrateado por los días de uso, por módulo o por usuario, con PayPhone.
 - **Reservas:** el comité registra sus áreas (canchas, áreas verdes) y cobra lo
   que tiene costo, como el arbitraje.
-- **Firmas:** módulo nuevo (B18).
+- **Firmas:** módulo nuevo (B18). Entraba el 1-ene; **Gina lo pasó a enero, como primera
+  prioridad, con la gestión documental de la administración** (30-dic: «esto es para la demanda;
+  en prioridades en enero lo pondría primero»). No está construido.
 - **Quedan fuera** Caja Chica, Contabilidad, Control Acceso y RRHH. Nunca se
   construyeron y siguen inactivos en el catálogo: no se activan.
 
@@ -197,31 +199,41 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - En CondoManager el pago quedó `APROBADO` y la deuda, `PAGADO`. Se emitió el recibo 001-001-000000002.
   - El correo «Tu pago de $1.00 fue confirmado» se entregó a las 19:35:38.
   - La campana avisó al propietario y al administrador (este no recibe correo de pagos: la regla lo tiene apagado por defecto).
-  - El administrador ve el pago en Reportes → Historial de pagos, con «Ver» y «Descargar», y suma en «Total recaudado» (sin el interés hasta la subida del 31-dic: `bbf7a99`).
-- **Nada de esto dependía de código sin subir.** La subida del 31-dic solo cambia el mensaje del regreso de PayPhone *sin datos*; el camino del pago aprobado queda igual.
+  - El administrador ve el pago en Reportes → Historial de pagos, con «Ver» y «Descargar», y suma en «Total recaudado» (con el interés desde la segunda subida del 30-dic: `bbf7a99`).
+- **Nada de esto dependía de código sin subir.** La segunda subida del 30-dic solo cambió el mensaje del regreso de PayPhone *sin datos* (`3ba1b20`); el camino del pago aprobado quedó igual.
 - **Pendiente:** el motor no le pregunta a PayPhone por la referencia, así que un pago que PayPhone cobre sin volver con datos no se concilia solo.
+
+**Subida del 31-dic (por hacer, con el sí de Gina), en este orden:**
+1. Base: aplicar `20261231090000_expediente_un_solo_activo` en su transacción y correr `expediente_un_solo_activo`, `expediente` y `situacion_unidades_residentes`. Más la migración de los datos sensibles, si queda lista.
+2. `railway up --service notificaciones-sorsabsa --detach` desde `c:\notificaciones-sorsabsa`, comprobar que `listar` devuelve `noLeidas`, y `git push` de ese repo (`438bf74`).
+3. condomanager: `6c443fe`, `504a086`, `d4fabee`, `8ae39c7`, `ff869e4` y lo de privacidad.
+4. diseno-sorsabsa: esta hoja, con `npm version patch` y `git push --follow-tags`.
+5. Gina mira: el panel en computadora y en celular (cada pantalla se dibuja una vez), la campana, el expediente del administrador y Configuración → Facturación.
 
 **Encontrado en la revisión del cobro (30-dic), por hacer:**
 - Los intentos con tarjeta que no se completan quedan «PENDIENTE» para siempre en el historial del administrador (hay dos del 30-dic). PayPhone vence el enlace a los 10 minutos y anula lo que no se confirma en 5. Hace falta un estado propio («no completado»), no un texto en pantalla.
-- ✅ Construido, sube el 31-dic: el estado de cuenta del administrador buscaba por nombre, correo, cédula o RUC, pero no por código predial («046-114-014» no encontraba el lote).
-- **La política de privacidad dice «No tratamos datos de salud, biométricos ni otros datos sensibles», y no es así.** La ficha del residente tiene «discapacidad» y su porcentaje, y la tarifa por discapacidad se aprueba viendo el carné: es un dato de salud. Tampoco nombra la fecha de nacimiento, que el registro pide y que da la tarifa por edad. Al 30-dic no hay ningún dato de discapacidad guardado ni un comité con esa tarifa activa. Antes de que un comité la active, con el sí de Gina: corregir el texto de `/privacidad` y pedir el consentimiento expreso al solicitar la tarifa.
-- Medios de pago: la etiqueta decía «Store ID / Identificador», que invita al error del hecho 1. Desde la subida del 31-dic, la pantalla dice qué es cada dato y qué dominios autorizar.
-- El registro del propietario no pregunta cómo se identifica (él o ella). El dato ya existe (`residentes.genero`) y las fichas del administrador ya lo tienen; falta en el registro y en la bandeja de la asociación (`registros_asociacion` no tiene la columna). **Antes de agregarlo, decide Gina:** la LOPDP pone la identidad de género entre los datos sensibles (art. 4). La propuesta es que sea opcional, diga para qué se pide y figure en la política de privacidad.
+- ✅ Subió el 30-dic (`19a8ef9`): el estado de cuenta del administrador buscaba por nombre, correo, cédula o RUC, pero no por código predial («046-114-014» no encontraba el lote).
+- **La política de privacidad dice «No tratamos datos de salud, biométricos ni otros datos sensibles», y no es así.** La ficha del residente tiene «discapacidad» y su porcentaje, y la tarifa por discapacidad se aprueba viendo el carné: es un dato de salud. Tampoco nombra la fecha de nacimiento, que el registro pide y que da la tarifa por edad. Al 30-dic no hay ningún dato de discapacidad guardado ni un comité con esa tarifa activa. Antes de que un comité la active, con el sí de Gina: corregir el texto de `/privacidad` y pedir el consentimiento expreso al solicitar la tarifa. **Gina aprobó el texto el 30-dic** («texto de privacidad aprobado»). Se construye para la subida del 31-dic: el texto, y los datos sensibles opcionales con una casilla de consentimiento aparte; sin esa casilla, la base no los guarda.
+- Medios de pago: la etiqueta decía «Store ID / Identificador», que invita al error del hecho 1. Desde la segunda subida del 30-dic (`5fe0210`), la pantalla dice qué es cada dato y qué dominios autorizar.
+- El registro del propietario no pregunta cómo se identifica (él o ella). El dato ya existe (`residentes.genero`) y las fichas del administrador ya lo tienen; falta en el registro y en la bandeja de la asociación (`registros_asociacion` no tiene la columna). **Antes de agregarlo, decide Gina:** la LOPDP pone la identidad de género entre los datos sensibles (art. 4). La propuesta es que sea opcional, diga para qué se pide y figure en la política de privacidad. **Entra con el texto de privacidad aprobado el 30-dic:** opcional y con el consentimiento aparte.
 - El tablero del administrador muestra cuatro cifras (deudas, pendiente y vencido, pagadas, recaudado) y el reporte de morosos. Faltan los cuadros que pide Gina: cuánto se emitió y cuánto se cobró cada mes, porcentaje de morosidad y antigüedad de la deuda.
-- ✅ Construido, sube el 31-dic: las políticas de cobro como configuración de cada comité. Las del 46, dichas por Gina (30-dic): un lote con varios dueños paga la tarifa completa, y quien tiene varios lotes en el mismo comité paga una sola vez. Otro comité, como el 42, puede cobrar por lote. Se cargan después de la subida.
-- **Notificaciones: se guardan para siempre y cada consulta las trae todas** (revisado el 30-dic, a pedido de Gina).
+- ✅ Subió el 30-dic (`7c90c38`, `d68ae52`, `7116fcf`): las políticas de cobro como configuración de cada comité. Las del 46, dichas por Gina (30-dic): un lote con varios dueños paga la tarifa completa, y quien tiene varios lotes en el mismo comité paga una sola vez. Otro comité, como el 42, puede cobrar por lote. **Cargadas en el 46 el 30-dic**, después de la subida y con el sí de Gina («tu carga»): `varios_lotes` = `UNA_VEZ`, `varios_lotes_aplica_a` = `TODOS` (personas y empresas), `copropiedad_completa_desde` = 3; `politica_cobro()` del 46 lo devuelve. Esas tres claves no existían en `configuracion.alicuota`: para deshacer, se quitan.
+- **Notificaciones: se guardaban para siempre y cada consulta las traía todas** (revisado el 30-dic, a pedido de Gina).
   - Viven en el servicio común `notificaciones-sorsabsa`, no en CondoManager, y no se borran solas: su README lo tiene como pendiente.
   - No hay consultas cada cierto tiempo. Se pide la lista al entrar al panel, una vez para la campana y otra para la página o el cuadro del inicio: son dos pedidos iguales.
   - Al marcarlas leídas en la página, la campana sigue mostrando el número viejo hasta recargar.
-  - **Propuesta, para decidir con Gina:**
-    - el servicio entrega las últimas 20 y el número de no leídas, con «ver anteriores»;
-    - CondoManager pide una sola vez y la campana, la página y el cuadro comparten ese pedido;
+  - **✅ Aprobado por Gina el 30-dic («notificaciones aprobado») y construido; sube el 31-dic:**
+    - el servicio entrega las últimas 20 y el número de no leídas, con «ver anteriores» (notificaciones-sorsabsa `438bf74`; `pruebas/listar.sql` dice «FALLA» si se quita el desempate por `id`);
+    - CondoManager pide una sola vez y la campana, la página y el cuadro comparten ese pedido (condomanager `504a086`);
+    - de paso: cada pantalla del panel se dibujaba dos veces (una para computadora, otra para celular) y hacía dos veces todas sus consultas; ahora una;
     - con un índice, la consulta cuesta lo mismo con 10 que con 10.000 guardadas.
-  - **Borrar las viejas es aparte:** sería borrar datos y lo decide Gina. Recomendación: no borrar por ahora.
-  - Va en dos repos y se despliega `notificaciones-sorsabsa` con `railway up`.
+  - **Orden de la subida:** primero `railway up --service notificaciones-sorsabsa --detach` (desde `c:\notificaciones-sorsabsa`) y comprobar que `listar` devuelve `noLeidas`; después CondoManager. Al revés, la campana responde 503 hasta que suba el servicio.
+  - **Borrar las viejas es aparte:** sería borrar datos y lo decide Gina. Recomendación: no borrar por ahora. Gina (30-dic): «las notificaciones no deberían borrarse». El botón del superadmin que borra avisos queda con Auditoría (C, última prioridad).
 - **Pantallas que todavía traen todos los lotes al navegador:** «Generar deuda» y «Cargo individual» piden los 4.351 lotes para elegir. Conviene un buscador que pida a la base solo lo que se escribe. Morosos y Rubros por unidad son reportes: se piden solo al abrirlos.
 - Varias pantallas guardan reescribiendo la configuración entera del comité: Facturación, Parametrización, Legales y otras. Si dos personas guardan a la vez, una pisa a la otra. Falta que la base guarde solo la parte que cambia, como ya hace el número del recibo.
 - El recibo se genera sin esperar a que termine (`generarComprobante` sin `await`). En Vercel, el trabajo que sigue después de responder puede cortarse. Hasta hoy salió bien. Falta esperarlo o pasarlo a `waitUntil`.
+- ✅ **La factura electrónica era falsa** (visto el 30-dic, al revisar los comprobantes). Construido, sube el 31-dic (condomanager `8ae39c7`). Con «Facturas» elegido, el emisor completo y la firma `.p12` activa, salía un documento tipo FACTURA con una clave de acceso inventada (código numérico fijo `12345678`), y la pantalla decía «emite factura electrónica (SRI)»: no se armaba el XML, no se firmaba y no se enviaba al SRI (no hay código de envío en ningún repo). Al 46 no le afectó: emite Recibo Interno, y los 2 comprobantes que existen son recibos. Ahora pedir Factura emite Recibo Interno con el motivo, y la pantalla lo dice (`CONTABILIDAD-Y-TRIBUTACION.md` §1). Hacer la factura real es un trabajo aparte.
+- ✅ **El expediente del administrador abría vacío y era larguísimo** (Gina, 30-dic, con captura: «por qué no puedo ver el expediente siendo que soy un administrador?», «es un formulario super largo»). Construido, sube el 31-dic (condomanager `d4fabee`): abre en la lista de los lotes con expediente (2 en el 46), cada tipo de documento es una fila corta con su «Subir», «Retirar» pide confirmación, y sin el cubo de R2 la pantalla avisa que la subida no está habilitada. La migración `20261231090000_expediente_un_solo_activo` hace que `expediente_habilitado` use la misma regla de «activo» que la lista y el cobro; su prueba dice «FALLA» sin ella y «OK: 2» con ella.
 
 **Por decidir con Gina (sin apuro):**
 - La morosidad del comité 46 (3 días de gracia y 0,1 % diario, que es 36,5 % al año) ya estaba cargada y no tiene registro de quién la puso. Revisar la tasa con un contador y agregar auditoría a esa pantalla.
@@ -312,12 +324,12 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
    Detalle: `condomanager/docs/reservas.md` §7. **Decidido por Gina el 25-dic:** se cobra dentro de CondoManager, sin arreglos a mano. ✅ Construido en B16 (condomanager `71e48f4`, opción a). Hasta que B16 suba, no crear áreas con costo.
 10. **Firmas** (Gina lo preguntó el 25-dic). **No existe un módulo de firmas.** Lo que hay:
-    - la firma electrónica `.p12` en Configuración → Facturación, que firma los comprobantes electrónicos del SRI;
+    - la firma electrónica `.p12` en Configuración → Facturación, pensada para los comprobantes electrónicos del SRI (el 30-dic se vio que no firma nada: la factura era falsa; ver «Encontrado en la revisión del cobro»);
     - en la ficha de cada residente, un campo «Firma electrónica» que guarda la imagen de su firma. Nada la usa todavía: ningún documento sale firmado con ella.
 
     Si se quiere firmar actas u otros documentos dentro de CondoManager, es un módulo nuevo: hay que decidir qué se firma, quién firma y con qué (por ejemplo, FirmaEC).
 
-    **Decidido por Gina el 25-dic: Firmas entra el 1-ene** (B18). Es una plataforma de firmas, como un FirmaEC del barrio. La definición quedó en `condomanager/docs/firmas.md`:
+    **Decidido por Gina el 25-dic: Firmas entra el 1-ene** (B18). **Corregido por Gina el 30-dic: pasa a enero, primera prioridad, con la gestión documental de la administración** («esto es para la demanda; en prioridades en enero lo pondría primero»). Es una plataforma de firmas, como un FirmaEC del barrio. La definición quedó en `condomanager/docs/firmas.md`:
     - cada persona guarda su firma una vez y la estampa cada vez que firma; quien no tiene firma electrónica sube la imagen de la suya;
     - se redacta una carta ahí mismo y se firma, y muchas personas firman un mismo documento;
     - no es solo para la directiva: en un barrio importan la recolección de firmas para pedir obras y servicios, y las asambleas de socios;
@@ -325,11 +337,13 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
     - el comité lo activa solo para la directiva o para toda la comunidad;
     - la directiva es propietaria (la base ya lo exige) y un propietario no siempre es residente.
 
-    **Gina dijo sí a las dos fases el 25-dic** («algo es algo»; `firmas.md` §3): fase 1 para el 1-ene con la imagen de la firma guardada, cartas y firma en comunión; fase 2 después, con la firma electrónica `.p12` (el archivo guardado en privado, la clave nunca). Riesgo: una entidad pública puede rechazar un pedido firmado solo con imágenes.
+    **Gina dijo sí a las dos fases el 25-dic** («algo es algo»; `firmas.md` §3): fase 1 (en enero desde el 30-dic) con la imagen de la firma guardada, cartas y firma en comunión; fase 2 después, con la firma electrónica `.p12` (el archivo guardado en privado, la clave nunca). Riesgo: una entidad pública puede rechazar un pedido firmado solo con imágenes.
 
     **Todo dentro de CondoManager**, con el flujo de Gina: escribo mi carta en el sistema, la firmo y la envío a todos o a los que elija; cada uno la abre, hace clic donde va su firma y se estampa. **Trazabilidad y archivo** (Gina: «le quitas un peso de encima a quien tiene que archivar»): cada documento guarda una historia que nadie cambia ni borra; el texto queda congelado al enviarlo; el PDF lleva una hoja de trazabilidad; el módulo es el archivo, con búsqueda. **Solo la directiva crea y envía cartas** (Gina, 25-dic: «solo directiva»): los miembros vigentes de la directiva, con su cuenta, y las cuentas de administrador del comité. Los demás propietarios solo firman lo que les envían.
 
     Hallazgo del 25-dic: el componente que ya sube la imagen de la firma la guarda en un cubo **público** de Supabase (`condomanager-firmas`). Está vacío, no se expuso ninguna firma. La sesión de Firmas la pasa a privado.
+
+    **La firma se guarda solo con el módulo activo** (Gina, 30-dic): «la firma se guarda en el perfil del cliente siempre que se active el modulo de firmas, esto con el objetivo de guardar archivos p12 solo cuando compren el modulo». Para qué es (Gina, 30-dic): las firmas comunales, como la recolección de firmas para pedir servicios básicos, y las convocatorias a asamblea que firma la directiva. Qué va en Firmas, en la gestión documental, en el expediente y en una futura Asamblea, y qué se usa de la conversación de Gina con otra IA: `condomanager/docs/firmas.md` §6.
 11. **Qué módulos se publican en el marketplace.** Hoy el comité ve solo **Reservas**. Contabilidad, Caja chica, RRHH y Visitantes (Control Acceso) están en borrador: no tienen pantallas listas. **Decidido el 25-dic:** siguen inactivos hasta que se construyan. La prueba dura **30 días**, que es lo que dice el catálogo y lo que ya usaba el código; los documentos decían 15 y se corrigieron. Se cambia en Superadmin → Módulos.
 12. **Marca de agua en las fotos de Domus** (Gina, 25-dic: «toda inmobiliaria lo hace»).
     - No existe. Estaba en el plan original («galería de fotos con orden y marca de agua», `domuscrm/fase1_arquitectura_bd.md`) y nunca se construyó. Hoy la ficha pública además enlaza la foto original.
@@ -443,7 +457,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
     - Falta en B17: medir los usuarios activados y generar el cobro. El reporte de ingresos de Superadmin → Reportes → Módulos todavía usa el mínimo del catálogo. Detalle en `condomanager/docs/modulos.md` §15.
     - **Quién paga (Gina, 25-dic: opción a):** el propietario le paga al comité la alícuota proporcional del mes en que se registra (B19), y el comité le paga a CondoManager por cada propietario que paga, también prorrateado: «me parece injusto cobrarle a alguien por un servicio que no recibe».
     - **Moroso (Gina, 26-dic):** sigue contando como usuario activado; la administración fija en un campo cuántos meses de mora se toleran antes de que deje de contar (`condomanager/docs/modulos.md` §15).
-18. ⏳ **Firmas, fase 1** (A10). Es un módulo nuevo; la definición está en `condomanager/docs/firmas.md` (`81736e4`, `c205734`, `fe125fc`, `54edbf7`, `3188bc6`, `4b270ae`, `6b6f6d5`). Gina dijo sí a las dos fases el 25-dic; solo la directiva crea cartas.
+18. ⏳ **Firmas, fase 1** (A10). **Pasa a enero, primera prioridad** (Gina, 30-dic), con la gestión documental de la administración. La rama `firmas` no tiene trabajo propio (revisado el 30-dic): al empezar, ponerla al día con `main`. Es un módulo nuevo; la definición está en `condomanager/docs/firmas.md` (`81736e4`, `c205734`, `fe125fc`, `54edbf7`, `3188bc6`, `4b270ae`, `6b6f6d5`). Gina dijo sí a las dos fases el 25-dic; solo la directiva crea cartas.
     - Se construye en una sesión aparte, en su propia copia del repositorio: `C:\condomanager-firmas`, rama `firmas`, creada desde `main` en `54edbf7`. Las librerías están enlazadas a las de `C:\condomanager` (no se instaló nada) y la conexión a la base funciona desde ahí.
     - Esa sesión hace commits solo en la rama `firmas`: no sube nada y no la junta con `main`. Antes de cada subida, la sesión principal la junta con `main`, aplica sus migraciones después de las demás y corre su prueba.
     - Al terminar, se borra la copia: `git worktree remove C:\condomanager-firmas`.
@@ -462,17 +476,23 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - ~~27-dic: B16.~~ Hecho el 25-dic (`71e48f4`); subido el 26-dic.
 - ~~26-dic: B20.~~ Hecho y subido el 26-dic.
 - 28 y 29-dic: B17.
-- Firmas (B18) en paralelo, en su sesión.
+- ~~Firmas (B18) en paralelo, en su sesión.~~ Pasa a enero (Gina, 30-dic).
 - 30 y 31-dic: pruebas de Gina en vivo y correcciones.
 
 ### C · Después del lanzamiento
 
+- **Enero, primera prioridad: Firmas y la gestión documental de la administración** (Gina, 30-dic: «esto es para la demanda; en prioridades en enero lo pondría primero»). Definición: `condomanager/docs/firmas.md` y `gestion-documental.md` §4. Necesitan Cloudflare R2: las firmas y los documentos se guardan en privado.
 - **Asistente con IA dentro de CondoManager** (propuesta de Gina, 25-dic): responde dudas del administrador y del propietario con base en los manuales (`docs/MANUAL-ADMIN.md`, `docs/MANUAL-RESIDENTE.md`). Funciona solo si los manuales se mantienen al día con cada cambio, como se viene haciendo. Tiene costo por uso: decide Gina.
 - Deudas por consumo de agua, luz o gas (GENERACION-DEUDAS §3.2).
 - Contabilidad, caja chica, control de acceso (Fase 7 del ROADMAP de CondoManager).
 - Volver el cron de activaciones a cada 5 minutos cuando se vuelva a Pro.
 - **Avisos masivos en cola** (CondoManager, visto el 25-dic). Los recordatorios de mora, el aviso «por vencer» y el aviso de una deuda anulada «a todos» salen uno por uno, dentro de una llamada que dura como máximo 300 segundos. Alcanza para unos cientos de personas con cuenta. Con miles, en el cron los que no alcanzan salen al día siguiente; al anular «a todos», se quedan sin aviso (la anulación sí se completa). Hoy el Sector 46 tiene una sola cuenta, y las invitaciones salen de a 20 por día. Hacerlo antes de que haya cientos de cuentas.
 - Reputación de correo: DMARC con reportes (`rua`) y luego `p=quarantine`.
+- **Auditoría — última prioridad** (Gina, 30-dic: «esto sería auditoría, pero por ahora no es mi prioridad»). Gina preguntó si lo sensible es trazable («no pagó y él dice que sí pagó; no me avisaron, pero el sistema dice que sí se le notificó»). Lo que se vio:
+  - Pagos: guardan quién los registró, verificó o reversó, cuándo y el motivo, el número de PayPhone y el del recibo. No queda la historia de cambios: `pagos` no tiene triggers, y `auditoria_log` tiene 3 filas (EDITAR_MODULO) que escribe el código cuando puede.
+  - Avisos: se guardan para siempre con su fecha, pero no la de lectura (no hay columna para eso), y de los correos no queda constancia propia: solo en Resend, y no se comprobó cuánto tiempo la guarda.
+  - El superadmin tiene un botón que borra avisos (`/api/notificaciones/eliminar` → `api/eliminar.js` del servicio): contradice que no se borren.
+  - Propuesta: bitácora de pagos que escribe la base (quién, cuándo, de qué estado a cuál, motivo) y que nadie puede cambiar ni borrar; fecha de lectura en `notificaciones-sorsabsa`; quitar el borrado de avisos; constancia de entrega de cada correo con el aviso automático de Resend, que se configura con el sí de Gina. Para una convocatoria a asamblea, esa constancia es la prueba de que llegó.
 
 ## Lo que NO entra en esta hoja de ruta
 
