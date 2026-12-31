@@ -128,6 +128,11 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 ### Subida del día (con Gina, ARQUITECTURA §2-bis)
 
+**🔴 `contactenos@condomanager.vip` no existe: los correos de ventas se pierden** (visto el 31-dic, con la captura de Cloudflare de Gina).
+- En condomanager.vip, Cloudflare recibe solo en `soporte@`, que reenvía al correo de Gina; todo lo demás lo descarta («Catch-all → Drop»).
+- `contactenos@` está en el formulario de la portada (opción «Ventas»), en la portada y en Configuración → Suscripción («Consulta de plan» y pedir un módulo).
+- **Lo hace Gina, sin código:** Cloudflare → Email Routing → condomanager.vip → «Create routing rule»: `contactenos` → «Send to an email» → el mismo destino de `soporte@`. Detalle en `CORREO-DE-CADA-CONDOMINIO.md` §2.
+
 **🔴 La portada de condomanager.vip promete lo que el sistema no hace** (visto el 31-dic, al comprobar la subida). El lanzamiento es el 1-ene, y con esa portada se capacita a los vendedores.
 - **La facturación electrónica.**
   - La portada la anuncia como característica («comprobantes legales autorizados por el SRI»).

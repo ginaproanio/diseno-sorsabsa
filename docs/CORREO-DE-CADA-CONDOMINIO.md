@@ -31,27 +31,52 @@
 ## 2. Cómo sale hoy (revisado el 31-dic)
 
 - **Proveedor: Resend, plan gratuito.**
-  - Permite 100 correos al día y 3.000 al mes; en diciembre salieron 77.
-  - Tiene verificados `sorsabsa.com` y `auth.sorsabsa.com`. Ningún código
-    manda desde `sorsabsa.com`.
-- **Remitente:** `«Comité X» - vía CondoManager <no-reply@auth.sorsabsa.com>`
-  (`condomanager/lib/email/service.ts`).
-  - auth-sorsabsa usa el mismo dominio para la verificación de la cuenta y el
-    cambio de contraseña de **todo el ecosistema**
-    (`auth-sorsabsa/src/app/api/auth-hook/send-email/route.ts`).
-  - El nombre que se ve es «CondoManager», pero la dirección es de
-    `auth.sorsabsa.com`: `condomanager.vip` no está registrado en Resend
-    (comprobado el 31-dic). La confirmación de cuenta del Condominio Demo
-    salió como `CondoManager <no-reply@auth.sorsabsa.com>`.
+  - Permite 100 correos al día y 3.000 al mes; en diciembre salieron 82 (al
+    31-dic), contando todo lo de la tabla de abajo.
+  - Tiene verificados solo `sorsabsa.com` y `auth.sorsabsa.com` (captura de
+    Gina, 31-dic). `condomanager.vip` no está registrado: nada puede salir
+    como «@condomanager.vip» hasta agregarlo en Resend y poner sus registros
+    DNS en Cloudflare, donde está la zona del dominio.
+- **Quién manda y con qué dirección.** Comprobado el 31-dic en el registro de
+  Resend, abriendo un correo de cada tipo. El nombre cambia; la dirección es
+  siempre de sorsabsa:
+
+  | Correo | Nombre que se ve | Dirección | Fuente |
+  | --- | --- | --- | --- |
+  | Avisos del comité al propietario (p. ej. «Tu pago fue confirmado») | «Comité X - vía CondoManager» | `no-reply@auth.sorsabsa.com` | `condomanager/lib/email/service.ts` |
+  | Orientación de la asociación al registrado sin código | «Asociación - vía CondoManager» | `no-reply@auth.sorsabsa.com`, con «Responder a» al correo de la asociación | ídem |
+  | Bienvenida, aprobación del residente, avisos internos | «CondoManager» | `no-reply@auth.sorsabsa.com` | ídem |
+  | Verificación de la cuenta y cambio de contraseña de **todos los productos** (CondoManager, DomusCRM) | el nombre del producto | `no-reply@auth.sorsabsa.com` | `auth-sorsabsa/src/app/api/auth-hook/send-email/route.ts` |
+  | Aula Virtual (Moodle) | «… (vía SORSABSA Aula Virtual)» | `aula@sorsabsa.com` | configuración de Moodle |
+  | Una herramienta interna de avisos | su nombre | `alertas@auth.sorsabsa.com` | fuera de estos repos |
+
+  Antes este documento decía «Ningún código manda desde `sorsabsa.com`»: era
+  falso, el Aula Virtual manda desde ahí.
 - **El riesgo que vio Gina es real, y tiene dos caras:**
   - `auth.sorsabsa.com` cuelga de `sorsabsa.com`, el dominio profesional; su
     correo está en Hostinger. Si los envíos de CondoManager ponen el
     subdominio en una lista negra, el bloqueo puede arrastrar al dominio.
-  - La cuenta de Resend es una sola. Si un comité dispara rebotes o quejas,
-    el proveedor puede suspenderla entera: se caen los correos de todos los
-    comités y el ingreso a todos los productos.
-- `condomanager.vip` no tiene buzones: `contactenos@` y `soporte@` son
-  reenvíos de Cloudflare.
+  - La cuenta de Resend es una sola, y por ella sale todo lo de la tabla. Si
+    un comité dispara rebotes o quejas, el proveedor puede suspenderla entera:
+    se caen los correos de todos los comités, el ingreso a todos los productos,
+    el Aula Virtual y la herramienta interna.
+- **`condomanager.vip` recibe en una sola dirección:** `soporte@`, que
+  Cloudflare reenvía al correo de Gina. Todo lo demás se descarta (regla
+  «Catch-all → Drop»; captura de Gina, 31-dic). Cloudflare solo recibe: no
+  envía. Antes este documento decía que `contactenos@` también era un reenvío:
+  no lo es.
+- **🔴 Por eso se pierden los correos de ventas.** `contactenos@condomanager.vip`
+  se usa en tres lugares:
+  - el formulario de la portada, cuando eligen «Ventas»
+    (`sendContactEmail` en `condomanager/lib/email/service.ts`): Resend lo
+    entrega y Cloudflare lo descarta;
+  - la portada, que la muestra como correo de contacto (`condomanager/app/page.tsx`);
+  - Configuración → Suscripción, en «Consulta de plan» y en el enlace para
+    pedir un módulo (`CORREO_VENTAS`).
+
+  Arreglo sin código: en Cloudflare → Email Routing → condomanager.vip, crear
+  la regla `contactenos@` → «Send to an email» → el mismo destino de
+  `soporte@`. Lo hace Gina.
 - **Qué manda correo:**
   - Reglas con correo encendido por defecto (`evento_reglas`):
     - al propietario: deuda por vencer, recordatorio de mora, pago aprobado,
