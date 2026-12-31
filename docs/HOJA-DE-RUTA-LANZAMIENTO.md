@@ -140,10 +140,11 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 1. `20261230130000_politicas_cobro_mensual`. Antes, comprobar que no haya solicitudes de tarifa reducida guardadas: si hay, la migración se detiene sin cambiar nada. El 30-dic en la noche había 0.
 2. `20261230140000_catalogo_de_intereses`.
 3. `20261230150000_numero_comprobante_atomico`.
+4. `20261230160000_estado_cuenta_por_lote` (esta sí es compatible con el código de hoy).
 
-Después, las pruebas en la base: `politicas_cobro` (14), `alicuota_proporcional` (15), `cobro_vigente` (12) y `numero_comprobante` (5). El 30-dic dieron OK en una transacción deshecha.
+Después, las pruebas en la base: `politicas_cobro` (14), `alicuota_proporcional` (15), `cobro_vigente` (12), `numero_comprobante` (5) y `estado_cuenta_por_lote` (5). El 30-dic dieron OK en una transacción deshecha; las dos últimas fallan sin su migración.
 
-- **condomanager:** `a8ef3ee`…`16cec04`. Lo del 30-dic en la noche:
+- **condomanager:** `a8ef3ee`…`19a8ef9`. Lo del 30-dic en la noche:
   - **el recibo de pago en palabras de condominio** (`2a0697a`, `e960bd1`). Dice quién pagó y a quién, y por cada valor el rubro con su código del catálogo, el concepto, el lote y el mes. El interés por mora va en su línea, con «3.4 Intereses». Los dos recibos de prueba del 46 ya se rehicieron en la base, con respaldo. Detalle en condomanager `docs/CONTABILIDAD-Y-TRIBUTACION.md` §7.1;
   - **las políticas de cobro de cada comité** (`7c90c38`, `d68ae52`, `e854cba`, `7116fcf`, `aa9ba3e`):
     - varios lotes (por lote, o una vez y para quién), copropiedad y primer mes;
@@ -152,7 +153,8 @@ Después, las pruebas en la base: `politicas_cobro` (14), `alicuota_proporcional
     - «Generar deuda» ya no cobra el rubro mensual a todos los lotes;
     - la prueba encontró un cobro doble al pagar por adelantado con «una vez», y quedó arreglado;
     - detalle en condomanager `docs/GENERACION-DEUDAS.txt` §12-ter;
-  - **el número del recibo** (`16cec04`): lo reserva la base, de a uno. Antes, dos pagos a la vez podían chocar, y el servidor reescribía la configuración entera del comité.
+  - **el número del recibo** (`16cec04`): lo reserva la base, de a uno. Antes, dos pagos a la vez podían chocar, y el servidor reescribía la configuración entera del comité;
+  - **el estado de cuenta encuentra a la persona por su lote** (`19a8ef9`): código predial completo o abreviado, casa o manzana y lote. Sirve también en «Registrar un pago».
 - **Después de subir:** cargar las políticas del comité 46 (una vez, para todos, tarifa completa desde 3 dueños). Las carga Gina en Parametrización, o yo con su sí.
 - **condomanager, lo anterior** (`a8ef3ee`…`5fe0210`):
   - Medios de pago, PayPhone (`5fe0210`): qué es cada dato y qué dominios autorizar en la app de PayPhone;
@@ -181,9 +183,10 @@ Después, las pruebas en la base: `politicas_cobro` (14), `alicuota_proporcional
 
 **Encontrado en la revisión del cobro (30-dic), por hacer:**
 - Los intentos con tarjeta que no se completan quedan «PENDIENTE» para siempre en el historial del administrador (hay dos del 30-dic). PayPhone vence el enlace a los 10 minutos y anula lo que no se confirma en 5. Hace falta un estado propio («no completado»), no un texto en pantalla.
-- El estado de cuenta del administrador busca por nombre, correo, cédula o RUC, pero no por código predial: «046-114-014» no encuentra el lote.
+- ✅ Construido, sube el 31-dic: el estado de cuenta del administrador buscaba por nombre, correo, cédula o RUC, pero no por código predial («046-114-014» no encontraba el lote).
+- **La política de privacidad dice «No tratamos datos de salud, biométricos ni otros datos sensibles», y no es así.** La ficha del residente tiene «discapacidad» y su porcentaje, y la tarifa por discapacidad se aprueba viendo el carné: es un dato de salud. Tampoco nombra la fecha de nacimiento, que el registro pide y que da la tarifa por edad. Al 30-dic no hay ningún dato de discapacidad guardado ni un comité con esa tarifa activa. Antes de que un comité la active, con el sí de Gina: corregir el texto de `/privacidad` y pedir el consentimiento expreso al solicitar la tarifa.
 - Medios de pago: la etiqueta decía «Store ID / Identificador», que invita al error del hecho 1. Desde la subida del 31-dic, la pantalla dice qué es cada dato y qué dominios autorizar.
-- El registro del propietario no pregunta cómo se identifica (él o ella). El dato ya existe (`residentes.genero`) y las fichas del administrador ya lo tienen; falta en el registro.
+- El registro del propietario no pregunta cómo se identifica (él o ella). El dato ya existe (`residentes.genero`) y las fichas del administrador ya lo tienen; falta en el registro y en la bandeja de la asociación (`registros_asociacion` no tiene la columna). **Antes de agregarlo, decide Gina:** la LOPDP pone la identidad de género entre los datos sensibles (art. 4). La propuesta es que sea opcional, diga para qué se pide y figure en la política de privacidad.
 - El tablero del administrador muestra cuatro cifras (deudas, pendiente y vencido, pagadas, recaudado) y el reporte de morosos. Faltan los cuadros que pide Gina: cuánto se emitió y cuánto se cobró cada mes, porcentaje de morosidad y antigüedad de la deuda.
 - ✅ Construido, sube el 31-dic: las políticas de cobro como configuración de cada comité. Las del 46, dichas por Gina (30-dic): un lote con varios dueños paga la tarifa completa, y quien tiene varios lotes en el mismo comité paga una sola vez. Otro comité, como el 42, puede cobrar por lote. Se cargan después de la subida.
 - Varias pantallas guardan reescribiendo la configuración entera del comité: Facturación, Parametrización, Legales y otras. Si dos personas guardan a la vez, una pisa a la otra. Falta que la base guarde solo la parte que cambia, como ya hace el número del recibo.
