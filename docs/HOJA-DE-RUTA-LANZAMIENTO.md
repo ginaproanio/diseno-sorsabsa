@@ -146,13 +146,11 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - cuenta como infracción inducir a error sobre los beneficios del servicio (art. 7, num. 2) y sobre sus características (num. 3).
   
   Texto leído en la versión consolidada al 16-ene-2015 ([WIPO Lex](https://www.wipo.int/wipolex/edocs/lexdocs/laws/es/ec/ec128es.pdf)). La multa del art. 72 no se leyó en el texto.
-- **Propuesta (decide Gina):**
+- **Decisión de Gina (31-dic): «no, por ahora no».** No entra en la subida del 1-ene. La portada y el texto del Plan Profesional en Suscripción quedan como están hasta que ella lo pida. La propuesta que no se aprobó era:
   - quitar la banda de cifras y los testimonios hasta tener datos y clientes reales;
   - decir «en construcción» en la facturación electrónica y en el control de caja: en la portada, en la pregunta frecuente, en los planes y en Suscripción;
   - responder la pregunta frecuente con lo que hay hoy: recibo interno para alícuotas y cuotas, que no llevan IVA.
-  
-  Con su sí, sube el 1-ene, antes del lanzamiento.
-- **Aparte, también decide Gina:** si el Plan Profesional se vende a $79 mientras no exista su facturación.
+- **Sin decidir todavía:** si el Plan Profesional se vende a $79 mientras no exista su facturación.
 
 **🔴 Incidente resuelto el 30-dic: la bóveda de PayPhone no podía guardar y aceptaba una clave pública.**
 - **Síntoma:** al guardar el PayPhone del comité 46 en Medios de pago salía «Error al guardar credenciales de PayPhone». Las credenciales de Gina estaban bien: Token para el RUC + StoreId del listado de tiendas.
