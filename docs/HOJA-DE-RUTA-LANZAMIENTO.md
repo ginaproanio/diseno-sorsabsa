@@ -633,11 +633,20 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - **Hoy no funciona:** los avisos al propietario no traen «Responder a», así que una respuesta a un aviso de cobro se pierde.
   - Diseño, fuentes, qué correo es cuál y lo que decide Gina: `CORREO-DE-CADA-CONDOMINIO.md`.
 - **Enero, después: el módulo Facturación** (conexión con el SRI). Primero para la factura de SORSABSA por la suscripción, después para los servicios de cada comité. Lo que necesita: `CONTABILIDAD-Y-TRIBUTACION.md` §4.
-  - **31-dic: arquitectura escrita y motor, paso 1, construido** en la rama `modulo-facturacion` (copia `C:\condomanager-facturacion`, condomanager `cedd9df`; no juntada con `main`, no subida). El diseño y las cuatro fases están en `condomanager/docs/facturacion.md`.
-  - Hecho: clave de acceso y XML de la factura; `test:facturacion-sri` 14/14.
-  - Sigue: la firma XAdES-BES con `node-forge`, que ya está instalado, y el envío al SRI.
+  - **🔑 Qué es Facturación (Gina, 31-dic-2026). No es de CondoManager: es el motor de facturación electrónica de todo el ecosistema.** Es tres cosas sobre un solo motor:
+    1. **Un transversal.** SORSABSA factura las suscripciones de todos sus productos con el mismo sistema: DomusCRM a EcoInmobiliaria, CondoManager al comité. El emisor es siempre SORSABSA (hoy Gina, con su RUC).
+    2. **Un módulo de CondoManager.** El comité lo contrata en el Marketplace y factura sus servicios a los propietarios. El motor es el mismo; el emisor es el comité, con su RUC y su firma.
+    3. **Un producto que se puede vender solo** (futuro).
+    - Es el modelo del Convertidor: transversal el motor, vertical la app.
+    - Tiene que ser uno solo porque las suscripciones de todos los productos salen del mismo RUC y del mismo punto de emisión: con una facturación por producto, dos podrían emitir el mismo número y el SRI rechaza el segundo.
+  - **Dónde vive (Gina, 31-dic: «metelo en pagos-sorsabsa»):** dentro de pagos-sorsabsa, para no sumar un servicio a Railway. Tiene su propio esquema (`facturacion`), su carpeta, sus rutas y su contrato, sin tablas compartidas con Pagos. Así sacarlo a un servicio propio es mover una carpeta, sin mover datos. Las reglas y los pasos para sacarlo: `pagos-sorsabsa/lib/facturacion/README.md` §2.
+  - **Estado al 31-dic** (en ramas, no juntadas con `main`, no subidas):
+    - pagos-sorsabsa, rama `modulo-facturacion` (copia `C:\pagos-sorsabsa-facturacion`), `a65f33e`: el motor, paso 1 (clave de acceso y XML de la factura). `npm test` 22/22. El documento que manda: `pagos-sorsabsa/lib/facturacion/README.md`.
+    - condomanager, rama `modulo-facturacion` (copia `C:\condomanager-facturacion`), `6ffe94c`: solo `docs/facturacion.md`, lo que le toca al módulo del comité. El motor estuvo un rato en esta rama (`cedd9df`) y se pasó a pagos-sorsabsa sin cambiar su lógica.
+  - **Orden:** 1) el motor; 2) SORSABSA factura las suscripciones; 3) el módulo del comité; 4) notas de crédito y reportes; 5) el producto propio.
+  - **Sigue:** la firma XAdES-BES con `node-forge`. pagos-sorsabsa no tiene esa librería, e instalarla necesita el sí de Gina. Después, el envío al SRI.
   - **Lo necesita Gina para la primera factura de prueba:** su `.p12` y habilitar su RUC en el ambiente de pruebas de SRI en Línea.
-  - Hallazgo: el recibo y la factura no pueden compartir el contador de números (`facturacion.md` A5).
+  - Hallazgo: el recibo del comité y la factura no pueden compartir el contador de números (`condomanager/docs/facturacion.md` §2).
 - **Enero, la primera tarea: Firmas fase 2, firmar con el `.p12`** (Gina, 31-dic: «si por favor»). Plan y librerías candidatas en `condomanager/docs/firmas.md`, fase 2; instalar las librerías necesita el sí de Gina.
 - **Enero, primera prioridad: Firmas y la gestión documental de la administración** (Gina, 30-dic: «esto es para la demanda; en prioridades en enero lo pondría primero»). Definición: `condomanager/docs/firmas.md` y `gestion-documental.md` §4. Necesitan Cloudflare R2: las firmas y los documentos se guardan en privado.
 - **Asistente con IA dentro de CondoManager** (propuesta de Gina, 25-dic): responde dudas del administrador y del propietario con base en los manuales (`docs/MANUAL-ADMIN.md`, `docs/MANUAL-RESIDENTE.md`). Funciona solo si los manuales se mantienen al día con cada cambio, como se viene haciendo. Tiene costo por uso: decide Gina.
