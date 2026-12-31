@@ -328,7 +328,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
    Detalle: `condomanager/docs/reservas.md` §7. **Decidido por Gina el 25-dic:** se cobra dentro de CondoManager, sin arreglos a mano. ✅ Construido en B16 (condomanager `71e48f4`, opción a). Hasta que B16 suba, no crear áreas con costo.
 10. **Firmas** (Gina lo preguntó el 25-dic). **No existe un módulo de firmas.** Lo que hay:
-    - la firma electrónica `.p12` en Configuración → Facturación, pensada para los comprobantes electrónicos del SRI (el 30-dic se vio que no firma nada: la factura era falsa; ver «Encontrado en la revisión del cobro»);
+    - la firma electrónica `.p12` en Configuración → Facturación, pensada para los comprobantes electrónicos del SRI (el 30-dic se vio que no firma nada: la factura electrónica no existe todavía; ver «Encontrado en la revisión del cobro»);
     - en la ficha de cada residente, un campo «Firma electrónica» que guarda la imagen de su firma. Nada la usa todavía: ningún documento sale firmado con ella.
 
     Si se quiere firmar actas u otros documentos dentro de CondoManager, es un módulo nuevo: hay que decidir qué se firma, quién firma y con qué (por ejemplo, FirmaEC).
