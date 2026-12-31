@@ -7,7 +7,7 @@
 > Blanca Sector 46). Infraestructura vigente: `ARQUITECTURA-ECOSISTEMA.md`
 > §2-bis y §2-ter. Detalle por fases del producto: `condomanager/docs/ROADMAP.md`.
 
-Última actualización: 25-dic-2026.
+Última actualización: 30-dic-2026.
 
 ## Meta
 
@@ -135,8 +135,26 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 **Subida del 30-dic: hecha.** condomanager `f61ace0`: páginas `/privacidad` y `/eliminar-datos` con SORSABSA como responsable y CondoManager como marca, y la casilla de consentimiento en el registro. La migración `20261227160000_consentimiento_datos` ya estaba aplicada; `asociacion_bandeja.sql` OK (22).
 
-**Para la subida del 31-dic** (las migraciones ya están aplicadas en la base):
-- **condomanager:** `a8ef3ee`…`5fe0210`. Incluye:
+**Para la subida del 31-dic.** Las migraciones de `a8ef3ee`…`5fe0210` ya están aplicadas. Las tres del 30-dic en la noche **no**: se aplican justo antes de subir, en este orden, porque el código nuevo las necesita y la primera no es compatible con el código de hoy:
+
+1. `20261230130000_politicas_cobro_mensual`. Antes, comprobar que no haya solicitudes de tarifa reducida guardadas: si hay, la migración se detiene sin cambiar nada. El 30-dic en la noche había 0.
+2. `20261230140000_catalogo_de_intereses`.
+3. `20261230150000_numero_comprobante_atomico`.
+
+Después, las pruebas en la base: `politicas_cobro` (14), `alicuota_proporcional` (15), `cobro_vigente` (12) y `numero_comprobante` (5). El 30-dic dieron OK en una transacción deshecha.
+
+- **condomanager:** `a8ef3ee`…`16cec04`. Lo del 30-dic en la noche:
+  - **el recibo de pago en palabras de condominio** (`2a0697a`, `e960bd1`). Dice quién pagó y a quién, y por cada valor el rubro con su código del catálogo, el concepto, el lote y el mes. El interés por mora va en su línea, con «3.4 Intereses». Los dos recibos de prueba del 46 ya se rehicieron en la base, con respaldo. Detalle en condomanager `docs/CONTABILIDAD-Y-TRIBUTACION.md` §7.1;
+  - **las políticas de cobro de cada comité** (`7c90c38`, `d68ae52`, `e854cba`, `7116fcf`, `aa9ba3e`):
+    - varios lotes (por lote, o una vez y para quién), copropiedad y primer mes;
+    - se configuran en Parametrización, que las explica en «Así cobra tu comité»; el propietario las lee en Mis pagos;
+    - la tarifa reducida es de la persona: la edad sale de la ficha verificada con la cédula (casilla en la ficha y lista en Tarifas reducidas), y la discapacidad se pide;
+    - «Generar deuda» ya no cobra el rubro mensual a todos los lotes;
+    - la prueba encontró un cobro doble al pagar por adelantado con «una vez», y quedó arreglado;
+    - detalle en condomanager `docs/GENERACION-DEUDAS.txt` §12-ter;
+  - **el número del recibo** (`16cec04`): lo reserva la base, de a uno. Antes, dos pagos a la vez podían chocar, y el servidor reescribía la configuración entera del comité.
+- **Después de subir:** cargar las políticas del comité 46 (una vez, para todos, tarifa completa desde 3 dueños). Las carga Gina en Parametrización, o yo con su sí.
+- **condomanager, lo anterior** (`a8ef3ee`…`5fe0210`):
   - Medios de pago, PayPhone (`5fe0210`): qué es cada dato y qué dominios autorizar en la app de PayPhone;
   - el módulo Expediente del lote (`20261230100000_modulo_expediente`, prueba OK 10);
   - el almacenamiento como condición de venta (`20261230110000_almacenamiento_modulos`, OK 7): Expediente $50 al mes con 20 GB, $0,50 por usuario con 200 MB y $1 por GB adicional; gratis en Punta Blanca;
@@ -147,7 +165,8 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - los documentos de estados de la persona y de gestión documental.
 - **Comité 46, ya cargado en la base (aprobado por Gina):** rubro «Contribución» de $5, tercera edad $3, vence el día 5 de cada mes y generación automática encendida. Está en demo, así que no se cobra nada: verificado en producción, la generación responde «período de prueba» y crea 0 deudas.
 - **Para que se puedan subir documentos al expediente** falta el cubo privado `condomanager-expedientes` en R2 y la variable `S3_BUCKET_EXPEDIENTES` en Vercel. Lo hace Gina cuando reactive Cloudflare.
-- **diseno-sorsabsa:** `625f6b7`, `b8089dc`, `82cb43a` y estos documentos.
+- **diseno-sorsabsa:** `625f6b7`, `b8089dc`, `82cb43a`, `22ca3f2`, `df0fc3c` y estos documentos.
+- **pagos-sorsabsa:** `daed8ed`, que solo cambia el README (el comercio autoriza en PayPhone el dominio del producto que cobra). Va con `git push`; no hace falta `railway up` porque no cambia el código.
 
 **✅ Primer cobro con PayPhone de un comité: 30-dic-2026, 19:35.** Lote 046-114-014, $1,00, transacción 95382017.
 - **La causa era el dominio, no ser probadora.** La app «PUNTA BLANCA» en PayPhone solo autorizaba `puntablancaecuador.com`. Gina agregó `https://www.condomanager.vip/` y `https://condomanager.vip/` en *Dominio web*, y el cobro pasó al primer intento. Los dos intentos anteriores (18:39 y 19:18, este ya como probadora) no crearon transacción. Fue el mismo bloqueo que paró el proyecto en agosto, tras unos 15 días sin resolverlo. Está documentado en ARQUITECTURA-ECOSISTEMA.md §4-ter, hecho 5, con la tabla de lo que pide la consola de PayPhone, campo por campo.
@@ -166,13 +185,19 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - Medios de pago: la etiqueta decía «Store ID / Identificador», que invita al error del hecho 1. Desde la subida del 31-dic, la pantalla dice qué es cada dato y qué dominios autorizar.
 - El registro del propietario no pregunta cómo se identifica (él o ella). El dato ya existe (`residentes.genero`) y las fichas del administrador ya lo tienen; falta en el registro.
 - El tablero del administrador muestra cuatro cifras (deudas, pendiente y vencido, pagadas, recaudado) y el reporte de morosos. Faltan los cuadros que pide Gina: cuánto se emitió y cuánto se cobró cada mes, porcentaje de morosidad y antigüedad de la deuda.
-- Políticas del comité 46, dichas por Gina (30-dic): un lote con varios dueños paga la tarifa completa, y quien tiene varios lotes en el mismo comité paga una sola vez. Van como configuración de cada comité: otro comité, como el 42, puede cobrar por lote.
+- ✅ Construido, sube el 31-dic: las políticas de cobro como configuración de cada comité. Las del 46, dichas por Gina (30-dic): un lote con varios dueños paga la tarifa completa, y quien tiene varios lotes en el mismo comité paga una sola vez. Otro comité, como el 42, puede cobrar por lote. Se cargan después de la subida.
+- Varias pantallas guardan reescribiendo la configuración entera del comité: Facturación, Parametrización, Legales y otras. Si dos personas guardan a la vez, una pisa a la otra. Falta que la base guarde solo la parte que cambia, como ya hace el número del recibo.
+- El recibo se genera sin esperar a que termine (`generarComprobante` sin `await`). En Vercel, el trabajo que sigue después de responder puede cortarse. Hasta hoy salió bien. Falta esperarlo o pasarlo a `waitUntil`.
 
 **Por decidir con Gina (sin apuro):**
 - La morosidad del comité 46 (3 días de gracia y 0,1 % diario, que es 36,5 % al año) ya estaba cargada y no tiene registro de quién la puso. Revisar la tasa con un contador y agregar auditoría a esa pantalla.
 - En propiedad horizontal la alícuota va por el coeficiente de cada unidad. `unidades.coeficiente` existe y no se usa; hoy el cobro es una tarifa fija por lote, que es lo que corresponde a un comité.
 - El comité 45 sigue con el nombre «Alícuota»: si sus estatutos dicen contribución, se cambia en Parametrización.
 - El panel del superadmin muestra una demo vencida en su gracia como «Pago vencido».
+- «Cargos varios» no tiene entrada del catálogo y el recibo lo muestra sin código. Propuesta: «3 Ingresos Extraordinarios».
+- Si los cargos a mano, como una cuota extraordinaria, también siguen «varios lotes, una vez». Hoy van por lote.
+- Si «cobrar solo a lotes con propietario activo» debe ser una política del comité. Hoy es regla del sistema.
+- La ficha guarda «discapacidad» y su porcentaje, pero la tarifa por discapacidad sale de la solicitud aprobada con el carné. Son dos datos de lo mismo: decidir si la aprobación marca la ficha.
 
 **Segunda subida del 26-dic (B20): hecha.** Se aplicó la migración `20261226260000_politicas_de_reserva` y las seis pruebas dijeron «OK» en la base real. condomanager subió hasta `3968b7f` y diseno-sorsabsa a v0.1.70; los dos despliegues quedaron READY. El cron `/api/cron/vencer-reservas` ya está en `vercel.json`.
 
