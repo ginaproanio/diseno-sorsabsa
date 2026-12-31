@@ -1024,7 +1024,7 @@ es deducible leyendo el código.
 | *Tipo de aplicación* | | **Web** (botón de pago por redirección) |
 | *Dominio web* (dominios autorizados) | desde dónde se abre el botón | el del producto que cobra. CondoManager: `https://www.condomanager.vip/` y `https://condomanager.vip/`. Otro producto, su propio dominio, el mismo día que empiece a cobrar |
 | *Url de respuesta* | adónde vuelve la persona si el cobro no trae la suya | no se toca: el motor manda en cada cobro la `responseUrl` del producto, y PayPhone usa esa. Verificado el 30-dic: la app tenía la de WordPress y volvió a CondoManager |
-| Modo **Prueba** | solo pagan los **probadores** invitados en la consola | invitar al probador antes de probar |
+| Modo **Prueba** | solo pagan los **probadores** invitados en la consola (*Probadores*, por número de teléfono; llega una invitación por correo). **No se mueve dinero:** las transacciones se aprueban sin pasar por el banco ([PayPhone, configuración de ambiente](https://docs.payphone.app/configuracion-de-ambiente-y-credenciales), leído el 31-dic-2026). En **Producción** sí, y cada prueba con tarjeta real es un cobro real | invitar al probador antes de probar; los pagos de prueba se ven en *Probadores → Transacciones* |
 | *Plataforma* | la app «PUNTA BLANCA» dice WordPress | no impidió el cobro |
 
 Diagnóstico sin ver credenciales: desde el contenedor del motor (`railway ssh
