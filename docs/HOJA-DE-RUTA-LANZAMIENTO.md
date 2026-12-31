@@ -7,7 +7,7 @@
 > Blanca Sector 46). Infraestructura vigente: `ARQUITECTURA-ECOSISTEMA.md`
 > §2-bis y §2-ter. Detalle por fases del producto: `condomanager/docs/ROADMAP.md`.
 
-Última actualización: 30-dic-2026.
+Última actualización: 31-dic-2026.
 
 ## Meta
 
@@ -128,39 +128,43 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 ### Subida del día (con Gina, ARQUITECTURA §2-bis)
 
-**Subida del 1-ene: privacidad y eliminar mi cuenta.** Está en condomanager `dd8a5d2` (privacidad) y `d9099f3` (eliminar mi cuenta), solo en local, y espera el sí de Gina. Privacidad es el texto que Gina aprobó el 30-dic: los datos sensibles son opcionales, llevan su casilla aparte y se guardan en su propia tabla. Eliminar mi cuenta es lo que Gina pidió el 31-dic (`condomanager/docs/ELIMINAR-CUENTA.md`). Orden:
-1. Aplicar `20261231110000_datos_sensibles_con_autorizacion` y después `20261231130000_eliminar_cuenta_con_plazo`, cada una en su transacción y con `supabase db query --linked -f`. La segunda va antes del código: el código nuevo filtra por la columna `perfiles.desactivado_en`. Con el código de hoy no cambia nada, porque ninguna cuenta está desactivada.
-2. Correr las pruebas en la base real, cada una con rollback: `datos_sensibles.sql` (14), `eliminar_cuenta.sql` (14), `politicas_cobro.sql` (14) y `asociacion_bandeja.sql` (22). El 31-dic se ensayaron las dos migraciones juntas, con rollback, y pasaron esas y otras 8 pruebas de la base.
-3. Subir condomanager y esperar READY en Vercel.
-4. Solo entonces, aplicar `20261231120000_quitar_datos_sensibles_de_residentes`. Quita las cuatro columnas de `residentes`, y se detiene si alguna ficha tiene datos (hoy ninguna).
-- Entre los pasos 1 y 3, si un administrador elige un género en la pantalla anterior, la base lo rechaza. Es una ventana de minutos.
+**Subida del 31-dic, hacia las 08:00 (hecha, con el «si» de Gina): privacidad, eliminar mi cuenta y cada quien ve lo suyo.** Iba para el 1-ene; se adelantó para que Gina la pruebe hoy y el 1-ene ya esté probada. Es condomanager `dd8a5d2` (privacidad), `d9099f3` (eliminar mi cuenta) y `dacc61b` (cada quien ve lo suyo), READY en Vercel.
+- **Base real, en este orden:** `20261231110000_datos_sensibles_con_autorizacion`, `20261231130000_eliminar_cuenta_con_plazo` y `20261231140000_cada_quien_ve_lo_suyo` antes de subir; `20261231120000_quitar_datos_sensibles_de_residentes` después del READY (las cuatro columnas estaban vacías). Antes se respaldaron las funciones, las reglas y las vistas.
+- **Pruebas en la base real, con rollback:** 22 de 23 pasan con las migraciones. `modulos_activacion.sql` falla igual que antes, porque le falta una cuenta de propietario en el comité de su administrador (ver la pendiente de «Cada quien ve lo suyo»).
+- **Producción comprobada:** `/eliminar-datos` tiene el texto nuevo. `/privacidad` tiene la fecha del 31-dic, nombra la fecha de nacimiento y la discapacidad, y ya no dice «No tratamos datos de salud». `/register` y `/cuenta/reactivar` responden. El cron `/api/cron/eliminar-cuentas` rechaza a quien no está autorizado.
+- **En local, sin subir:** condomanager `303e74d`: la prueba de datos sensibles acepta la columna ya quitada. Va en la próxima subida.
 - **Eliminar mi cuenta, en corto:** Mi perfil → «Eliminar mi cuenta». La cuenta se desactiva en el acto: no entra, no cuenta como usuario activado, su lote no genera alícuotas si nadie más del lote tiene cuenta, no le llegan recordatorios de mora y su aviso en EcoInmobiliaria se baja. Le llega un correo con 15 días para reactivarla. La administración y el superadministrador reciben el aviso. A los 15 días un cron borra lo personal y conserva nombre, cédula o RUC, lote, pagos y comprobantes. El acceso de SORSABSA no se borra: cada producto borra lo suyo (Gina, 31-dic).
 - **Gina prueba eliminar mi cuenta** con su cuenta de probadora del comité de prueba, y **la reactiva al terminar**: si no, a los 15 días se borra de verdad.
   - Mi perfil → «Eliminar mi cuenta» → confirmar: sale de la sesión y ve «Su cuenta fue eliminada» con la fecha.
   - Le llega el correo de confirmación, y al administrador del comité de prueba, el aviso con campana y correo.
   - Como administrador: el panel avisa «1 persona pidió eliminar su cuenta», y en Residentes aparece «Por eliminar»; la ficha dice la fecha de borrado.
   - Entra de nuevo con la cuenta de probadora: va a «Su cuenta está por eliminarse» → «Reactivar mi cuenta» → vuelve a su panel. El administrador recibe «reactivó su cuenta».
-- **Por aprobar, Gina, antes de subir:** el texto del correo a la persona y el de los avisos a la administración y al superadministrador. Están en el mensaje del 31-dic y en `condomanager/lib/cuenta/eliminacion.ts` y en la migración `20261231130000`.
+- **Aprobado por Gina el 31-dic** («si»): el correo a la persona, los avisos a la administración y al superadministrador (`condomanager/lib/cuenta/eliminacion.ts` y la migración `20261231130000`) y la página pública `/eliminar-datos`.
 - **Por decidir, Gina (eliminar mi cuenta):**
-  - El interés de mora de las deudas que ya tenía sigue corriendo durante los 15 días y después, según la política del comité, porque es deuda del lote. ¿Se congela desde el día del pedido?
-  - Si se reactiva a mitad de mes, ese mes se cobra completo, como a cualquier propietario activo. ¿Se descuentan los días que estuvo desactivada?
+  - El interés de mora de las deudas que ya tenía sigue corriendo durante los 15 días y después, según la política del comité, porque es deuda del lote. ¿Se congela desde el día del pedido? Recomendación: no; si se congela, pedir eliminar la cuenta y reactivarla serviría para frenar el interés.
+  - Si se reactiva a mitad de mes, ese mes se cobra completo, como a cualquier propietario activo: el cobro diario se lo genera al día siguiente de reactivar (comprobado en la base el 31-dic). ¿Se descuentan los días que estuvo desactivada? Recomendación: no; esos días el lote siguió recibiendo los servicios del comité, y descontar permitiría pedir eliminar justo antes del cobro para pagar menos.
 - **Pendiente de enero (ecosistema):** que auth-sorsabsa registre en qué productos tiene cuenta cada persona. Con eso, cada producto le diría en cuáles más está, y el acceso común se borraría cuando no quede ninguno. Hoy el correo le dice a todos que el acceso sigue y que se den de baja en cada servicio.
 - **Gina mira en producción:**
   - `/privacidad`: la fecha es 31 de diciembre de 2026, §2 nombra la fecha de nacimiento, el hogar y la discapacidad, y ya no dice «No tratamos datos de salud».
   - `/register`: al final aparece «Datos opcionales del hogar». Los campos de género y discapacidad aparecen solo al marcar la casilla aparte.
   - Residentes, en una ficha: la sección «Hogar» dice que la persona no autorizó sus datos sensibles. Editar tiene el panel «Datos sensibles». Nuevo ya no pide género ni discapacidad.
   - Mis Pagos, si el comité tiene la tarifa por discapacidad: la solicitud pide la casilla de autorización.
+  - Directiva, como propietaria: se ven el nombre y el cargo; el correo o el celular, solo si el miembro eligió mostrarlos.
 - **Por decidir, Gina:**
   - La política dice que los datos sensibles se borran «al terminar la relación con el condominio». Hoy se borran solos solo al borrar la ficha o al descartar un registro de la bandeja. ¿Qué cuenta como terminar la relación: la ficha en «Inactivo», o que se le quite el lote al venderlo? Hasta que decida, se borran a pedido.
   - Retirar la autorización: la política dice «escribiendo al correo de contacto». Ese correo es `soporte@`, que le llega a SORSABSA, y hoy el borrado lo hace SORSABSA en la base: no hay botón. ¿Hace falta un botón para el administrador del comité?
 
-**🔴 Un propietario con cuenta puede leer por la API las fichas de los demás propietarios de su comité** (visto el 31-dic, al construir lo de privacidad).
-- La regla de la base (`residentes_select`) deja leer toda fila de `residentes` del propio comité, con cédula, correo, celular y fecha de nacimiento. Ninguna pantalla del propietario la muestra, pero quien use la API con su propia sesión la obtiene.
-- `/privacidad` §8 dice «Cada persona ve solo lo que le corresponde según su rol».
-- Los datos sensibles ya no corren ese riesgo: su tabla no la leen otros propietarios.
-- Hoy dos pantallas del propietario dependen de esa lectura: Directiva (los nombres) y Reservas (el nombre de quien reservó).
-- **Propuesta:** el propietario lee solo su propia ficha, y los nombres de Directiva y Reservas salen de una función que devuelve solo el nombre.
-- **Decide Gina:** qué ve un propietario de los demás. En Directiva, ¿nombre y cargo? En Reservas, ¿el nombre de quien reservó o solo «Reservado»?
+**✅ Cada quien ve lo suyo** (resuelto y subido el 31-dic: condomanager `dacc61b` y la migración `20261231140000`). Gina: «es absurdo que yo estoy registrada, soy propietaria, sea inquilina vea fichas de otro inquilino ... ¿por qué debería ver de otro?».
+- **Antes:** las reglas de `residentes`, `unidades`, `deudas`, `mensajes`, `notificaciones` (que además se podían modificar y borrar), `pago_detalle` y `medios_pago` dejaban a cualquier cuenta del comité leer todo el comité, por la API y con su propia sesión. Venían de la estructura inicial (16 a 18-jun-2026). La vista `v_deudas_pendientes` se saltaba las reglas, para cualquier comité. Había 2 cuentas de propietario en todo el sistema.
+- **Ahora:**
+  - la administración ve su comité, y el propietario o inquilino solo lo suyo;
+  - en Directiva se ven el nombre y el cargo, y el contacto solo si el miembro lo publicó;
+  - Reservas ya estaba bien: el propietario lee solo sus reservas y ve «Ocupado» en los horarios tomados.
+- La clave de PayPhone nunca estuvo en `medios_pago`: vive en la bóveda central.
+- La prueba `cada_quien_ve_lo_suyo.sql` falla si otra tabla vuelve a dejar leer todo el comité o si una vista se salta las reglas. Detalle en `condomanager/docs/QUIEN-VE-QUE.md`.
+- **Pendiente de enero:**
+  - la identificación y el correo del representante legal están en la fila del comité, que leen todos sus miembros;
+  - `modulos_activacion.sql` tiene que crear su propio propietario inventado.
 
 **🔴 `contactenos@condomanager.vip` no existe: los correos de ventas se pierden** (visto el 31-dic, con la captura de Cloudflare de Gina).
 - En condomanager.vip, Cloudflare recibe solo en `soporte@`, que reenvía al correo de Gina; todo lo demás lo descarta («Catch-all → Drop»).
