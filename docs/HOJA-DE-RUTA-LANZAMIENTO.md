@@ -206,7 +206,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 **Subida del 31-dic (por hacer, con el sí de Gina), en este orden:**
 1. Base: aplicar `20261231090000_expediente_un_solo_activo` en su transacción y correr `expediente_un_solo_activo`, `expediente` y `situacion_unidades_residentes`. Después `20261231100000_cobro_de_servicios_requiere_facturacion`, y correr `cobro_de_servicios_requiere_facturacion`, `reservas_con_cobro`, `politicas_de_reserva` y `reservas_en_la_base`. Más la migración de los datos sensibles, si queda lista.
 2. `railway up --service notificaciones-sorsabsa --detach` desde `c:\notificaciones-sorsabsa`, comprobar que `listar` devuelve `noLeidas`, y `git push` de ese repo (`438bf74`).
-3. condomanager: `6c443fe`, `504a086`, `d4fabee`, `8ae39c7` (lo reemplazan `7c362c0` y `d13d261`), `ff869e4`, `7c362c0`, `d13d261`, `5670106` y lo de privacidad.
+3. condomanager: `6c443fe`, `504a086`, `d4fabee`, `8ae39c7` (lo reemplazan `7c362c0` y `d13d261`), `ff869e4`, `7c362c0`, `d13d261`, `5670106`, `bf956f1` y lo de privacidad.
 4. diseno-sorsabsa: esta hoja, con `npm version patch` y `git push --follow-tags`.
 5. Gina mira: el panel en computadora y en celular (cada pantalla se dibuja una vez), la campana, el expediente del administrador y Configuración → Facturación.
 
@@ -245,7 +245,13 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - Las claves de PayPhone de SORSABSA son variables de `pagos-sorsabsa` en Railway (`PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID`), en modo prueba. No están en el superadmin.
   - Recomendación: que sigan ahí, porque `pagos-sorsabsa` es el único que habla con PayPhone. En el superadmin, solo el estado: conectado, prueba o producción, sin las claves.
   - **No se puede probar con el 45 ni con el 46:** al quedar pagada la suscripción empiezan los cobros a los propietarios, que son reales (128 y 73 con correo). Hace falta un comité de prueba, con su cuenta de administrador creada por Gina.
+  - ✅ **Dominio autorizado (Gina, 31-dic).** La app «Sorsabsa» de PayPhone Developer es la cuenta propia de SORSABSA, la de la capa 1. Ahora autoriza `https://condomanager.vip/` y `https://www.condomanager.vip/`, además de `sorsabsa.com` y `convertidor.sorsabsa.com`. Es el arreglo del hecho 5 (`ARQUITECTURA-ECOSISTEMA.md`), hecho antes de la primera prueba y no después de un cobro caído.
+    - La *Url de respuesta* de esa app es la de la tienda de WordPress en `sorsabsa.com`: no se toca. El motor manda la suya en cada cobro, y cambiarla rompería la tienda.
+    - La *Plataforma* «Python» no importa: la app «PUNTA BLANCA» dice WordPress y cobró.
+    - Las variables de Railway no cambian si el token es de esta app. Lo más probable es que sí: la misma app autoriza `convertidor.sorsabsa.com`, que cobra por el mismo motor. Lo confirma el primer cobro de prueba.
+  - **Falta, antes de probar:** el comité de prueba (lo decide Gina) y que Gina se invite como probadora en la app «Sorsabsa». La app está en Prueba, y en Prueba solo pagan los probadores.
   - Antes del primer cobro real: PayPhone en producción y Vercel en Pro.
+- ✅ **Residentes: con el filtro «Activos (con cuenta)» la columna «Estado» decía «Aprobado»** (Gina, 31-dic, con captura: «no era en vez de aprobados activos?»). El 30-dic (`f96fca4`) el filtro pasó a la situación calculada en la base, pero la columna siguió mostrando la aprobación del padrón. «Aprobado» no dice si la persona tiene cuenta: un propietario cargado del listado está aprobado y no la activó. Ahora la columna dice lo mismo que el filtro: Activo, Pendiente de aprobación, Invitado, Pasivo, Rechazado o Inactivo. Sube el 31-dic (condomanager `bf956f1`). La prueba `test:situacion` falla si la columna vuelve a la aprobación.
 - ✅ **El expediente del administrador abría vacío y era larguísimo** (Gina, 30-dic, con captura: «por qué no puedo ver el expediente siendo que soy un administrador?», «es un formulario super largo»). Construido, sube el 31-dic (condomanager `d4fabee`): abre en la lista de los lotes con expediente (2 en el 46), cada tipo de documento es una fila corta con su «Subir», «Retirar» pide confirmación, y sin el cubo de R2 la pantalla avisa que la subida no está habilitada. La migración `20261231090000_expediente_un_solo_activo` hace que `expediente_habilitado` use la misma regla de «activo» que la lista y el cobro; su prueba dice «FALLA» sin ella y «OK: 2» con ella.
 
 **Por decidir con Gina (sin apuro):**
