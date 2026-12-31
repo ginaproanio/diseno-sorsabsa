@@ -128,12 +128,23 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 ### Subida del día (con Gina, ARQUITECTURA §2-bis)
 
-**Subida del 1-ene: privacidad.** Está en condomanager `dd8a5d2`, solo en local, y espera el sí de Gina. Es el texto que Gina aprobó el 30-dic: los datos sensibles son opcionales, llevan su casilla aparte y se guardan en su propia tabla. Orden:
-1. Aplicar `20261231110000_datos_sensibles_con_autorizacion`, en su transacción y con `supabase db query --linked -f`.
-2. Correr las pruebas en la base real, cada una con rollback: `datos_sensibles.sql` (14), `politicas_cobro.sql` (14) y `asociacion_bandeja.sql` (22).
+**Subida del 1-ene: privacidad y eliminar mi cuenta.** Está en condomanager `dd8a5d2` (privacidad) y `d9099f3` (eliminar mi cuenta), solo en local, y espera el sí de Gina. Privacidad es el texto que Gina aprobó el 30-dic: los datos sensibles son opcionales, llevan su casilla aparte y se guardan en su propia tabla. Eliminar mi cuenta es lo que Gina pidió el 31-dic (`condomanager/docs/ELIMINAR-CUENTA.md`). Orden:
+1. Aplicar `20261231110000_datos_sensibles_con_autorizacion` y después `20261231130000_eliminar_cuenta_con_plazo`, cada una en su transacción y con `supabase db query --linked -f`. La segunda va antes del código: el código nuevo filtra por la columna `perfiles.desactivado_en`. Con el código de hoy no cambia nada, porque ninguna cuenta está desactivada.
+2. Correr las pruebas en la base real, cada una con rollback: `datos_sensibles.sql` (14), `eliminar_cuenta.sql` (14), `politicas_cobro.sql` (14) y `asociacion_bandeja.sql` (22). El 31-dic se ensayaron las dos migraciones juntas, con rollback, y pasaron esas y otras 8 pruebas de la base.
 3. Subir condomanager y esperar READY en Vercel.
 4. Solo entonces, aplicar `20261231120000_quitar_datos_sensibles_de_residentes`. Quita las cuatro columnas de `residentes`, y se detiene si alguna ficha tiene datos (hoy ninguna).
 - Entre los pasos 1 y 3, si un administrador elige un género en la pantalla anterior, la base lo rechaza. Es una ventana de minutos.
+- **Eliminar mi cuenta, en corto:** Mi perfil → «Eliminar mi cuenta». La cuenta se desactiva en el acto: no entra, no cuenta como usuario activado, su lote no genera alícuotas si nadie más del lote tiene cuenta, no le llegan recordatorios de mora y su aviso en EcoInmobiliaria se baja. Le llega un correo con 15 días para reactivarla. La administración y el superadministrador reciben el aviso. A los 15 días un cron borra lo personal y conserva nombre, cédula o RUC, lote, pagos y comprobantes. El acceso de SORSABSA no se borra: cada producto borra lo suyo (Gina, 31-dic).
+- **Gina prueba eliminar mi cuenta** con su cuenta de probadora del comité de prueba, y **la reactiva al terminar**: si no, a los 15 días se borra de verdad.
+  - Mi perfil → «Eliminar mi cuenta» → confirmar: sale de la sesión y ve «Su cuenta fue eliminada» con la fecha.
+  - Le llega el correo de confirmación, y al administrador del comité de prueba, el aviso con campana y correo.
+  - Como administrador: el panel avisa «1 persona pidió eliminar su cuenta», y en Residentes aparece «Por eliminar»; la ficha dice la fecha de borrado.
+  - Entra de nuevo con la cuenta de probadora: va a «Su cuenta está por eliminarse» → «Reactivar mi cuenta» → vuelve a su panel. El administrador recibe «reactivó su cuenta».
+- **Por aprobar, Gina, antes de subir:** el texto del correo a la persona y el de los avisos a la administración y al superadministrador. Están en el mensaje del 31-dic y en `condomanager/lib/cuenta/eliminacion.ts` y en la migración `20261231130000`.
+- **Por decidir, Gina (eliminar mi cuenta):**
+  - El interés de mora de las deudas que ya tenía sigue corriendo durante los 15 días y después, según la política del comité, porque es deuda del lote. ¿Se congela desde el día del pedido?
+  - Si se reactiva a mitad de mes, ese mes se cobra completo, como a cualquier propietario activo. ¿Se descuentan los días que estuvo desactivada?
+- **Pendiente de enero (ecosistema):** que auth-sorsabsa registre en qué productos tiene cuenta cada persona. Con eso, cada producto le diría en cuáles más está, y el acceso común se borraría cuando no quede ninguno. Hoy el correo le dice a todos que el acceso sigue y que se den de baja en cada servicio.
 - **Gina mira en producción:**
   - `/privacidad`: la fecha es 31 de diciembre de 2026, §2 nombra la fecha de nacimiento, el hogar y la discapacidad, y ya no dice «No tratamos datos de salud».
   - `/register`: al final aparece «Datos opcionales del hogar». Los campos de género y discapacidad aparecen solo al marcar la casilla aparte.
