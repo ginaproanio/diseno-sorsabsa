@@ -225,6 +225,9 @@ Gina pagó la factura pendiente (USD 19) y el plan Hobby el 25-dic.
   `suscripcion_en_gracia` con la fecha de corte.
 - **PayPhone sigue en modo prueba** (la app CondoManager en PayPhone Developer):
   se cobra con dinero de juguete para validar la integración.
+- **30-dic-2026, 19:35: primer cobro aprobado de un comité** (Capa 2, comité 46,
+  app «PUNTA BLANCA» en Prueba). Faltaba autorizar el dominio de CondoManager
+  en la app: ver §4-ter, hecho 5, y la tabla de la consola de PayPhone.
 
 **Fuente única del estado de suscripción en CondoManager:**
 `lib/pagos/estado-suscripcion.ts`. Las columnas `condominios.demo_expira` y
@@ -944,7 +947,7 @@ Esta sección existe porque **nada de lo de abajo estaba escrito**, y averiguarl
 costó dos días de sesión. Cada punto se derivó contra el sistema real; ninguno
 es deducible leyendo el código.
 
-### PayPhone: los cuatro hechos que cuestan un día si no están escritos
+### PayPhone: los cinco hechos que cuestan días si no están escritos
 
 1. **El `storeId` NO es el "Identificador" de la aplicación.** La consola de
    PayPhone muestra *Identificador*, *Id Cliente*, *Clave secreta*,
@@ -958,12 +961,17 @@ es deducible leyendo el código.
    401 con cuerpo vacío, con cuerpo bien formado y sin cabecera `Authorization`.
    Sobre eso está construido `/api/salud-pasarela`: manda `{}` y mira si la
    respuesta es 401 — comprueba la credencial **sin crear ningún cobro**.
-3. **El enlace de pago exige `Referer`.** Pegar el `payUrl` en la barra del
-   navegador da *"No autorizado — intenta la compra de nuevo desde la página de
-   origen"*. Con cualquier `Referer` carga bien. **No se restringe a la lista
-   de "Dominios autorizados"**: se probó con `condomanager.vip` y
-   `justired.com`, que no están en ella, y la página carga. Corolario: no se
-   puede probar un cobro pegando el enlace — hay que entrar desde el producto.
+3. **El enlace de pago exige `Referer`; el cobro exige, además, el dominio
+   autorizado.** Pegar el `payUrl` en la barra del navegador da *"No
+   autorizado — intenta la compra de nuevo desde la página de origen"*. Con
+   cualquier `Referer` la página **carga**. El 22-ago se probó con
+   `condomanager.vip` y `justired.com`, que no estaban en la lista. La página
+   cargó, y aquí se escribió que la lista de «Dominios autorizados» no
+   restringía. **Era falso** (corregido el 30-dic-2026): la página carga, pero
+   la transacción **no se crea** si el dominio desde donde se abre el botón no
+   está autorizado en la app del comercio (hecho 5). Que la página cargue no
+   prueba nada: la prueba es un cobro aprobado. Corolario: no se puede probar
+   un cobro pegando el enlace; hay que entrar desde el producto.
 4. **De los dos ambientes de PayPhone, el código solo habla con producción.**
    `PAYPHONE_API_BASE` (nuevo, 21-ago-2026) permite apuntar a otro; sin la
    variable, produce el mismo comportamiento de siempre. Un token de una app en
@@ -972,6 +980,50 @@ es deducible leyendo el código.
    46, app en **Prueba**) contra producción, con cuerpo vacío, dio **400**: la
    credencial pasó y faltaba el cuerpo. No se creó ningún cobro. Con app en
    Prueba, PayPhone exige además al menos un **probador** invitado.
+5. **Cada app de PayPhone debe autorizar el dominio del producto que cobra.**
+   Fue la causa del cobro caído en agosto de 2026: unos 15 días sin resolverlo,
+   y el proyecto quedó parado. Volvió a pasar el 30-dic-2026 y se resolvió en
+   una hora. La app «PUNTA BLANCA» del comité 46 solo autorizaba
+   `https://puntablancaecuador.com/`, porque se creó para la tienda en
+   WordPress. El botón se abre desde `https://www.condomanager.vip`.
+   - **Síntoma exacto, para reconocerlo:**
+     - `Prepare` responde bien: la fila del pago existe con su
+       `clientTransactionId`.
+     - La página de PayPhone carga y la persona llega a pagar.
+     - PayPhone la devuelve a la `responseUrl` **sin `id` ni
+       `clientTransactionId`**.
+     - `GET /api/Sale/client/{clientTransactionId}` responde `404`,
+       `errorCode 20`, *«La transacción no existe»*.
+     - No se cobra nada.
+     - Ser probadora no lo arregla: el intento de las 19:18 del 30-dic, ya
+       como probadora, falló igual.
+   - **Arreglo:** en PayPhone Developer → la app → Configuración → *Dominio
+     web*, agregar `https://www.condomanager.vip/` y `https://condomanager.vip/`
+     sin quitar los que ya estaban, y Guardar. Con la barra final funcionó.
+   - **Verificado el 30-dic-2026 a las 19:35:** primer cobro aprobado de un
+     comité, transacción 95382017 por $1,00. Coinciden las tres partes:
+     - PayPhone: `statusCode 3`, *Approved*.
+     - El motor: `APROBADO`.
+     - CondoManager: la deuda quedó pagada, se emitió el recibo y se entregó el
+       correo al propietario. La campana avisó al propietario y al
+       administrador.
+
+#### Lo que pide la consola de PayPhone, campo por campo (para cada comercio nuevo)
+
+| En la app de PayPhone Developer | Qué es | Qué se pone |
+|---|---|---|
+| *Token* (aparece como «Token para» y el RUC) | la credencial de la app | va a la bóveda (`pagos.comercios`, cifrado) desde *Medios de pago* del producto |
+| ID de la **tienda** (un GUID) | el `storeId` | también a la bóveda. **No** es el *Identificador* de la app (hecho 1) |
+| *Tipo de aplicación* | | **Web** (botón de pago por redirección) |
+| *Dominio web* (dominios autorizados) | desde dónde se abre el botón | el del producto que cobra. CondoManager: `https://www.condomanager.vip/` y `https://condomanager.vip/`. Otro producto, su propio dominio, el mismo día que empiece a cobrar |
+| *Url de respuesta* | adónde vuelve la persona si el cobro no trae la suya | no se toca: el motor manda en cada cobro la `responseUrl` del producto, y PayPhone usa esa. Verificado el 30-dic: la app tenía la de WordPress y volvió a CondoManager |
+| Modo **Prueba** | solo pagan los **probadores** invitados en la consola | invitar al probador antes de probar |
+| *Plataforma* | la app «PUNTA BLANCA» dice WordPress | no impidió el cobro |
+
+Diagnóstico sin ver credenciales: desde el contenedor del motor (`railway ssh
+--service pagos-sorsabsa`), un script lee el token del comercio en la bóveda y
+consulta `GET /api/Sale/client/{clientTransactionId}`, imprimiendo solo
+`statusCode`, `transactionStatus`, `transactionId` y `amount`.
 
 ### Railway: las variables selladas no se leen, ni desde la sesión
 

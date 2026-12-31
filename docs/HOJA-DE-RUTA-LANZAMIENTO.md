@@ -136,7 +136,8 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 **Subida del 30-dic: hecha.** condomanager `f61ace0`: páginas `/privacidad` y `/eliminar-datos` con SORSABSA como responsable y CondoManager como marca, y la casilla de consentimiento en el registro. La migración `20261227160000_consentimiento_datos` ya estaba aplicada; `asociacion_bandeja.sql` OK (22).
 
 **Para la subida del 31-dic** (las migraciones ya están aplicadas en la base):
-- **condomanager:** `a8ef3ee`…`3ba1b20`. Incluye:
+- **condomanager:** `a8ef3ee`…`5fe0210`. Incluye:
+  - Medios de pago, PayPhone (`5fe0210`): qué es cada dato y qué dominios autorizar en la app de PayPhone;
   - el módulo Expediente del lote (`20261230100000_modulo_expediente`, prueba OK 10);
   - el almacenamiento como condición de venta (`20261230110000_almacenamiento_modulos`, OK 7): Expediente $50 al mes con 20 GB, $0,50 por usuario con 200 MB y $1 por GB adicional; gratis en Punta Blanca;
   - Medios de pago ya no dice «Entorno: producción» (`9f9ef73`): CondoManager no sabe en qué modo está la app de PayPhone;
@@ -148,11 +149,24 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Para que se puedan subir documentos al expediente** falta el cubo privado `condomanager-expedientes` en R2 y la variable `S3_BUCKET_EXPEDIENTES` en Vercel. Lo hace Gina cuando reactive Cloudflare.
 - **diseno-sorsabsa:** `625f6b7`, `b8089dc`, `82cb43a` y estos documentos.
 
-**Prueba de cobro con PayPhone del comité 46 (30-dic): falta el reintento como probadora.**
-- El intento de las 18:39 llegó a la página de PayPhone. Eso prueba que PayPhone aceptó el token y el Store ID: si los rechaza, CondoManager borra el intento y no sale del sistema.
-- PayPhone devolvió sin `id` ni `clientTransactionId`, y su consulta por referencia dice «la transacción no existe». No se cobró nada.
-- Causa probable: Gina todavía no era probadora, y la app está en modo Prueba. Ya lo es; falta reintentar la deuda de $1 del lote 046-114-014 y mirar en el momento la base, el motor y PayPhone. Vercel Hobby guarda una hora de registros.
+**✅ Primer cobro con PayPhone de un comité: 30-dic-2026, 19:35.** Lote 046-114-014, $1,00, transacción 95382017.
+- **La causa era el dominio, no ser probadora.** La app «PUNTA BLANCA» en PayPhone solo autorizaba `puntablancaecuador.com`. Gina agregó `https://www.condomanager.vip/` y `https://condomanager.vip/` en *Dominio web*, y el cobro pasó al primer intento. Los dos intentos anteriores (18:39 y 19:18, este ya como probadora) no crearon transacción. Fue el mismo bloqueo que paró el proyecto en agosto, tras unos 15 días sin resolverlo. Está documentado en ARQUITECTURA-ECOSISTEMA.md §4-ter, hecho 5, con la tabla de lo que pide la consola de PayPhone, campo por campo.
+- **Verificado de punta a punta:**
+  - PayPhone dice *Approved* y el motor, `APROBADO`.
+  - En CondoManager el pago quedó `APROBADO` y la deuda, `PAGADO`. Se emitió el recibo 001-001-000000002.
+  - El correo «Tu pago de $1.00 fue confirmado» se entregó a las 19:35:38.
+  - La campana avisó al propietario y al administrador (este no recibe correo de pagos: la regla lo tiene apagado por defecto).
+  - El administrador ve el pago en Reportes → Historial de pagos, con «Ver» y «Descargar», y suma en «Total recaudado».
+- **Nada de esto dependía de código sin subir.** La subida del 31-dic solo cambia el mensaje del regreso de PayPhone *sin datos*; el camino del pago aprobado queda igual.
 - **Pendiente:** el motor no le pregunta a PayPhone por la referencia, así que un pago que PayPhone cobre sin volver con datos no se concilia solo.
+
+**Encontrado en la revisión del cobro (30-dic), por hacer:**
+- Los intentos con tarjeta que no se completan quedan «PENDIENTE» para siempre en el historial del administrador (hay dos del 30-dic). PayPhone vence el enlace a los 10 minutos y anula lo que no se confirma en 5. Hace falta un estado propio («no completado»), no un texto en pantalla.
+- El estado de cuenta del administrador busca por nombre, correo, cédula o RUC, pero no por código predial: «046-114-014» no encuentra el lote.
+- Medios de pago: la etiqueta decía «Store ID / Identificador», que invita al error del hecho 1. Desde la subida del 31-dic, la pantalla dice qué es cada dato y qué dominios autorizar.
+- El registro del propietario no pregunta cómo se identifica (él o ella). El dato ya existe (`residentes.genero`) y las fichas del administrador ya lo tienen; falta en el registro.
+- El tablero del administrador muestra cuatro cifras (deudas, pendiente y vencido, pagadas, recaudado) y el reporte de morosos. Faltan los cuadros que pide Gina: cuánto se emitió y cuánto se cobró cada mes, porcentaje de morosidad y antigüedad de la deuda.
+- Políticas del comité 46, dichas por Gina (30-dic): un lote con varios dueños paga la tarifa completa, y quien tiene varios lotes en el mismo comité paga una sola vez. Van como configuración de cada comité: otro comité, como el 42, puede cobrar por lote.
 
 **Por decidir con Gina (sin apuro):**
 - La morosidad del comité 46 (3 días de gracia y 0,1 % diario, que es 36,5 % al año) ya estaba cargada y no tiene registro de quién la puso. Revisar la tasa con un contador y agregar auditoría a esa pantalla.
