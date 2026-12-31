@@ -27,8 +27,9 @@ Comunicados, Mensajes y Notificaciones) con el **marketplace de módulos** y
 - **Firmas:** módulo nuevo (B18). Entraba el 1-ene; **Gina lo pasó a enero, como primera
   prioridad, con la gestión documental de la administración** (30-dic: «esto es para la demanda;
   en prioridades en enero lo pondría primero»). No está construido.
-- **Quedan fuera** Caja Chica, Contabilidad, Control Acceso y RRHH. Nunca se
-  construyeron y siguen inactivos en el catálogo: no se activan.
+- **Quedan fuera** Contabilidad, Control Acceso y RRHH. Nunca se
+  construyeron y siguen inactivos en el catálogo: no se activan. **Caja Chica** se
+  empezó el 31-dic a pedido de Gina, en su rama y sin subir (sección C).
 
 Hasta el 25-dic esta hoja solo tenía recaudación. El marketplace, Reservas y
 Firmas se agregaron ese día.
@@ -657,7 +658,12 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - Responde solo con esas fuentes y dice de dónde sacó el dato. Si no está, dice que lo define la administración. No inventa, no paga y no da consejo tributario.
   - Decide Gina: qué manda cuando la asociación y el sector dicen cosas distintas, y cómo se cobra el uso. Va después de Firmas.
 - Deudas por consumo de agua, luz o gas (GENERACION-DEUDAS §3.2).
-- Contabilidad, caja chica, control de acceso (Fase 7 del ROADMAP de CondoManager).
+- **Caja Chica, paso 1: construida el 31-dic en su rama, sin subir** (Gina: «puedes empezar con el módulo caja chica»; «quiero adelantar en esta caja chica sin afectar lo demás»). Rama `caja-chica` de condomanager, en la copia `C:\condomanager-caja`: `c8ea5c0` (la base) y `03ba3a2` (pantalla, menú, prueba y manuales). Funciona sin Contabilidad. Lo decidido por Gina y las reglas: `condomanager/docs/caja_chica.md`.
+  - Cómo funciona: la administración designa al responsable (el tesorero u otra cuenta) y el monto mensual; la entrega del mes sale de la billetera o de la cuenta del comité y completa hasta ese monto; lo que sobra pasa al mes siguiente, salvo que se pida devolverlo; el responsable anota cada gasto con su comprobante y rinde; revisa la administración o la directiva, nunca el responsable; arqueo, historia y nada se borra.
+  - La migración `20270101090000_modulo_caja_chica.sql` **no está aplicada**: la prueba `caja_chica.sql` dio OK 40 en la base real dentro de una transacción deshecha, y la base quedó como estaba. `test:caja-chica` 4/4, tsc y eslint limpios. El módulo sigue en BORRADOR.
+  - **Para subirla, con el sí de Gina:** juntar la rama con `main`, aplicar la migración antes de subir y activarla solo en Condominio Demo para probarla. **Decide Gina:** precio y prueba antes de publicarla.
+  - Falta: la foto del comprobante (paso 2) y el reporte del mes para la directiva y la asamblea (paso 3).
+- Contabilidad y control de acceso (Fase 7 del ROADMAP de CondoManager).
 - Volver el cron de activaciones a cada 5 minutos cuando se vuelva a Pro.
 - **Avisos masivos en cola** (CondoManager, visto el 25-dic). Los recordatorios de mora, el aviso «por vencer» y el aviso de una deuda anulada «a todos» salen uno por uno, dentro de una llamada que dura como máximo 300 segundos. Alcanza para unos cientos de personas con cuenta. Con miles, en el cron los que no alcanzan salen al día siguiente; al anular «a todos», se quedan sin aviso (la anulación sí se completa). Hoy el Sector 46 tiene una sola cuenta, y las invitaciones salen de a 20 por día. Hacerlo antes de que haya cientos de cuentas. Entra en el correo de cada condominio (`CORREO-DE-CADA-CONDOMINIO.md` §5.9).
 - Reputación de correo: DMARC con reportes (`rua`) y luego `p=quarantine`, para lo que manda la plataforma (`CORREO-DE-CADA-CONDOMINIO.md` §5.6).
