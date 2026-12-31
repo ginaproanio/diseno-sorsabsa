@@ -140,11 +140,14 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 1. `20261230130000_politicas_cobro_mensual`. Antes, comprobar que no haya solicitudes de tarifa reducida guardadas: si hay, la migración se detiene sin cambiar nada. El 30-dic en la noche había 0.
 2. `20261230140000_catalogo_de_intereses`.
 3. `20261230150000_numero_comprobante_atomico`.
-4. `20261230160000_estado_cuenta_por_lote` (esta sí es compatible con el código de hoy).
+4. `20261230160000_estado_cuenta_por_lote`.
+5. `20261230170000_recaudado_con_interes`.
 
-Después, las pruebas en la base: `politicas_cobro` (14), `alicuota_proporcional` (15), `cobro_vigente` (12), `numero_comprobante` (5) y `estado_cuenta_por_lote` (5). El 30-dic dieron OK en una transacción deshecha; las dos últimas fallan sin su migración.
+La 4 y la 5 son compatibles con el código de hoy.
 
-- **condomanager:** `a8ef3ee`…`19a8ef9`. Lo del 30-dic en la noche:
+Después, las pruebas en la base: `politicas_cobro` (14), `alicuota_proporcional` (15), `cobro_vigente` (12), `numero_comprobante` (5), `estado_cuenta_por_lote` (5) y `recaudado_con_interes` (4). El 30-dic dieron OK en una transacción deshecha; las tres últimas fallan sin su migración.
+
+- **condomanager:** `a8ef3ee`…`bbf7a99`. Lo del 30-dic en la noche:
   - **el recibo de pago en palabras de condominio** (`2a0697a`, `e960bd1`). Dice quién pagó y a quién, y por cada valor el rubro con su código del catálogo, el concepto, el lote y el mes. El interés por mora va en su línea, con «3.4 Intereses». Los dos recibos de prueba del 46 ya se rehicieron en la base, con respaldo. Detalle en condomanager `docs/CONTABILIDAD-Y-TRIBUTACION.md` §7.1;
   - **las políticas de cobro de cada comité** (`7c90c38`, `d68ae52`, `e854cba`, `7116fcf`, `aa9ba3e`):
     - varios lotes (por lote, o una vez y para quién), copropiedad y primer mes;
@@ -154,7 +157,8 @@ Después, las pruebas en la base: `politicas_cobro` (14), `alicuota_proporcional
     - la prueba encontró un cobro doble al pagar por adelantado con «una vez», y quedó arreglado;
     - detalle en condomanager `docs/GENERACION-DEUDAS.txt` §12-ter;
   - **el número del recibo** (`16cec04`): lo reserva la base, de a uno. Antes, dos pagos a la vez podían chocar, y el servidor reescribía la configuración entera del comité;
-  - **el estado de cuenta encuentra a la persona por su lote** (`19a8ef9`): código predial completo o abreviado, casa o manzana y lote. Sirve también en «Registrar un pago».
+  - **el estado de cuenta encuentra a la persona por su lote** (`19a8ef9`): código predial completo o abreviado, casa o manzana y lote. Sirve también en «Registrar un pago»;
+  - **«Total recaudado» cuenta el interés por mora** (`bbf7a99`): suma los pagos aprobados y dice cuánto fue interés. Al 30-dic marcaba $11,00 cuando habían entrado $11,07.
 - **Después de subir:** cargar las políticas del comité 46 (una vez, para todos, tarifa completa desde 3 dueños). Las carga Gina en Parametrización, o yo con su sí.
 - **condomanager, lo anterior** (`a8ef3ee`…`5fe0210`):
   - Medios de pago, PayPhone (`5fe0210`): qué es cada dato y qué dominios autorizar en la app de PayPhone;
@@ -177,7 +181,7 @@ Después, las pruebas en la base: `politicas_cobro` (14), `alicuota_proporcional
   - En CondoManager el pago quedó `APROBADO` y la deuda, `PAGADO`. Se emitió el recibo 001-001-000000002.
   - El correo «Tu pago de $1.00 fue confirmado» se entregó a las 19:35:38.
   - La campana avisó al propietario y al administrador (este no recibe correo de pagos: la regla lo tiene apagado por defecto).
-  - El administrador ve el pago en Reportes → Historial de pagos, con «Ver» y «Descargar», y suma en «Total recaudado».
+  - El administrador ve el pago en Reportes → Historial de pagos, con «Ver» y «Descargar», y suma en «Total recaudado» (sin el interés hasta la subida del 31-dic: `bbf7a99`).
 - **Nada de esto dependía de código sin subir.** La subida del 31-dic solo cambia el mensaje del regreso de PayPhone *sin datos*; el camino del pago aprobado queda igual.
 - **Pendiente:** el motor no le pregunta a PayPhone por la referencia, así que un pago que PayPhone cobre sin volver con datos no se concilia solo.
 
