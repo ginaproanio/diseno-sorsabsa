@@ -324,14 +324,14 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Hasta dónde llegaron. Se retoman la próxima semana o cuando Gina lo pida** (Gina, 1-ene: «deja guardando en la hoja de ruta hasta donde llegaron y que seguiran avanzando la siguiente semana o cuando lo pida»). Se detuvieron para cuidar sus tokens.
   - **Expedientes de la Gestión documental:** el agente se detuvo mientras escribía la prueba de la pieza 1.
     - Dejó un borrador sin probar del cambio en la base y de su prueba: `20270101231500_documentos_expedientes.sql` y `supabase/pruebas/documentos_expedientes.sql`.
-    - Está guardado en la rama `documentos-expedientes` (commit `da5c2e7`), solo en esta computadora (`C:\condomanager-documentos`).
+    - Está guardado en la rama `documentos-expedientes` (commit `da5c2e7`), subida a GitHub el 1-ene sin juntarla a main: es un borrador sin probar y sin pantallas; publicarlo así podía romper la Gestión documental, que funciona.
     - Falta terminar y probar la pieza 1 (expedientes) y hacer las piezas 2 a 5: las tres etapas del archivo; el índice descargable; retirar un archivo subido por error, ahora con la regla de la ley (se destruye el contenido); y los documentos.
   - **Reenviar una factura DEVUELTA:** el agente se detuvo antes de escribir nada.
     - La rama `facturacion-devuelta` (`C:\pagos-sorsabsa-devuelta`) está igual que `main`.
     - Se empieza de cero: `pagos-sorsabsa/lib/facturacion/README.md` §3 y la ficha técnica 2.35, §5.10 y nota 1 de §11.
   - **Los tres informes:** terminados y guardados en esta carpeta.
   - **La prueba del Demo con Claude Desktop:** la hace Gina, y trae la parte «No funciona» de su reporte.
-  - **Antes de devolver esta computadora:** subir a GitHub la rama `documentos-expedientes`, para no perder el borrador. Para borrar una de las dos copias, quitar primero su enlace de `node_modules`.
+  - **Hecho el 1-ene:** la rama `documentos-expedientes` está en GitHub. Revisadas todas las carpetas con git de esta computadora: nada queda sin subir. Para borrar una de las dos copias, quitar primero su enlace de `node_modules`.
 
 **Subida del 31-dic, hacia las 08:00 (hecha, con el «si» de Gina): privacidad, eliminar mi cuenta y cada quien ve lo suyo.** Iba para el 1-ene; se adelantó para que Gina la pruebe hoy y el 1-ene ya esté probada. Es condomanager `dd8a5d2` (privacidad), `d9099f3` (eliminar mi cuenta) y `dacc61b` (cada quien ve lo suyo), READY en Vercel.
 - **Base real, en este orden:** `20261231110000_datos_sensibles_con_autorizacion`, `20261231130000_eliminar_cuenta_con_plazo` y `20261231140000_cada_quien_ve_lo_suyo` antes de subir; `20261231120000_quitar_datos_sensibles_de_residentes` después del READY (las cuatro columnas estaban vacías). Antes se respaldaron las funciones, las reglas y las vistas.
