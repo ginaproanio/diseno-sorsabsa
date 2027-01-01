@@ -221,7 +221,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   3. El emisor en producción: Superadmin → Facturación → Datos y Parámetros → Ambiente. Hasta
      entonces las facturas salen en el ambiente de pruebas del SRI, sin validez tributaria.
   4. Vercel Pro: el plan Hobby no permite uso comercial.
-- **Decidido (Gina, 1-ene): cada plan tiene una base.** Es lo que trae todo plan más lo que trae ese plan (condomanager.vip: el Premium trae Caja chica y Contabilidad; el Profesional y el Premium, la Facturación SRI). Funciona por tener el plan pagado, sin activarla. Lo que el plan no trae se contrata aparte, aunque venga en otro plan; si el comité sube a un plan que lo trae, deja de cobrarse. La factura lleva el plan, en cero su base y con su valor lo contratado aparte. La demo es del plan de su botón en la web («Comenzar Demo Gratis» del Inicial y del Profesional); «Solicitar Demo» no es de un plan y va con el Inicial. **Construido y probado** (guardado, falta subir). Falta: lo que el comité prueba solo se cobra al precio que eligió, desde el pago que sigue al fin de la prueba, con la compra desde el marketplace.
+- **Decidido (Gina, 1-ene): cada plan tiene una base.** Es lo que trae todo plan más lo que trae ese plan (condomanager.vip: el Premium trae Caja chica y Contabilidad; el Profesional y el Premium, la Facturación SRI). Funciona por tener el plan pagado, sin activarla. Lo que el plan no trae se contrata aparte, aunque venga en otro plan; si el comité sube a un plan que lo trae, deja de cobrarse. La factura lleva el plan, en cero su base y con su valor lo contratado aparte. El botón debajo de cada plan en la web fija ese plan desde el registro (Inicial, Profesional y Premium; el del Premium decía «Contactar Ventas» y ahora abre su registro); el botón verde de la portada no es de un plan y va con el Inicial. En Suscripción, ese plan sale como «Tu plan · demo». **Construido y probado** (guardado, falta subir). Falta: lo que el comité prueba solo se cobra al precio que eligió, desde el pago que sigue al fin de la prueba, con la compra desde el marketplace.
 - **Falta:**
   - mandar la factura por correo al comité (hoy se descarga);
   - el tope de 50 usuarios del plan Inicial;
@@ -235,7 +235,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   2. Ve a Suscripción y paga un plan (PayPhone en pruebas).
   3. Vuelve a Suscripción: en «Pagos y facturas» descarga la factura (del ambiente de pruebas).
   4. En Suscripción, cada plan dice «Trae sin costo: …» y, aparte, lo contratado con su valor; en el Premium, Caja chica y Contabilidad salen entre lo que trae.
-  5. En la web, al pasar el ratón por «Comenzar Demo Gratis» del Plan Profesional, abajo a la izquierda debe verse condomanager.vip/register?plan=profesional.
+  5. En la web, al pasar el ratón por el botón de cada plan, abajo a la izquierda debe verse condomanager.vip/register?plan=inicial, ?plan=profesional y ?plan=premium; el botón verde de la portada sigue en condomanager.vip/register. Tras registrarse desde un plan, Suscripción lo marca «Tu plan · demo».
 
   Para ver un módulo en el cobro: Superadmin → Activar por Condominio → Condominio Demo → un módulo
   por módulo o por usuario.
