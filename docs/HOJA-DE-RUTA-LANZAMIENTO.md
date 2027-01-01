@@ -178,6 +178,15 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
    - Producción comprobada: la ruta del logo y la del emisor piden sesión (401), la pantalla de Configuración lleva a iniciar sesión, y Vercel no registró errores desde la subida.
 4. **diseno-sorsabsa:** `dccf0df` y este registro, con `npm version patch`.
 
+**Quinta subida del 1-ene (por hacer; espera el sí de Gina): la anulación dentro del plazo** (ver «Facturación electrónica»). Va en este orden:
+
+1. **Base de Railway:** `pagos-sorsabsa/migraciones/20270101_facturacion_anulacion.sql`, en su propia transacción. Agrega el estado ANULADA y sus tres columnas. El motor que está en Railway sigue funcionando con ella: no usa las columnas nuevas y nunca escribe ANULADA.
+2. **pagos-sorsabsa**, en GitHub y en Railway. Con la migración antes, porque el motor nuevo lee las columnas nuevas.
+3. **condomanager**, después del motor, porque la pestaña «Factura de prueba» lee la respuesta nueva.
+4. **diseno-sorsabsa**, con este registro y `d8513ee` (el campo «Punto del facturador del SRI» se queda con su nombre).
+
+Después de subir, en «Factura de prueba» → «Consultar la última factura de prueba», debe salir «¿Se puede anular? No. Es del ambiente de pruebas: no tiene validez tributaria y el SRI solo anula en producción. No hace falta anularla.»
+
 **Para probar ahora (Gina):**
 
 1. En Superadmin → Configuración → «Datos y Parámetros», bajar hasta «Logo de la factura», debajo de «Guardar Parámetros». Elegir el logo de SORSABSA y pulsar «Guardar el logo». El logo está en sorsabsa.com, si no está en el equipo. Si la pantalla no muestra la sección, recargarla con Ctrl+Shift+R.
@@ -768,7 +777,13 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
       - Qué forma de pago lleva cada suscripción según cómo se pagó (Fase 2): `pagos-sorsabsa/lib/facturacion/README.md` §5, «La factura de cada suscripción».
       - **«Punto del facturador del SRI» no es solo informativo** (Gina preguntó el 1-ene). Es el punto que el emisor usa en otro sistema, y el motor no deja que este sistema lo use: la base lo frena (`emisores_punto_propio`) y el motor lo explica al guardar. Con el mismo punto, los dos sistemas repetirían números, y el SRI rechaza el segundo con el error 45, «Secuencial registrado» (ficha técnica 2.35). Claude propuso llamarlo «Punto de su otro sistema de facturación»; Gina dijo que no (1-ene): el nombre se queda como está.
       - Pruebas: pagos-sorsabsa 82/82, con 4 nuevas; la tabla de logos pasó 7 comprobaciones en la base de Railway, en una transacción que se deshizo. CondoManager: `test:emisor-plataforma` 10/10 y `tsc` sin errores. Las 14 mutaciones probadas fallaron. Se miró el PDF convertido en imagen;
-    - **anular una factura dentro del plazo** (pedido de Gina, 1-ene). La norma está leída: hasta el día 7 del mes siguiente, nunca si es a consumidor final; pasado el plazo, nota de crédito. Se anula en SRI en Línea y el motor la registra y avisa al comprador. Detalle y artículos: `pagos-sorsabsa/lib/facturacion/README.md` §3, «Anulación»;
+    - ✅ **anular una factura dentro del plazo** (pedido de Gina, 1-ene; construida el 1-ene, **por subir**, ver «Quinta subida del 1-ene»). Gina respondió «si» a construirla, después de preguntar cómo eliminar la factura de prueba. La respuesta a esa pregunta: en pruebas no hace falta ni se puede, porque no tiene validez tributaria y el SRI solo anula en producción; el motor nunca borra una factura.
+      - La norma está leída: se anula en SRI en Línea hasta el día 7 del mes siguiente, corrido al lunes si cae sábado o domingo; nunca si es a consumidor final; pasado el plazo, solo con nota de crédito. No hay anulación por servicio web.
+      - Cada factura que devuelve el motor dice si hoy se puede anular, hasta cuándo y, si no, por qué. La factura de prueba de Superadmin lo muestra en «¿Se puede anular?».
+      - Hecha la anulación en SRI en Línea, se registra en el motor con su fecha y su motivo. El motor revisa que esa fecha caiga en el plazo, la deja ANULADA (ya no sale su PDF) y devuelve el texto del aviso al comprador.
+      - ⏳ **El botón para registrarla y el envío del aviso van en la Fase 2**, en la lista de facturas de las suscripciones: hoy no hay ninguna factura que se pueda anular, porque las de prueba no se anulan. El aviso lo envía CondoManager al correo del comité.
+      - Los feriados todavía no están en el cálculo del plazo: con eso el motor queda más estricto que la norma, nunca más permisivo.
+      - Pruebas: pagos-sorsabsa 88/88, con 6 nuevas; `tests/sql/facturacion-anulacion.sql` 12/12 en la base de Railway, en una transacción que se deshizo; la migración se corrió dos veces seguidas sin error y las facturas guardadas la cumplen. CondoManager: `test:emisor-plataforma` 11/11 y `tsc` sin errores. Las 18 mutaciones probadas fallaron (15 del motor y 3 de CondoManager). Detalle: `pagos-sorsabsa/lib/facturacion/README.md` §3, «Anulación»;
     - corregir y reenviar una factura devuelta;
     - la nota de crédito;
     - la Fase 2: la factura de cada suscripción pagada.
