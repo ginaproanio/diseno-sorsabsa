@@ -43,7 +43,7 @@
 
   | Correo | Nombre que se ve | Dirección | Fuente |
   | --- | --- | --- | --- |
-  | Avisos del comité al propietario (p. ej. «Tu pago fue confirmado»), confirmación del registro, invitación, aprobación o rechazo del residente | «Comité X - vía CondoManager» | `no-reply@auth.sorsabsa.com`, con «Responder a» al correo del comité (desde el 1-ene-2027, por subir) | `condomanager/lib/email/remitente.ts` y `service.ts` |
+  | Avisos del comité al propietario (p. ej. «Tu pago fue confirmado»), confirmación del registro, invitación, aprobación o rechazo del residente | «Comité X - vía CondoManager» | `no-reply@auth.sorsabsa.com`, con «Responder a» al correo del comité (desde el 1-ene-2027) | `condomanager/lib/email/remitente.ts` y `service.ts` |
   | Orientación de la asociación al registrado sin código | «Asociación - vía CondoManager» | `no-reply@auth.sorsabsa.com`, con «Responder a» al correo de la asociación | ídem |
   | Bienvenida del administrador, avisos de la suscripción, avisos internos | «CondoManager» | `no-reply@auth.sorsabsa.com` | ídem |
   | Verificación de la cuenta y cambio de contraseña de **todos los productos** (CondoManager, DomusCRM) | el nombre del producto | `no-reply@auth.sorsabsa.com` | `auth-sorsabsa/src/app/api/auth-hook/send-email/route.ts` |
@@ -93,7 +93,7 @@
     - aviso de vencimiento de la suscripción;
     - avisos internos y formulario de contacto.
 - **Los correos del comité llevan «Responder a» a su correo** (condomanager
-  `193de3c`, 1-ene-2027, por subir). Antes no lo llevaban: si un propietario
+  `193de3c`, subido el 1-ene-2027). Antes no lo llevaban: si un propietario
   contestaba un aviso de cobro, la respuesta iba a `no-reply@` y se perdía.
   - Cubre la confirmación del registro, la invitación a activar la cuenta, la
     aprobación y el rechazo del residente, y los avisos del bus de eventos

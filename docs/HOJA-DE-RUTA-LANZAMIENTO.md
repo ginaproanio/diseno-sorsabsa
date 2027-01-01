@@ -192,12 +192,12 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 **Para probar ahora (Gina):** en Superadmin → Configuración → «Factura de prueba», pulsar «Consultar la última factura de prueba». Debajo de los datos de la factura debe salir «¿Se puede anular? No. Es del ambiente de pruebas: no tiene validez tributaria y el SRI solo anula en producción. No hace falta anularla.» Si la pantalla no lo muestra, recargarla con Ctrl+Shift+R.
 
-**Por subir (hecho el 1-ene, con el «si» de Gina): las respuestas a los correos del comité le llegan al comité.** condomanager `193de3c`, guardado en esta computadora. Sin migraciones.
+**Sexta subida del 1-ene (hecha, con el «sube todo» de Gina): las respuestas a los correos del comité le llegan al comité.** condomanager `193de3c`, READY en Vercel. Sin migraciones. Producción comprobada: la portada responde y Perfil del condominio pide iniciar sesión.
 - Qué cambia: la confirmación del registro, la invitación a activar, la aprobación o el rechazo del residente y los avisos (pago confirmado, mora, reservas) llevan «Responder a» al correo del comité, el «Email» de Perfil del condominio → Contacto. El pie dice adónde llega la respuesta.
 - Sin ese correo, el pie dice «Este correo no recibe respuestas», y la respuesta no se desvía a otra dirección. De los tres comités, dos tienen correo escrito; el Demo, sí.
 - El aviso de cuenta eliminada responde a soporte@condomanager.vip, la dirección que el mismo correo ya indica.
 - Pruebas: `test:correo-del-comite` 6/6, nuevo, con 12 de 12 mutaciones detectadas; `registro-y-salida` 3/3 y `eliminar-cuenta` 6/6; tsc limpio. Detalle: `CORREO-DE-CADA-CONDOMINIO.md` §2.
-- **Para probar después de subir (Gina):** en el Demo, como administración, aprobar o registrar un pago del lote de la cuenta de propietaria. En el correo «pago aprobado» que le llega, pulsar «Responder»: el destinatario debe ser el correo del Demo, y el pie debe decir «Si respondes este correo, tu respuesta le llega a Condominio Demo». En Perfil del condominio → Contacto, debajo de «Email», sale la explicación.
+- **Para probar (Gina):** en el Demo, como administración, aprobar o registrar un pago del lote de la cuenta de propietaria. En el correo «pago aprobado» que le llega, pulsar «Responder»: el destinatario debe ser el correo del Demo, y el pie debe decir «Si respondes este correo, tu respuesta le llega a Condominio Demo». En Perfil del condominio → Contacto, debajo de «Email», sale la explicación.
 - **Decide Gina:** a qué dirección responden los correos de la plataforma: la bienvenida del administrador y los avisos de la suscripción, que dicen «respóndenos este correo». Recomendado: soporte@condomanager.vip, que ya reenvía Cloudflare y es la del responsable de los datos.
 
 **Trabajo en paralelo del 1-ene** (Gina: «si ves que puedes poner a otros agentes a trabajar pues hazlo o si crees que puede haber sesiones a la par avanzando algo hazlo»). Cada agente trabaja en su propia copia, sin subir ni juntar nada. Al terminar, la sesión principal revisa, junta lo que sirva y anota aquí lo que encontraron.
@@ -270,7 +270,17 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - extender la prueba del Demo;
   - qué productos muestra sorsabsa.com;
   - cambiar «nada se borra» por la regla de la LOPDP.
-- **Detenidos para cuidar los tokens de Gina:** los expedientes (un borrador de su cambio en la base, sin probar, en `C:\condomanager-documentos`) y reenviar las devueltas (sin cambios). Se retoman cuando haya tokens.
+- **Hasta dónde llegaron. Se retoman la próxima semana o cuando Gina lo pida** (Gina, 1-ene: «deja guardando en la hoja de ruta hasta donde llegaron y que seguiran avanzando la siguiente semana o cuando lo pida»). Se detuvieron para cuidar sus tokens.
+  - **Expedientes de la Gestión documental:** el agente se detuvo mientras escribía la prueba de la pieza 1.
+    - Dejó un borrador sin probar del cambio en la base y de su prueba: `20270101231500_documentos_expedientes.sql` y `supabase/pruebas/documentos_expedientes.sql`.
+    - Está guardado en la rama `documentos-expedientes` (commit `da5c2e7`), solo en esta computadora (`C:\condomanager-documentos`).
+    - Falta terminar y probar la pieza 1 (expedientes) y hacer las piezas 2 a 5: las tres etapas del archivo; el índice descargable; retirar un archivo subido por error, ahora con la regla de la ley (se destruye el contenido); y los documentos.
+  - **Reenviar una factura DEVUELTA:** el agente se detuvo antes de escribir nada.
+    - La rama `facturacion-devuelta` (`C:\pagos-sorsabsa-devuelta`) está igual que `main`.
+    - Se empieza de cero: `pagos-sorsabsa/lib/facturacion/README.md` §3 y la ficha técnica 2.35, §5.10 y nota 1 de §11.
+  - **Los tres informes:** terminados y guardados en esta carpeta.
+  - **La prueba del Demo con Claude Desktop:** la hace Gina, y trae la parte «No funciona» de su reporte.
+  - **Antes de devolver esta computadora:** subir a GitHub la rama `documentos-expedientes`, para no perder el borrador. Para borrar una de las dos copias, quitar primero su enlace de `node_modules`.
 
 **Subida del 31-dic, hacia las 08:00 (hecha, con el «si» de Gina): privacidad, eliminar mi cuenta y cada quien ve lo suyo.** Iba para el 1-ene; se adelantó para que Gina la pruebe hoy y el 1-ene ya esté probada. Es condomanager `dd8a5d2` (privacidad), `d9099f3` (eliminar mi cuenta) y `dacc61b` (cada quien ve lo suyo), READY en Vercel.
 - **Base real, en este orden:** `20261231110000_datos_sensibles_con_autorizacion`, `20261231130000_eliminar_cuenta_con_plazo` y `20261231140000_cada_quien_ve_lo_suyo` antes de subir; `20261231120000_quitar_datos_sensibles_de_residentes` después del READY (las cuatro columnas estaban vacías). Antes se respaldaron las funciones, las reglas y las vistas.
@@ -806,7 +816,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - Hoy todo sale por una sola cuenta gratuita de Resend (100 al día), desde `auth.sorsabsa.com`, que cuelga del dominio profesional. Si un comité dispara quejas, el proveedor puede suspender la cuenta entera, y con ella el ingreso a todos los productos.
   - Lo que el comité manda a su gente pasa a salir por la cuenta del comité, conectada por SMTP. Un comité de miles conecta su propia plataforma de envío, con su dominio. Resend queda solo para lo de la plataforma: verificación de cuentas, contraseña y avisos de SORSABSA.
   - **No apagar Resend:** sin él no llegan la verificación de cuentas ni el cambio de contraseña de todo el ecosistema.
-  - ~~Hoy no funciona: los avisos al propietario no traen «Responder a».~~ Arreglado el 1-ene (condomanager `193de3c`, por subir): los correos del comité responden al correo del comité. Falta que Gina decida a qué dirección responden los de la plataforma.
+  - ~~Hoy no funciona: los avisos al propietario no traen «Responder a».~~ Arreglado y subido el 1-ene (condomanager `193de3c`): los correos del comité responden al correo del comité. Falta que Gina decida a qué dirección responden los de la plataforma.
   - Diseño, fuentes, qué correo es cuál y lo que decide Gina: `CORREO-DE-CADA-CONDOMINIO.md`.
 - **Enero, después: el módulo Facturación** (conexión con el SRI). Primero para la factura de SORSABSA por la suscripción, después para los servicios de cada comité. Lo que necesita: `CONTABILIDAD-Y-TRIBUTACION.md` §4.
   - **🔑 Qué es Facturación (Gina, 31-dic-2026). No es de CondoManager: es el motor de facturación electrónica de todo el ecosistema.** Es tres cosas sobre un solo motor:
