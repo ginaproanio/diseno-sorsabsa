@@ -178,23 +178,19 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
    - Producción comprobada: la ruta del logo y la del emisor piden sesión (401), la pantalla de Configuración lleva a iniciar sesión, y Vercel no registró errores desde la subida.
 4. **diseno-sorsabsa:** `dccf0df` y este registro, con `npm version patch`.
 
-**Quinta subida del 1-ene (por hacer; espera el sí de Gina): la anulación dentro del plazo** (ver «Facturación electrónica»). Va en este orden:
+**Lo que Gina hizo después de la cuarta subida (1-ene):** subió el logo de SORSABSA (quedó guardado a las 09:45) y descargó la factura de prueba 002-101-000000003, autorizada a las 09:50.
 
-1. **Base de Railway:** `pagos-sorsabsa/migraciones/20270101_facturacion_anulacion.sql`, en su propia transacción. Agrega el estado ANULADA y sus tres columnas. El motor que está en Railway sigue funcionando con ella: no usa las columnas nuevas y nunca escribe ANULADA.
-2. **pagos-sorsabsa**, en GitHub y en Railway. Con la migración antes, porque el motor nuevo lee las columnas nuevas.
-3. **condomanager**, después del motor, porque la pestaña «Factura de prueba» lee la respuesta nueva.
-4. **diseno-sorsabsa**, con este registro y `d8513ee` (el campo «Punto del facturador del SRI» se queda con su nombre).
+**Quinta subida del 1-ene, hacia las 10:20 (hecha, con el «SI» de Gina): la anulación dentro del plazo** (ver «Facturación electrónica»). Se hizo en este orden:
 
-Después de subir, en «Factura de prueba» → «Consultar la última factura de prueba», debe salir «¿Se puede anular? No. Es del ambiente de pruebas: no tiene validez tributaria y el SRI solo anula en producción. No hace falta anularla.»
+1. **Base de Railway:** `pagos-sorsabsa/migraciones/20270101_facturacion_anulacion.sql`, aplicada en su propia transacción. Quedaron el estado ANULADA, sus tres columnas (`anulada_el`, `motivo_anulacion` y `anulacion_registrada_en`) y sus reglas. Las 3 facturas de prueba siguen AUTORIZADA. Antes, `tests/sql/facturacion-anulacion.sql` pasó 12 de 12 en una transacción que se deshizo.
+2. **pagos-sorsabsa `50245cc`**, en GitHub y en Railway (SUCCESS); `b697dd7`, solo documentos, en GitHub.
+   - El registro de Railway muestra montadas las nueve rutas `api/facturacion-*`, con la nueva `facturacion-anulacion`. El trabajo programado arrancó y no hay errores.
+   - Sin llave, las rutas responden 401; una ruta que no existe, 404.
+3. **condomanager `fe085f9`**, READY en Vercel, subido después del motor porque «Factura de prueba» lee su respuesta nueva.
+   - Producción comprobada: la portada responde, la pantalla de Configuración lleva a iniciar sesión, las rutas de facturación piden sesión (401), y Vercel no registró errores desde la subida.
+4. **diseno-sorsabsa:** `d8513ee` (el campo «Punto del facturador del SRI» se queda con su nombre), `0bbdccf` y este registro, con `npm version patch`.
 
-**Para probar ahora (Gina):**
-
-1. En Superadmin → Configuración → «Datos y Parámetros», bajar hasta «Logo de la factura», debajo de «Guardar Parámetros». Elegir el logo de SORSABSA y pulsar «Guardar el logo». El logo está en sorsabsa.com, si no está en el equipo. Si la pantalla no muestra la sección, recargarla con Ctrl+Shift+R.
-2. En «Factura de prueba», emitir otra factura. Saldrá la 002-101-000000003: la 2 la emitió Gina a las 08:48 y está autorizada. En pruebas no tiene validez.
-3. Cuando diga «Autorizada por el SRI», pulsar «Descargar la factura en PDF». Debe llevar:
-   - el logo arriba a la izquierda;
-   - «Consumo de CondoManager (factura de prueba)»;
-   - «20 - OTROS CON UTILIZACIÓN DEL SISTEMA FINANCIERO», entero.
+**Para probar ahora (Gina):** en Superadmin → Configuración → «Factura de prueba», pulsar «Consultar la última factura de prueba». Debajo de los datos de la factura debe salir «¿Se puede anular? No. Es del ambiente de pruebas: no tiene validez tributaria y el SRI solo anula en producción. No hace falta anularla.» Si la pantalla no lo muestra, recargarla con Ctrl+Shift+R.
 
 **Subida del 31-dic, hacia las 08:00 (hecha, con el «si» de Gina): privacidad, eliminar mi cuenta y cada quien ve lo suyo.** Iba para el 1-ene; se adelantó para que Gina la pruebe hoy y el 1-ene ya esté probada. Es condomanager `dd8a5d2` (privacidad), `d9099f3` (eliminar mi cuenta) y `dacc61b` (cada quien ve lo suyo), READY en Vercel.
 - **Base real, en este orden:** `20261231110000_datos_sensibles_con_autorizacion`, `20261231130000_eliminar_cuenta_con_plazo` y `20261231140000_cada_quien_ve_lo_suyo` antes de subir; `20261231120000_quitar_datos_sensibles_de_residentes` después del READY (las cuatro columnas estaban vacías). Antes se respaldaron las funciones, las reglas y las vistas.
@@ -777,7 +773,7 @@ Después de subir, en «Factura de prueba» → «Consultar la última factura d
       - Qué forma de pago lleva cada suscripción según cómo se pagó (Fase 2): `pagos-sorsabsa/lib/facturacion/README.md` §5, «La factura de cada suscripción».
       - **«Punto del facturador del SRI» no es solo informativo** (Gina preguntó el 1-ene). Es el punto que el emisor usa en otro sistema, y el motor no deja que este sistema lo use: la base lo frena (`emisores_punto_propio`) y el motor lo explica al guardar. Con el mismo punto, los dos sistemas repetirían números, y el SRI rechaza el segundo con el error 45, «Secuencial registrado» (ficha técnica 2.35). Claude propuso llamarlo «Punto de su otro sistema de facturación»; Gina dijo que no (1-ene): el nombre se queda como está.
       - Pruebas: pagos-sorsabsa 82/82, con 4 nuevas; la tabla de logos pasó 7 comprobaciones en la base de Railway, en una transacción que se deshizo. CondoManager: `test:emisor-plataforma` 10/10 y `tsc` sin errores. Las 14 mutaciones probadas fallaron. Se miró el PDF convertido en imagen;
-    - ✅ **anular una factura dentro del plazo** (pedido de Gina, 1-ene; construida el 1-ene, **por subir**, ver «Quinta subida del 1-ene»). Gina respondió «si» a construirla, después de preguntar cómo eliminar la factura de prueba. La respuesta a esa pregunta: en pruebas no hace falta ni se puede, porque no tiene validez tributaria y el SRI solo anula en producción; el motor nunca borra una factura.
+    - ✅ **anular una factura dentro del plazo** (pedido de Gina, 1-ene; pagos-sorsabsa `50245cc` y condomanager `fe085f9`; subida el 1-ene, ver «Quinta subida del 1-ene»). Gina respondió «si» a construirla, después de preguntar cómo eliminar la factura de prueba. La respuesta a esa pregunta: en pruebas no hace falta ni se puede, porque no tiene validez tributaria y el SRI solo anula en producción; el motor nunca borra una factura.
       - La norma está leída: se anula en SRI en Línea hasta el día 7 del mes siguiente, corrido al lunes si cae sábado o domingo; nunca si es a consumidor final; pasado el plazo, solo con nota de crédito. No hay anulación por servicio web.
       - Cada factura que devuelve el motor dice si hoy se puede anular, hasta cuándo y, si no, por qué. La factura de prueba de Superadmin lo muestra en «¿Se puede anular?».
       - Hecha la anulación en SRI en Línea, se registra en el motor con su fecha y su motivo. El motor revisa que esa fecha caiga en el plazo, la deja ANULADA (ya no sale su PDF) y devuelve el texto del aviso al comprador.
