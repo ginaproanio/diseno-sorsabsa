@@ -251,6 +251,28 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Para probar (Gina):** en el Demo, como administración, aprobar o registrar un pago del lote de la cuenta de propietaria. En el correo «pago aprobado» que le llega, pulsar «Responder»: el destinatario debe ser el correo del Demo, y el pie debe decir «Si respondes este correo, tu respuesta le llega a Condominio Demo». En Perfil del condominio → Contacto, debajo de «Email», sale la explicación.
 - **Decide Gina:** a qué dirección responden los correos de la plataforma: la bienvenida del administrador y los avisos de la suscripción, que dicen «respóndenos este correo». Recomendado: soporte@condomanager.vip, que ya reenvía Cloudflare y es la del responsable de los datos.
 
+**El bloqueo, la cuenta de demostración y el gratis con motivo (1-ene, noche; subido).** Gina: «construye el bloqueo»; «condominio demo debe tener una excepción, este sirve para capacitar al personal de ventas así que además de estar en plan inicial se le activa todos los módulos gratis»; «para darlo gratis es porque había una negociación».
+
+- **Inventario al 1-ene** (motor de pagos y base de CondoManager):
+  - 3 comités, todos en prueba del Inicial y sin ningún pago.
+  - Sector 46: su prueba termina el 9-ene; si no paga, se bloquea el 17-ene, pasada la gracia de 7 días.
+  - Sector 45: su prueba termina el 14-ene; si no paga, se bloquea el 22-ene.
+  - Condominio Demo: no se bloquea.
+  - Módulos aparte: Reservas por usuario en el Sector 46 ($0,15 × 2 usuarios); Expediente gratis en el 45 y el 46, con el motivo «Incluido en el contrato de la asociación (Gina, 30-dic-2026)».
+  - Ingreso posible si los dos sectores pagan el Inicial: $58,30 al mes sin IVA ($67,05 con IVA).
+- **Construido y subido** (condomanager `bd617f7`, migración `20270102000000_solo_lectura_y_demostracion.sql`, aplicada; detalle en condomanager `docs/modulos.md` §15):
+  - **Solo lectura.** Vencida la prueba o el plan sin pagar (pasada su gracia) o suspendida la suscripción, el comité ve y descarga lo suyo, pero no crea ni cambia nada. Pagar desbloquea en el acto. El panel lo avisa arriba, con el enlace a Suscripción. Un cron diario trae el estado del motor de pagos.
+  - **Cuenta de demostración.** El Condominio Demo sigue en el Inicial, con todos los módulos publicados gratis, y lo que se publique después le llega solo. No se bloquea y no se paga.
+  - **Gratis solo con motivo.** En Superadmin → Marketplace, al elegir «Gratis» hay que escribir quién lo negoció y por qué; sin motivo no se activa.
+- **Para probar (Gina):**
+  1. Superadmin → Marketplace → un comité → un módulo → «Gratis»: pide el motivo, y sin motivo no deja activarlo.
+  2. En el Condominio Demo, su Marketplace muestra todos los módulos activos. En Suscripción, «Pagar y activar» responde que la cuenta de demostración no se paga.
+  3. El bloqueo se verá cuando venza el primer comité sin pagar: el Sector 46, el 17-ene.
+- **Pendiente (Gina, 1-ene):**
+  - **El CRM de ventas.** Gina: «el crm debe empezar a ser pulido, construido, gestionado para que pueda ser usado por el equipo comercial sobre los productos del ecosistema»; «el crm nos hubiese dicho que se vendió, quién vendió y si estaba ligado a una negociación»; «que además era un producto transversal y también pueda venderse de forma independiente». Hasta que exista, el motivo del gratis es el registro de la negociación. Lo ya anotado del CRM (vendedores, cartera, comisiones) está en `PENDIENTES-ECOSISTEMA.md`.
+  - **Probar un módulo con el plan activo y quedárselo.** Gina: «tengo un plan activo y se me ocurre probar expedientes, me gusto y me lo quedo el siguiente mes se me factura, previo a facturarme me anticipa que será facturado en x fecha, esto le da la oportunidad de desactivar el modulo si acaso no quizo contratarlo y por ende no entra en la factura del mes». Hoy la prueba existe, pero al terminar el módulo se apaga, y no hay aviso. Es la «compra desde el marketplace».
+  - **Precios del catálogo que faltan.** Gestión documental y Firmas solo se pueden dar gratis: el catálogo no les tiene precio. Expediente, Caja chica, Gestión documental y Firmas tienen 0 días de prueba. Los fija Gina en Superadmin → Marketplace.
+
 **Trabajo en paralelo del 1-ene** (Gina: «si ves que puedes poner a otros agentes a trabajar pues hazlo o si crees que puede haber sesiones a la par avanzando algo hazlo»). Cada agente trabaja en su propia copia, sin subir ni juntar nada. Al terminar, la sesión principal revisa, junta lo que sirva y anota aquí lo que encontraron.
 - **Gestión documental:** expedientes, las tres etapas del archivo, el índice descargable y retirar un archivo subido por error. Copia `C:\condomanager-documentos`, rama `documentos-expedientes`.
 - **Facturación:** corregir y reenviar una factura DEVUELTA con la misma clave. Copia `C:\pagos-sorsabsa-devuelta`, rama `facturacion-devuelta`.
