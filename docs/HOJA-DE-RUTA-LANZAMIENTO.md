@@ -648,6 +648,10 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - **Sigue:** la firma XAdES-BES con `node-forge`. pagos-sorsabsa no tiene esa librería, e instalarla necesita el sí de Gina. Después, el envío al SRI.
   - **Lo necesita Gina para la primera factura de prueba:** su `.p12` y habilitar su RUC en el ambiente de pruebas de SRI en Línea.
   - Hallazgo: el recibo del comité y la factura no pueden compartir el contador de números (`condomanager/docs/facturacion.md` §2).
+  - **El tipo de condominio decide el comprobante de la cuota** (Gina, 31-dic: «debe estar parametrizado en base a qué es el condominio»). Se leyó la LRTI (`condomanager/docs/CONTABILIDAD-Y-TRIBUTACION.md` §1.1, rama `modulo-facturacion`, `c5025de`):
+    - en propiedad horizontal y en una urbanización, la cuota no es objeto de IVA y lleva recibo (art. 54, num. 7);
+    - ⚠️ un comité u organización de miembros podría estar en el art. 56, num. 23 («clubes sociales, gremios… y similares»): cuota con tarifa 0 % hasta USD 1.500 al año, y la tarifa 0 % también lleva factura (art. 64).
+  - **Lo confirma el contador del comité, o una consulta al SRI:** si el Sector 46 es urbanización o similar a un club. Hasta entonces sigue con recibo.
 - **Enero, la primera tarea: Firmas fase 2, firmar con el `.p12`** (Gina, 31-dic: «si por favor»). Plan y librerías candidatas en `condomanager/docs/firmas.md`, fase 2; instalar las librerías necesita el sí de Gina.
 - **Enero, primera prioridad: Firmas y la gestión documental de la administración** (Gina, 30-dic: «esto es para la demanda; en prioridades en enero lo pondría primero»). Definición: `condomanager/docs/firmas.md` y `gestion-documental.md` §4. Necesitan Cloudflare R2: las firmas y los documentos se guardan en privado.
 - **Asistente con IA dentro de CondoManager** (propuesta de Gina, 25-dic): responde dudas del administrador y del propietario con base en los manuales (`docs/MANUAL-ADMIN.md`, `docs/MANUAL-RESIDENTE.md`). Funciona solo si los manuales se mantienen al día con cada cambio, como se viene haciendo. Tiene costo por uso: decide Gina.
