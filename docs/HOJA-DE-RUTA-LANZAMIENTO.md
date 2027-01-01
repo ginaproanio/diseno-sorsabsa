@@ -210,6 +210,68 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Claude Desktop** prueba el Condominio Demo en el navegador de Gina. Sus instrucciones no le dejan tocar otro comité, pagar ni enviar avisos. Gina trae su reporte.
 - Las dos copias tienen `node_modules` enlazado a la copia principal: antes de borrar una copia, quitar primero ese enlace.
 
+**Hallazgos del 1-ene (informes de los agentes).** Completos en esta carpeta: `INGRESO-SOLO-DUENOS.md`, `AUDITORIA-WEB-Y-PRODUCTO.md` y `CONSERVACION-DOCUMENTOS-LEY.md`.
+- 🔴 **Urgente: con solo la cédula de un dueño del listado se toma su ficha.** No hace falta saber el lote: basta marcar «Mi lote no aparece».
+  - La ficha queda aprobada sin revisión, con el nombre que escribió la persona, y el dueño real ya no puede registrarse (`condomanager/app/api/registro-residente/route.ts`, camino 3, regla R5 «autoservicio» de FLUJO-PUNTA-BLANCA.txt).
+  - Quien entra ve las deudas, los pagos y los comprobantes del lote, y con Expediente, la escritura, el gravamen y la copia de la cédula.
+  - El Sector 46 tiene cargada la cédula de 2.008 de sus 2.027 dueños.
+  - **Decide Gina:** que la activación por cédula pase por Pendientes.
+- **Cómo entró un familiar como dueño:**
+  - el formulario trae marcado «Propietario»;
+  - Pendientes no muestra qué dijo ser la persona, ni su cédula, ni si coincide con el dueño del lote;
+  - aprobar asigna siempre el lote como propietario.
+  Sin revisar a fondo: una regla de la base no mira el estado, y alguien pendiente o rechazado que ya entró una vez conservaría acceso a los datos del lote.
+- **Fase 1, sin costo (recomendada):**
+  - registro abierto solo para dueños, sin opción marcada;
+  - familiar e inquilino entran solo invitados por el dueño aprobado;
+  - Pendientes muestra lo declarado y si la cédula coincide;
+  - no se reemplaza el nombre del listado;
+  - aprobar respeta lo declarado;
+  - la base exige APROBADO;
+  - el Expediente se abre solo con un documento verificado.
+- **Cédula y celular, después:**
+  - webservices.ec no sirve: solo da el nombre y si la persona vive. No recomendado.
+  - El Registro Civil oficial cuesta de $0,08 a $0,30 por consulta y exige contrato y una sociedad con RUC.
+  - El SMS cuesta de $0,023 a $0,39 por código.
+  - La foto del rostro es un dato biométrico (LOPDP arts. 4 y 26) y obligaría a cambiar /privacidad.
+- 🟠 **La firma `.p12` del comité:** su titular y su cédula se guardarían en `condominios.configuracion`, que toda cuenta puede leer. Además, la pantalla dice «Conectado SRI» sin ninguna conexión. Hoy ningún comité la tiene guardada (comprobado el 1-ene), así que no hay nada expuesto. Arreglar antes de que un comité la suba.
+- **Para vender sin faltar a la verdad, cinco bloqueos:**
+  1. la portada promete la factura electrónica del SRI, cifras (+100 condominios, 12k unidades, 99,9 %) y tres testimonios inventados;
+  2. no se puede cobrar de verdad: PayPhone está en modo prueba y Vercel Hobby no admite uso comercial;
+  3. SORSABSA cobraría el IVA sin emitir la factura (Fase 2 pendiente), y su firma vence el 30-ene-2027;
+  4. no hay términos ni contrato, y el registro del comité no pide aceptar nada;
+  5. los planes no cambian nada dentro del producto, y ningún módulo se puede pagar (B17).
+- **Otras fallas:**
+  - el corte por falta de pago solo ocurre al iniciar sesión;
+  - el registro del comité pide la fecha de nacimiento y la descarta;
+  - 21 rutas devuelven el error de la base, a veces en inglés;
+  - hay textos en inglés: «Contratado (Add-on)», «Email», «Login:»;
+  - «Mensajes» figura incluido y a la vez con precio;
+  - Reservas no puede cobrar un área con costo;
+  - el mapa del sitio tiene una ruta que no existe;
+  - un comité no puede darse de baja ni llevarse sus datos;
+  - sorsabsa.com/productos ofrece productos archivados;
+  - la prueba del Demo vence el 15-ene.
+- **La ley de conservación choca con la Gestión documental** en dos frases: «nunca se eliminan» y «nada se borra». La LOPDP pide guardar solo lo necesario y borrar al vencer el plazo (arts. 10, 15 y 18). Plazos por serie:
+  - actas, convocatorias, resoluciones e institucional: mientras exista el comité (Reglamento de la LPH, arts. 43, 54 y 60);
+  - oficios, ingresos, circulares, certificados e informes: 10 años (CC art. 2415);
+  - mora y convenios: 10 años desde el pago total o el último reconocimiento de la deuda (CC arts. 2414, 2415 y 2418);
+  - facturas y retenciones: 7 años (Reglamento de Comprobantes art. 41; CT art. 55).
+  Un archivo subido por error se destruye, y queda solo un registro sin datos personales (resolución SPDP-SPD-2025-0030-R). La LOPDP se leyó en resúmenes: confirmar con el texto completo antes de construir.
+- **Decide Gina:**
+  - la activación por cédula (R5);
+  - si un familiar ve la deuda, paga y reserva;
+  - qué documentos se piden a herederos y apoderados;
+  - quién paga los SMS y las verificaciones;
+  - si se corrige ya la portada o se construye primero lo que promete;
+  - cuándo pasar PayPhone a producción y Vercel a Pro;
+  - los términos, el acuerdo de encargo y la casilla para aceptarlos;
+  - tres planes, o por usuario más módulos;
+  - extender la prueba del Demo;
+  - qué productos muestra sorsabsa.com;
+  - cambiar «nada se borra» por la regla de la LOPDP.
+- **Detenidos para cuidar los tokens de Gina:** los expedientes (un borrador de su cambio en la base, sin probar, en `C:\condomanager-documentos`) y reenviar las devueltas (sin cambios). Se retoman cuando haya tokens.
+
 **Subida del 31-dic, hacia las 08:00 (hecha, con el «si» de Gina): privacidad, eliminar mi cuenta y cada quien ve lo suyo.** Iba para el 1-ene; se adelantó para que Gina la pruebe hoy y el 1-ene ya esté probada. Es condomanager `dd8a5d2` (privacidad), `d9099f3` (eliminar mi cuenta) y `dacc61b` (cada quien ve lo suyo), READY en Vercel.
 - **Base real, en este orden:** `20261231110000_datos_sensibles_con_autorizacion`, `20261231130000_eliminar_cuenta_con_plazo` y `20261231140000_cada_quien_ve_lo_suyo` antes de subir; `20261231120000_quitar_datos_sensibles_de_residentes` después del READY (las cuatro columnas estaban vacías). Antes se respaldaron las funciones, las reglas y las vistas.
 - **Pruebas en la base real, con rollback:** 22 de 23 pasan con las migraciones. `modulos_activacion.sql` falla igual que antes, porque le falta una cuenta de propietario en el comité de su administrador (ver la pendiente de «Cada quien ve lo suyo»).
