@@ -43,9 +43,9 @@
 
   | Correo | Nombre que se ve | Dirección | Fuente |
   | --- | --- | --- | --- |
-  | Avisos del comité al propietario (p. ej. «Tu pago fue confirmado») | «Comité X - vía CondoManager» | `no-reply@auth.sorsabsa.com` | `condomanager/lib/email/service.ts` |
+  | Avisos del comité al propietario (p. ej. «Tu pago fue confirmado»), confirmación del registro, invitación, aprobación o rechazo del residente | «Comité X - vía CondoManager» | `no-reply@auth.sorsabsa.com`, con «Responder a» al correo del comité (desde el 1-ene-2027, por subir) | `condomanager/lib/email/remitente.ts` y `service.ts` |
   | Orientación de la asociación al registrado sin código | «Asociación - vía CondoManager» | `no-reply@auth.sorsabsa.com`, con «Responder a» al correo de la asociación | ídem |
-  | Bienvenida, aprobación del residente, avisos internos | «CondoManager» | `no-reply@auth.sorsabsa.com` | ídem |
+  | Bienvenida del administrador, avisos de la suscripción, avisos internos | «CondoManager» | `no-reply@auth.sorsabsa.com` | ídem |
   | Verificación de la cuenta y cambio de contraseña de **todos los productos** (CondoManager, DomusCRM) | el nombre del producto | `no-reply@auth.sorsabsa.com` | `auth-sorsabsa/src/app/api/auth-hook/send-email/route.ts` |
   | Aula Virtual (Moodle) | «… (vía SORSABSA Aula Virtual)» | `aula@sorsabsa.com` | configuración de Moodle |
   | Una herramienta interna de avisos | su nombre | `alertas@auth.sorsabsa.com` | fuera de estos repos |
@@ -92,11 +92,28 @@
     - restablecer la contraseña;
     - aviso de vencimiento de la suscripción;
     - avisos internos y formulario de contacto.
-- **Los avisos al propietario no llevan «Responder a».** Si un propietario
-  contesta un aviso de cobro, la respuesta va a `no-reply@` y se pierde.
+- **Los correos del comité llevan «Responder a» a su correo** (condomanager
+  `193de3c`, 1-ene-2027, por subir). Antes no lo llevaban: si un propietario
+  contestaba un aviso de cobro, la respuesta iba a `no-reply@` y se perdía.
+  - Cubre la confirmación del registro, la invitación a activar la cuenta, la
+    aprobación y el rechazo del residente, y los avisos del bus de eventos
+    (pago confirmado, mora, reservas…).
+  - El «Responder a» es el correo del comité: el «Email» de Configuración →
+    Perfil del condominio → Contacto. La pantalla lo explica debajo del campo.
+  - Con correo, el pie dice «Si respondes este correo, tu respuesta le llega a
+    <comité>». Sin correo no hay «Responder a», y el pie dice «Este correo no
+    recibe respuestas»: no se desvía a otra dirección, porque SORSABSA no
+    contesta por el comité.
+  - El aviso de cuenta eliminada responde a `soporte@condomanager.vip`, la
+    dirección que el mismo correo indica (la del responsable de los datos).
+  - Se decide en un solo lugar, `condomanager/lib/email/remitente.ts`. La
+    prueba `npm run test:correo-del-comite` falla si un envío del comité sale
+    sin su «Responder a» o deja de pedirle a la base el correo del comité.
 - **La bienvenida del administrador tampoco, y pide que le respondan.** Dice
   «Si tienes alguna duda, responde a este correo» y sale sin «Responder a»
-  (`sendWelcomeAdmin` en `condomanager/lib/email/service.ts`). La respuesta de
+  (`sendWelcomeAdmin` en `condomanager/lib/email/service.ts`). Lo mismo los
+  avisos de la suscripción por vencer y en gracia (`sendSuscripcionPorVencer`,
+  `sendSuscripcionEnGracia`), que dicen «respóndenos este correo». La respuesta de
   un comité que se acaba de registrar se pierde. Visto el 31-dic, en el alta
   del Condominio Demo. Propuesta: que los correos de la plataforma respondan a
   `soporte@condomanager.vip`, que ya reenvía Cloudflare. **Decide Gina** la
