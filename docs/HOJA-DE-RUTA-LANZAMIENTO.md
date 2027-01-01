@@ -26,10 +26,13 @@ Comunicados, Mensajes y Notificaciones) con el **marketplace de módulos** y
   que tiene costo, como el arbitraje.
 - **Firmas:** módulo nuevo (B18). Entraba el 1-ene; **Gina lo pasó a enero, como primera
   prioridad, con la gestión documental de la administración** (30-dic: «esto es para la demanda;
-  en prioridades en enero lo pondría primero»). No está construido.
+  en prioridades en enero lo pondría primero»). Se construyó el 31-dic: la fase 1 (la imagen de la
+  firma) y la fase 2 (la firma electrónica con el `.p12`) están en producción, activas solo en
+  Condominio Demo (B18).
 - **Quedan fuera** Contabilidad, Control Acceso y RRHH. Nunca se
-  construyeron y siguen inactivos en el catálogo: no se activan. **Caja Chica** se
-  empezó el 31-dic a pedido de Gina, en su rama y sin subir (sección C).
+  construyeron y siguen inactivos en el catálogo: no se activan. **Caja Chica**, paso 1,
+  se construyó el 31-dic a pedido de Gina y se subió esa noche: activa solo en Condominio Demo
+  (sección C).
 
 Hasta el 25-dic esta hoja solo tenía recaudación. El marketplace, Reservas y
 Firmas se agregaron ese día.
@@ -162,6 +165,19 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - Pruebas en la base real, con rollback: `firmas.sql` OK 39 (falla sin la migración) y `gestion_documental.sql` OK 26. Código: tsc y eslint limpios; `test:firmas-solo-con-modulo` 3/3, `firmas-modulo` 5/5, `firmas-editor` 6/6, `documentos-numeracion` 7/7, y las de permisos y mora.
   - **Lo prueba Gina en Demo:** siglas (Operación → Documentos), documento nuevo, emitir, «Pedir firmas» (si no tiene su firma guardada, «Mi firma» aparece ahí mismo), y ver el pedido en Firmas e imprimirlo con las firmas.
   - **Sigue esta misma noche:** el paso 3, la entrega (fecha, ante quién, número de trámite y quién lo entregó) con la foto o el escaneo de la fe de presentación, y lo que llega al comité (Ingreso, IN) con «En respuesta a…».
+- **Subida del 31-dic (noche, con el «si» de Gina), una sola para tres trabajos: Gestión documental paso 3, Firmas fase 2 (la firma electrónica con el `.p12`) y Caja Chica paso 1.** condomanager `71c63c9`, READY en Vercel. Gina (31-dic): «recuerda que vercel no puede llegar a 100 en un dia», «antes de subir para hacer una sola subida», y que Caja Chica esperaba para subir junto. Junta `142f23e` (paso 3), `409e581` (Firmas fase 2) y la rama `caja-chica` (`c8ea5c0`, `03ba3a2`). Detalle: `condomanager/docs/gestion-documental.md` §7, `condomanager/docs/firmas.md` §8 y `condomanager/docs/caja_chica.md`.
+  - Base real, antes de subir: `20261231220000_documentos_entrega_y_recibidos` y `20261231230000_firmas_electronica`, en una sola transacción. La de Caja Chica (`20270101090000`) ya estaba aplicada. Ninguna de las tres toca lo de las otras (revisado).
+  - Qué se ve en Demo:
+    - Gestión documental: dónde se presentó cada documento, con su fe de presentación; lo recibido, con su número de ingreso; «Contestarlo».
+    - Firmas: al pedir las firmas se elige con qué se firma, la imagen o la firma electrónica (no viene marcada ninguna). Con firma electrónica, firma primero quien pidió; cada persona firma con su `.p12` en su navegador (la clave no sale de ahí), cada firma se suma al mismo PDF y se descarga «el PDF firmado», que se comprueba en FirmaEC. «Mi firma electrónica» guarda el `.p12` si la persona quiere; la clave, nunca.
+    - Caja Chica: en el catálogo «solo a pedido», como Firmas (sin prueba, gratis por contrato), y activa **solo en Condominio Demo** con `asignar_modulo`, después del READY.
+  - Producción comprobada: las rutas nuevas de la firma electrónica (preparar, firmar, descargar el PDF, «Mi firma electrónica») piden sesión, y la página de Caja Chica manda al inicio de sesión.
+  - Pruebas en la base real, con rollback: `firmas_electronica.sql` OK 41, `firmas.sql` OK 39, `documentos_entrega.sql` OK 38, `gestion_documental.sql` OK 26 y `caja_chica.sql` OK 40 (también después de activarla en Demo). Código: tsc y eslint limpios; `test:firmas-electronica` 6/6, `caja-chica` 4/4 y las otras 8.
+  - ⚠️ **Para probar la firma electrónica en Demo hace falta una cuenta con ficha y cédula.** La única cuenta de Demo es la de administración, sin ficha de residente, y la firma se acepta solo si el certificado trae la cédula de la ficha de quien firma. Gina: registrarse en Demo como propietaria con su cédula (con otro correo), aprobarse y sumarse a la Directiva desde la administración, y con esa cuenta pedir las firmas y firmar.
+  - **Decide Gina:**
+    - si la cuenta de administración debe poder firmar con firma electrónica (hace falta saber de quién es: su cédula). Propuesta: sí;
+    - qué pasa con el `.p12` guardado si un comité desactiva Firmas (`firmas.md` §5). Propuesta: borrarlo, con aviso a la persona.
+  - **Lo prueba Gina en Demo:** el paso 3 (presentar y registrar lo recibido), la firma electrónica con su `.p12` real y el PDF en FirmaEC, y Caja Chica.
 - **Eliminar mi cuenta, en corto:** Mi perfil → «Eliminar mi cuenta». La cuenta se desactiva en el acto: no entra, no cuenta como usuario activado, su lote no genera alícuotas si nadie más del lote tiene cuenta, no le llegan recordatorios de mora y su aviso en EcoInmobiliaria se baja. Le llega un correo con 15 días para reactivarla. La administración y el superadministrador reciben el aviso. A los 15 días un cron borra lo personal y conserva nombre, cédula o RUC, lote, pagos y comprobantes. El acceso de SORSABSA no se borra: cada producto borra lo suyo (Gina, 31-dic).
 - **Gina prueba eliminar mi cuenta** en Condominio Demo, y **la reactiva al terminar**: si no, a los 15 días se borra de verdad.
   - **No con la cuenta de probadora de Sector 46:** el aviso, con campana y correo, le llega a la administración de Sector 46, que no es cuenta de Gina (comprobado el 31-dic). En Condominio Demo la administración es de Gina.
@@ -606,6 +622,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
       - **Para que funcione hace falta la carpeta privada de documentos en Cloudflare**, la misma del expediente: al 31-dic, la API del expediente en producción responde «El almacenamiento de expedientes no está configurado». Lo hace Gina: crear el cubo `condomanager-expedientes` sin acceso público, sumarlo al token `condomanager-vercel`, CORS (origen `https://www.condomanager.vip`, método `PUT`, cabecera `content-type`) y en Vercel, Production, `S3_BUCKET_EXPEDIENTES=condomanager-expedientes` (mismos pasos que `condomanager/docs/PAGOS.md` para los comprobantes). El login de `wrangler` de esta computadora venció el 31-dic.
       - **Hecho con el sí de Gina (31-dic):** juntar la rama con `main`, aplicar `20261231180000` antes de subir, subir y correr la prueba en la base real. **Falta, cuando Gina active Cloudflare (dijo que el 1-ene):** publicar Firmas en el catálogo como Expediente (solo a pedido) y activarlo solo para Condominio Demo. Para pedirle la firma a otra persona, Demo necesita un miembro de la directiva que sea propietario con cuenta.
       - **Decide Gina:** el precio y la prueba de 30 días, antes de venderlo.
+    - **Fase 2, la firma electrónica con el `.p12`: subida el 31-dic** (condomanager `71c63c9`). Detalle: `condomanager/docs/firmas.md` §8.
 19. ✅ **Alícuota proporcional del mes de activación** (condomanager `162afd7`, 25-dic; decisión de Gina; sube con su migración `20261226240000`, después de la de reservas).
     - Era: quien se activaba el 20 de enero pagaba enero completo ($5).
     - Ahora: paga del 20 al 31, contando el día 20: $5 × 12/31 = $1,94. Desde febrero, completo. El día se cuenta en hora de Ecuador.
@@ -652,7 +669,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
     - en propiedad horizontal y en una urbanización, la cuota no es objeto de IVA y lleva recibo (art. 54, num. 7);
     - ⚠️ un comité u organización de miembros podría estar en el art. 56, num. 23 («clubes sociales, gremios… y similares»): cuota con tarifa 0 % hasta USD 1.500 al año, y la tarifa 0 % también lleva factura (art. 64).
   - **Lo confirma el contador del comité, o una consulta al SRI:** si el Sector 46 es urbanización o similar a un club. Hasta entonces sigue con recibo.
-- **Enero, la primera tarea: Firmas fase 2, firmar con el `.p12`** (Gina, 31-dic: «si por favor»). Plan y librerías candidatas en `condomanager/docs/firmas.md`, fase 2; instalar las librerías necesita el sí de Gina.
+- ✅ **Firmas fase 2, firmar con el `.p12`** (Gina, 31-dic: «si por favor»): hecha y subida el 31-dic (condomanager `71c63c9`), sin librerías nuevas. Falta comprobar en el servidor la cadena hasta las entidades acreditadas y la revocación (hoy lo hace FirmaEC al abrir el PDF), y que los PDF firmados cuenten para el espacio. Detalle: `condomanager/docs/firmas.md` §8.
 - **Enero, primera prioridad: Firmas y la gestión documental de la administración** (Gina, 30-dic: «esto es para la demanda; en prioridades en enero lo pondría primero»). Definición: `condomanager/docs/firmas.md` y `gestion-documental.md` §4. Necesitan Cloudflare R2: las firmas y los documentos se guardan en privado.
 - **Asistente con IA dentro de CondoManager** (propuesta de Gina, 25-dic): responde dudas del administrador y del propietario con base en los manuales (`docs/MANUAL-ADMIN.md`, `docs/MANUAL-RESIDENTE.md`). Funciona solo si los manuales se mantienen al día con cada cambio, como se viene haciendo. Tiene costo por uso: decide Gina.
   - **Diseño (Gina, 30-dic: «une lo que corresponde a condominio y lo que corresponde a su personalización»):** un solo asistente con tres fuentes, no una IA por condominio.
@@ -662,11 +679,10 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - Responde solo con esas fuentes y dice de dónde sacó el dato. Si no está, dice que lo define la administración. No inventa, no paga y no da consejo tributario.
   - Decide Gina: qué manda cuando la asociación y el sector dicen cosas distintas, y cómo se cobra el uso. Va después de Firmas.
 - Deudas por consumo de agua, luz o gas (GENERACION-DEUDAS §3.2).
-- **Caja Chica, paso 1: construida el 31-dic en su rama, sin subir** (Gina: «puedes empezar con el módulo caja chica»; «quiero adelantar en esta caja chica sin afectar lo demás»). Rama `caja-chica` de condomanager, en la copia `C:\condomanager-caja`: `c8ea5c0` (la base) y `03ba3a2` (pantalla, menú, prueba y manuales). Funciona sin Contabilidad. Lo decidido por Gina y las reglas: `condomanager/docs/caja_chica.md`.
+- **Caja Chica, paso 1: construida el 31-dic en su rama y subida esa noche** (condomanager `71c63c9`; Gina: «puedes empezar con el módulo caja chica»; «quiero adelantar en esta caja chica sin afectar lo demás»). Rama `caja-chica` de condomanager, en la copia `C:\condomanager-caja`: `c8ea5c0` (la base) y `03ba3a2` (pantalla, menú, prueba y manuales). Funciona sin Contabilidad. Lo decidido por Gina y las reglas: `condomanager/docs/caja_chica.md`.
   - Cómo funciona: la administración designa al responsable (el tesorero u otra cuenta) y el monto mensual; la entrega del mes sale de la billetera o de la cuenta del comité y completa hasta ese monto; lo que sobra pasa al mes siguiente, salvo que se pida devolverlo; el responsable anota cada gasto con su comprobante y rinde; revisa la administración o la directiva, nunca el responsable; arqueo, historia y nada se borra.
   - **Migración `20270101090000_modulo_caja_chica.sql` aplicada en la base real el 31-dic** (Gina: «si»): 6 tablas nuevas y vacías; el módulo sigue en BORRADOR, así que nadie lo ve. Después de aplicarla, `caja_chica.sql` OK 40, con rollback y sin datos de prueba guardados. `test:caja-chica` 4/4, tsc y eslint limpios.
-  - **No se subió todavía, a propósito:** el `main` local tiene el paso 3 de Gestión documental (`142f23e`) sin subir y **sin su migración** (`20261231220000`: al 31-dic, `documentos_presentaciones` y `documentos_archivos` no existen en la base real). Subir `main` publicaría pantallas sin sus tablas. Además, `C:\condomanager` tiene cambios sin guardar de Firmas fase 2.
-  - **En la subida del día (con la otra sesión):** aplicar primero `20261231220000`, juntar la rama `caja-chica` con `main` (`git merge caja-chica`), subir y, después del READY, publicar Caja Chica en el catálogo «solo a pedido», como Firmas (sin prueba, gratis por contrato), y activarla **solo en Condominio Demo** con `asignar_modulo`. Con 30 días de prueba en el catálogo, cualquier comité se la podría activar solo desde el Marketplace. Al terminar: `git worktree remove C:\condomanager-caja`.
+  - **Subió en la subida del día (31-dic):** se aplicaron `20261231220000` y `20261231230000`, la rama `caja-chica` se juntó con `main` y subió en `71c63c9`. Después del READY quedó en el catálogo «solo a pedido», como Firmas (sin prueba, gratis por contrato), y activa **solo en Condominio Demo** con `asignar_modulo`. La copia `C:\condomanager-caja` sigue en su lugar: se quita con `git worktree remove C:\condomanager-caja` cuando esa sesión termine (el paso 2 puede seguir ahí, después de poner la rama al día con `main`).
   - **Decide Gina:** precio y prueba antes de publicarla para todos.
   - Falta: la foto del comprobante (paso 2) y el reporte del mes para la directiva y la asamblea (paso 3).
 - Contabilidad y control de acceso (Fase 7 del ROADMAP de CondoManager).
