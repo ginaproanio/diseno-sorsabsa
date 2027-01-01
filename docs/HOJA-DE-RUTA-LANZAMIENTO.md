@@ -168,9 +168,21 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
    - Producción comprobada: la descarga de la factura de prueba, en PDF y en XML, pide sesión (401). La pantalla de Configuración lleva a iniciar sesión, y Vercel no registró errores desde la subida.
 3. **diseno-sorsabsa:** `cd18fca`, `b53d800`, `feac131`, `f7fecf3`, `071ef42` y este registro, con `npm version patch`.
 
-**Para probar el PDF (Gina):** en Superadmin → Configuración → «Factura de prueba», emitir otra factura. Saldrá la 002-101-000000002, porque la pantalla no guarda la primera al recargar; en pruebas no tiene validez. Cuando diga «Autorizada por el SRI», pulsar «Descargar la factura en PDF».
+**Próxima subida (espera el sí de Gina): el logo de la factura y la factura de prueba como la pidió Gina** (ver «Facturación electrónica»). En este orden:
 
-**Próxima subida (espera el sí de Gina):** pagos-sorsabsa `b16d1f7`. Es solo la guía del motor, que ya dice que esto está subido: va a GitHub y no hace falta Railway.
+1. **Base de Railway:** `pagos-sorsabsa/migraciones/20270101_facturacion_logo.sql`, la tabla `facturacion.logos`. Va primero: sin ella, el motor nuevo no puede leer el estado del emisor ni armar el PDF.
+2. **pagos-sorsabsa `b16d1f7` y `57557f7`**, a GitHub y a Railway.
+3. **condomanager `7ea66ab`**, a GitHub (Vercel lo publica), después de Railway: la sección del logo pide a la ruta nueva del motor.
+4. **diseno-sorsabsa:** este registro, con `npm version patch`.
+
+**Para probar después de esa subida (Gina):**
+
+1. En Superadmin → Configuración → «Datos y Parámetros», bajar hasta «Logo de la factura», elegir el logo de SORSABSA y pulsar «Guardar el logo». El logo está en sorsabsa.com, si no está en el equipo.
+2. En «Factura de prueba», emitir otra factura. Saldrá la 002-101-000000002, porque la pantalla no guarda la primera al recargar; en pruebas no tiene validez.
+3. Cuando diga «Autorizada por el SRI», pulsar «Descargar la factura en PDF». Debe llevar:
+   - el logo arriba a la izquierda;
+   - «Consumo de CondoManager (factura de prueba)»;
+   - «20 - OTROS CON UTILIZACIÓN DEL SISTEMA FINANCIERO», entero.
 
 **Subida del 31-dic, hacia las 08:00 (hecha, con el «si» de Gina): privacidad, eliminar mi cuenta y cada quien ve lo suyo.** Iba para el 1-ene; se adelantó para que Gina la pruebe hoy y el 1-ene ya esté probada. Es condomanager `dd8a5d2` (privacidad), `d9099f3` (eliminar mi cuenta) y `dacc61b` (cada quien ve lo suyo), READY en Vercel.
 - **Base real, en este orden:** `20261231110000_datos_sensibles_con_autorizacion`, `20261231130000_eliminar_cuenta_con_plazo` y `20261231140000_cada_quien_ve_lo_suyo` antes de subir; `20261231120000_quitar_datos_sensibles_de_residentes` después del READY (las cuatro columnas estaban vacías). Antes se respaldaron las funciones, las reglas y las vistas.
@@ -744,6 +756,14 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
       - En Superadmin → «Factura de prueba», la factura autorizada trae el botón «Descargar la factura en PDF».
       - Pruebas: pagos-sorsabsa 78/78, con 13 nuevas. Fallan si una etiqueta se monta sobre su valor, si algo se sale de la hoja o si sale el PDF de una factura sin autorizar. CondoManager: `test:emisor-plataforma` 8/8 y `tsc` sin errores. Se miró el PDF convertido en imagen.
       - Detalle: `pagos-sorsabsa/lib/facturacion/README.md` §3, «El PDF (RIDE)»;
+    - ✅ **el logo en el PDF, y la factura de prueba como la pidió Gina** (pagos-sorsabsa `57557f7` y condomanager `7ea66ab`, 1-ene-2027; **sin subir**, ver «Próxima subida»). Gina revisó la factura de prueba con el PDF de otra factura suya y pidió: la forma de pago «con utilizacion del sistema financiero porque son pagos por transferencias electrónicas», la descripción «que se trata del consumo de Condomanager» y el logo de SORSABSA.
+      - El motor guarda el logo de cada emisor, como la firma, en la tabla nueva `facturacion.logos`, y lo pone arriba a la izquierda del PDF, entero y sin deformarlo. Sin logo sigue el nombre comercial.
+      - Se sube en Superadmin → Configuración → Datos y Parámetros → «Logo de la factura». El navegador achica la imagen a un PNG de hasta 600 × 200 píxeles y 64 KB.
+      - La factura de prueba sale con la forma de pago 20 (otros con utilización del sistema financiero) y la descripción «Consumo de CondoManager (factura de prueba)».
+      - **Hallazgo, ya corregido:** el PDF escribía solo la primera línea de la forma de pago, así que la 20 salía cortada, sin «FINANCIERO». La 01 cabía en una línea. Ahora sale entera; una prueba revisa las 8 formas de pago del SRI.
+      - **Un solo punto de emisión, el 002-101, para todos los productos que facturan por el motor** (Gina preguntó si iba uno por producto). Los productos son los de sorsabsa.com/productos: CondoManager, DomusCRM, Agente24Siete y JustiRed. El SRI no registra ni revisa el punto de emisión: la 002-101-000000001 salió autorizada sin registrarlo. Cada factura guarda de qué producto es, y el reporte por producto sale de ahí. El otro sistema de Gina sigue con el 002-100. Detalle: `pagos-sorsabsa/lib/facturacion/README.md` §4.
+      - Qué forma de pago lleva cada suscripción según cómo se pagó (Fase 2): `pagos-sorsabsa/lib/facturacion/README.md` §5, «La factura de cada suscripción».
+      - Pruebas: pagos-sorsabsa 82/82, con 4 nuevas; la tabla de logos pasó 7 comprobaciones en la base de Railway, en una transacción que se deshizo. CondoManager: `test:emisor-plataforma` 10/10 y `tsc` sin errores. Las 14 mutaciones probadas fallaron. Se miró el PDF convertido en imagen;
     - **anular una factura dentro del plazo** (pedido de Gina, 1-ene). La norma está leída: hasta el día 7 del mes siguiente, nunca si es a consumidor final; pasado el plazo, nota de crédito. Se anula en SRI en Línea y el motor la registra y avisa al comprador. Detalle y artículos: `pagos-sorsabsa/lib/facturacion/README.md` §3, «Anulación»;
     - corregir y reenviar una factura devuelta;
     - la nota de crédito;
