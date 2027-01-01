@@ -140,15 +140,15 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - ✅ **Librerías de pagos-sorsabsa** (`f8cf95e`): `npm audit` marcaba tres avisos en librerías que trae express (uno crítico, uno alto y uno moderado), anteriores a node-forge. Con `npm audit fix` en dos pasadas, sin `--force`, express pasó de 4.22.2 a 4.22.3 y quedan 0 avisos; `npm test` 31/31. Solo cambió `package-lock.json`.
 - **diseno-sorsabsa:** `10f3111`, `bf971fe` y este registro, con `npm version patch`.
 
-**Próxima subida (espera el sí de Gina), en este orden: la facturación de SORSABSA por el motor y la factura de prueba.**
+**Segunda subida del 1-ene, hacia las 07:15 (hecha, con el «si» de Gina): la facturación de SORSABSA por el motor y la factura de prueba.** Se hizo en este orden:
 
-1. **Base de Railway:** la migración `pagos-sorsabsa/migraciones/20270101_facturacion_esquema.sql`, que crea el esquema `facturacion`. Solo agrega tablas; no toca `pagos`. Ya se ensayó dentro de una transacción que se deshizo (16 comprobaciones OK).
-2. **Railway, servicio pagos-sorsabsa:** la variable nueva `FACTURACION_MASTER_KEY`, 32 bytes al azar, con la que se guardan cifradas las firmas. Nadie la escribe ni la lee: se genera ahí mismo. Si se pierde, hay que volver a subir las firmas.
-3. **pagos-sorsabsa `b748f09`, `bb419ed` y `d330f6b`**, a GitHub y a Railway (`railway up`). Después se comprueba en el registro de Railway que montó las seis rutas `api/facturacion-*`.
-4. **condomanager `cc6b3a0`**, a Vercel, después de Railway: si sube antes, Superadmin → Configuración muestra el error del motor en vez de los datos.
-5. **diseno-sorsabsa:** este registro, con `npm version patch`.
+1. **Base de Railway:** `pagos-sorsabsa/migraciones/20270101_facturacion_esquema.sql`, aplicada en su propia transacción. Antes no existía el esquema `facturacion`. Quedaron sus 5 tablas (`emisores`, `firmas`, `secuencias`, `comprobantes` y `respuestas_sri`) y las 2 funciones de numeración. No toca `pagos`.
+2. **Railway, servicio pagos-sorsabsa:** `FACTURACION_MASTER_KEY`, creada. Se generó en el equipo y pasó directo a Railway, sin escribirse en ningún lado ni mostrarse; solo se comprobó que mide 32 bytes. Se creó sin redesplegar, porque el paso 3 despliega. Si se pierde, hay que volver a subir las firmas.
+3. **pagos-sorsabsa `b748f09`, `bb419ed` y `d330f6b`**, en GitHub y en Railway (SUCCESS). El registro de Railway muestra montadas las seis rutas `api/facturacion-*`. Desde fuera, las seis rechazan a quien no trae llave (401); una ruta que no existe da 404.
+4. **condomanager `cc6b3a0`**, READY en Vercel, subido después de Railway. Llega al motor con `PAGOS_API_URL` y `PAGOS_API_KEY`, las mismas variables de la bóveda de PayPhone, que el 30-dic se comprobó que entra. Producción comprobada: las tres rutas de Superadmin (`facturacion`, `firma` y `facturacion/prueba`) piden sesión (401), la pantalla de Configuración lleva a iniciar sesión, y Vercel no registró errores desde la subida.
+5. **diseno-sorsabsa:** `22a3332`, `4428975` y este registro, con `npm version patch`.
 
-**Después de la subida, Gina prueba en Superadmin → Configuración:**
+**Lo prueba Gina en Superadmin → Configuración (su firma vence el 30-ene-2027):**
 
 1. En «Datos y Parámetros», revisa los datos (son los que CondoManager guardaba) y pulsa «Guardar Parámetros»: pasan al motor.
 2. En «Firma Electrónica Plataforma», vuelve a subir la misma `.p12` con su contraseña. El motor la revisa y la guarda, y CondoManager borra su copia; la pantalla lo avisa antes.
@@ -703,9 +703,9 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
     - condomanager: `docs/facturacion.md` (lo que le toca al módulo del comité), las migraciones de la naturaleza jurídica y de la matriz, y la pantalla de Superadmin → Configuración → Facturación. El motor estuvo un rato en esta rama (`cedd9df`) y se pasó a pagos-sorsabsa sin cambiar su lógica.
   - **Orden:** 1) el motor; 2) SORSABSA factura las suscripciones; 3) el módulo del comité; 4) notas de crédito y reportes; 5) el producto propio.
   - ✅ **La firma XAdES-BES** (pagos-sorsabsa `01b1eae`, 1-ene-2027), con `node-forge`, instalada con el sí de Gina el 1-ene. El XML ahora sale en forma canónica, que es sobre lo que el SRI comprueba la firma: con el escapado anterior, un nombre como «O'Brien» habría dado una firma inválida. Pruebas con certificados inventados y un verificador propio: 9/9.
-  - ✅ **El envío al SRI y la consulta de la autorización** (pagos-sorsabsa `b748f09`, 1-ene-2027, sin subir). Se probó con un SRI simulado (14 pruebas) y contra el servicio de pruebas real, con una clave inventada. Quedaron cotejados con la ficha técnica 2.35 (diciembre 2026) la firma, la tarifa del IVA, la leyenda RIMPE y las direcciones de los servicios. De paso, el motor ya no arma una factura a consumidor final de más de USD 50 (§9.10).
+  - ✅ **El envío al SRI y la consulta de la autorización** (pagos-sorsabsa `b748f09`, 1-ene-2027, subido el 1-ene). Se probó con un SRI simulado (14 pruebas) y contra el servicio de pruebas real, con una clave inventada. Quedaron cotejados con la ficha técnica 2.35 (diciembre 2026) la firma, la tarifa del IVA, la leyenda RIMPE y las direcciones de los servicios. De paso, el motor ya no arma una factura a consumidor final de más de USD 50 (§9.10).
   - ✅ **El RUC de SORSABSA ya está habilitado en pruebas.** Lo mostró SRI en Línea el 1-ene-2027, en una consulta hecha desde Claude escritorio: autorizado desde 2021, con el establecimiento 002 abierto. No hace falta la «Solicitud de emisión». La `.p12` ya está cargada (1-ene) y vence el 30-ene-2027.
-  - ✅ **El motor guarda sus emisores, sus firmas y sus facturas, y CondoManager se las pide** (1-ene-2027, con el «si» de Gina; **sin subir**, ver «Próxima subida»).
+  - ✅ **El motor guarda sus emisores, sus firmas y sus facturas, y CondoManager se las pide** (1-ene-2027, con el «si» de Gina; **subido el 1-ene**, ver «Segunda subida del 1-ene»).
     - pagos-sorsabsa `bb419ed`:
       - el esquema `facturacion`;
       - la numeración por ambiente, establecimiento y punto, que se puede adelantar pero nunca volver a un número que ya tiene factura;
