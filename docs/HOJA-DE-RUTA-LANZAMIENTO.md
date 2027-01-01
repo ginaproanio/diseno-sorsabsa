@@ -156,7 +156,10 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 - **Primer intento de Gina (1-ene, 07:34): su pestaña seguía con la pantalla de antes de la subida.** Al guardar salió «new row violates row-level security policy for table "global_config"», porque la pantalla vieja guardaba directo en la base; la nueva guarda por el servidor y el motor. La firma que subió desde ahí no llegó al motor. Se comprobó que nada cambió: el motor sigue con 0 emisores, 0 firmas y 0 facturas, y los datos de CondoManager son los de la noche anterior. Se resuelve recargando la página (Ctrl+Shift+R). La aplicación no guarda páginas en el navegador: no tiene service worker y la página se sirve con `max-age=0`.
 
-**Próxima subida (espera el sí de Gina):** condomanager `080e177`. El ejemplo del correo de facturación dice `facturacion@condomanager.vip`; decía `.com`, un dominio que no es nuestro. Gina creó esa dirección el 1-ene en el reenvío de correo de Cloudflare.
+**Próxima subida (espera el sí de Gina), en este orden:**
+1. **pagos-sorsabsa `d9a4d90`, `3f92bfa` y `bad31a7`**, a GitHub y a Railway (`railway up`), después de `npm test`. Son la guía del motor y el trabajo programado que retoma las facturas que el SRI no terminó. No hay migración ni variable nueva. Después se comprueba en el registro de Railway la línea «facturación: retoma las facturas pendientes cada 2 minutos».
+2. **condomanager `080e177`:** el ejemplo del correo de facturación dice `facturacion@condomanager.vip`; decía `.com`, un dominio que no es nuestro. Gina creó esa dirección el 1-ene en el reenvío de correo de Cloudflare.
+3. **diseno-sorsabsa:** este registro, con `npm version patch`.
 
 **Subida del 31-dic, hacia las 08:00 (hecha, con el «si» de Gina): privacidad, eliminar mi cuenta y cada quien ve lo suyo.** Iba para el 1-ene; se adelantó para que Gina la pruebe hoy y el 1-ene ya esté probada. Es condomanager `dd8a5d2` (privacidad), `d9099f3` (eliminar mi cuenta) y `dacc61b` (cada quien ve lo suyo), READY en Vercel.
 - **Base real, en este orden:** `20261231110000_datos_sensibles_con_autorizacion`, `20261231130000_eliminar_cuenta_con_plazo` y `20261231140000_cada_quien_ve_lo_suyo` antes de subir; `20261231120000_quitar_datos_sensibles_de_residentes` después del READY (las cuatro columnas estaban vacías). Antes se respaldaron las funciones, las reglas y las vistas.
@@ -723,8 +726,8 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
     - En el motor quedaron el emisor, la firma activa, la factura AUTORIZADA y las dos respuestas del SRI (recepción y autorización). La numeración de pruebas espera la 2.
     - CondoManager se quedó solo con el RUC del emisor y borró su copia de la firma (0 archivos en el almacenamiento).
   - **Sigue** (Gina, 1-ene: «si», a seguir con el trabajo programado y el PDF):
-    - el trabajo programado que retoma las facturas que el SRI no terminó. Desde el 1-ene-2026 el SRI ya no da días de gracia para recibir una factura, así que reintenta en minutos;
-    - el PDF (RIDE);
+    - ✅ **el trabajo programado que retoma las facturas que el SRI no terminó** (pagos-sorsabsa `bad31a7`, 1-ene-2027; sin subir). Corre dentro de pagos-sorsabsa cada 2 minutos, porque desde el 1-ene-2026 el SRI ya no da días de gracia para recibir una factura. Pruebas: 65/65, con 5 nuevas; la búsqueda de pendientes se probó contra la base de Railway en una transacción que se deshizo. Detalle: `pagos-sorsabsa/lib/facturacion/README.md` §3, «Reintentos»;
+    - el PDF (RIDE). Ficha técnica 2.35, leída: tiene validez tributaria (9.19), el modelo está en el Anexo 2, y el código de barras es opcional (9.20). Necesita una librería de PDF en pagos-sorsabsa: se pidió permiso a Gina el 1-ene;
     - **anular una factura dentro del plazo** (pedido de Gina, 1-ene). La norma está leída: hasta el día 7 del mes siguiente, nunca si es a consumidor final; pasado el plazo, nota de crédito. Se anula en SRI en Línea y el motor la registra y avisa al comprador. Detalle y artículos: `pagos-sorsabsa/lib/facturacion/README.md` §3, «Anulación»;
     - corregir y reenviar una factura devuelta;
     - la nota de crédito;
