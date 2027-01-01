@@ -227,11 +227,18 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Decidido (Gina, 1-ene): cada plan tiene una base.** Es lo que trae todo plan más lo que trae ese plan (condomanager.vip: el Premium trae Caja chica y Contabilidad; el Profesional y el Premium, la Facturación SRI). Funciona por tener el plan pagado, sin activarla. Lo que el plan no trae se contrata aparte, aunque venga en otro plan; si el comité sube a un plan que lo trae, deja de cobrarse. La factura lleva el plan, en cero su base y con su valor lo contratado aparte. El botón debajo de cada plan en la web fija ese plan desde el registro (Inicial, Profesional y Premium; el del Premium decía «Contactar Ventas» y ahora dice «Comenzar Demo Gratis» y abre su registro); los «Solicitar Demo» de la portada, el verde de arriba y el blanco del final, no son de un plan y van con el Inicial, y su enlace lo dice. En Suscripción, ese plan sale como «Tu plan · demo». **Construido, probado y subido (1-ene).** Falta: lo que el comité prueba solo se cobra al precio que eligió, desde el pago que sigue al fin de la prueba, con la compra desde el marketplace.
 - **Falta:**
   - mandar la factura por correo al comité (hoy se descarga);
-  - el tope de 50 usuarios del plan Inicial;
   - los meses de mora que el comité tolera antes de que un usuario deje de contar;
   - el alcance por módulo (solo la directiva o toda la comunidad);
   - la compra de módulos desde el marketplace con el precio elegido, y el aviso 7, 3 y 1 días antes de que termine una prueba;
-  - ⚠️ **módulos que la web vende y no están construidos:** Contabilidad (Premium) no tiene pantallas; la Facturación SRI del comité (Profesional y Premium) tiene pantallas y motor, pero el módulo no está en el catálogo, y la regla que deja cobrar servicios ya lo exige; la multi-firma del Premium no existe; RRHH y Visitantes se ofrecen con prueba y no tienen pantallas; Expediente va en la rama `documentos-expedientes`. Recomendado: no ofrecer en el marketplace lo que no tiene pantallas;
+  - ⚠️ **Lo que los planes prometen en la web y falta construir** (revisado el 1-ene, noche, contra condomanager.vip y el catálogo; Gina: «si acaso falta algun modulo que se ofrece en los planes lo pones en la hoja de ruta para desarrollarlo»). Primero lo que impide vender un plan:
+    1. **Facturación Electrónica SRI (Profesional y Premium).** El motor y las pantallas existen, pero el módulo `facturacion` no está en el catálogo, y la regla que deja cobrar servicios ya lo exige. Crearlo incluido en Profesional y Premium; en el Inicial se vende aparte al precio que fije Gina. Sin él no se puede vender el Profesional.
+    2. **Contabilidad, «Mapeo avanzado de cuentas contables» (Premium).** Está en borrador y no tiene pantallas, pero el Premium la cuenta entre lo que trae. Base: `condomanager/docs/CONTABILIDAD-Y-TRIBUTACION.md`.
+    3. **La conciliación rápida, de «Control de caja y conciliación rápida» (Premium).** La caja chica existe (paso 1, 31-dic); cruzar los pagos con el estado de cuenta del banco no existe.
+    4. **La multi-firma, de «Facturación SRI ilimitada y multi-firma» (Premium).** No existe. «Ilimitada» supone un tope de facturas en el Profesional que no está definido: **decide Gina** el tope, o quitar la palabra de la web.
+    5. **El tope de 50 usuarios activos (Inicial).** No se aplica todavía.
+    6. **Soporte prioritario 24/7 y consultoría de configuración inicial (Premium).** No son módulos sino servicios: **decide Gina** quién los presta y por qué canal.
+    - Mientras falten 2, 3 y 4, el Premium se vende con menos de lo que dice la web: construirlos antes de venderlo, o que Gina ajuste el texto de la web.
+    - Lo demás que prometen los planes existe: administración de residentes, pagos con PayPhone, recaudación, comunicados, mensajería, morosidad y reportes. RRHH y Visitantes están en borrador: no se ofrecen en el marketplace y ningún plan los promete.
   - lo que la web anuncia desde el Profesional y el sistema da a todos los planes: mensajería directa, recaudación automática y morosidad, centro de reportes.
 - **Para probar (Gina), ya en producción:**
   1. En el Condominio Demo, registra un RUC y la razón social en Configuración → Legales.
@@ -250,6 +257,13 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - Pruebas: `test:correo-del-comite` 6/6, nuevo, con 12 de 12 mutaciones detectadas; `registro-y-salida` 3/3 y `eliminar-cuenta` 6/6; tsc limpio. Detalle: `CORREO-DE-CADA-CONDOMINIO.md` §2.
 - **Para probar (Gina):** en el Demo, como administración, aprobar o registrar un pago del lote de la cuenta de propietaria. En el correo «pago aprobado» que le llega, pulsar «Responder»: el destinatario debe ser el correo del Demo, y el pie debe decir «Si respondes este correo, tu respuesta le llega a Condominio Demo». En Perfil del condominio → Contacto, debajo de «Email», sale la explicación.
 - **Decide Gina:** a qué dirección responden los correos de la plataforma: la bienvenida del administrador y los avisos de la suscripción, que dicen «respóndenos este correo». Recomendado: soporte@condomanager.vip, que ya reenvía Cloudflare y es la del responsable de los datos.
+
+**La ficha del módulo dice en qué planes viene (1-ene, noche; subido).** Gina: «debería haber un campo que diga en que planes se incluye para saber en cuales están» y «ademas es un formulario largo, debe ser optimizado».
+
+- **Cómo queda.** La ficha de cada módulo en el Superadmin va en dos columnas: «El módulo» y «Cómo se vende». La segunda trae «Incluido en los planes» (Inicial, Profesional, Premium) y, debajo, las condiciones de venta. Arriba, «Incluido en» resume lo guardado, y el botón de guardar queda siempre a la vista. Al marcar un plan se marcan los de arriba, porque lo que trae un plan lo traen también los de arriba (la base ya lo exigía). Las dos listas del catálogo dicen «Incluido en Premium». La ficha de módulo nuevo es la misma.
+- **Corregido de paso.** La ficha rechazaba la clave «caja_chica» (solo aceptaba guiones), así que ningún módulo con guion bajo se podía guardar. Al editar, la clave ya no se cambia, porque el sistema reconoce el módulo por ella. Eliminar un módulo ya no abre una ventana encima.
+- **Comprobado.** Pruebas del marketplace 10/10: la escalera de planes contra la regla de la base en todos los casos, caja_chica, una sola ficha y nada de ventanas encima. Rompiendo a propósito cada regla, las pruebas lo detectan (4 de 4). condomanager `c660fc8`.
+- **Para probar (Gina).** Abrir la ficha de Caja Chica (la de tu captura): arriba dice «Incluido en: Premium», a la derecha Premium está marcado, y «Guardar cambios» guarda.
 
 **El marketplace se compra (1-ene, noche; subido).** Gina: «planes y modulos a prueba, los modulos se facturan en la facturación del mes siguiente, un modulo extra a un plan es cobrado, solo su negociación puede "cambiar" las condiciones de cobro del modulo». Lo que manda: `condomanager/docs/modulos.md` §15, «El marketplace se compra».
 
@@ -480,7 +494,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - Figura en los planes Profesional y Premium.
   - Dentro del sistema, el Plan Profesional se describe como «Usuarios activos ilimitados + Facturación SRI» (`condomanager/lib/suscripcion/planes.ts`). Eso es lo que lee el comité al pagar en Suscripción.
   - Hoy CondoManager emite solo recibos internos: el módulo Facturación no existe (`condomanager/docs/CONTABILIDAD-Y-TRIBUTACION.md` §1).
-- **Premium** promete también «Control de caja y conciliación rápida», que no existe.
+- **Premium** promete también «Control de caja y conciliación rápida», que no existe. (1-ene: la caja chica ya existe; la conciliación sigue pendiente, en «Lo que los planes prometen en la web y falta construir».)
 - **Las cifras y los testimonios.**
   - La banda dice «+100 condominios activos», «12k+ unidades gestionadas», «99.9% disponibilidad» y «<24h tiempo de respuesta».
   - Hay tres testimonios con nombre, cargo y conjunto.
