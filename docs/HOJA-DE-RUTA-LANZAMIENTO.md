@@ -148,7 +148,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 4. **condomanager `cc6b3a0`**, READY en Vercel, subido después de Railway. Llega al motor con `PAGOS_API_URL` y `PAGOS_API_KEY`, las mismas variables de la bóveda de PayPhone, que el 30-dic se comprobó que entra. Producción comprobada: las tres rutas de Superadmin (`facturacion`, `firma` y `facturacion/prueba`) piden sesión (401), la pantalla de Configuración lleva a iniciar sesión, y Vercel no registró errores desde la subida.
 5. **diseno-sorsabsa:** `22a3332`, `4428975` y este registro, con `npm version patch`.
 
-**Lo prueba Gina en Superadmin → Configuración (su firma vence el 30-ene-2027):**
+**Lo probó Gina en Superadmin → Configuración el 1-ene: la factura de prueba salió autorizada por el SRI a las 07:48** (ver «Facturación electrónica»). Los pasos fueron:
 
 1. En «Datos y Parámetros», revisa los datos (son los que CondoManager guardaba) y pulsa «Guardar Parámetros»: pasan al motor.
 2. En «Firma Electrónica Plataforma», vuelve a subir la misma `.p12` con su contraseña. El motor la revisa y la guarda, y CondoManager borra su copia; la pantalla lo avisa antes.
@@ -719,7 +719,10 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
       - las seis rutas. Contrato: `pagos-sorsabsa/lib/facturacion/README.md` §6.
     - condomanager `cc6b3a0`: Superadmin → Configuración guarda el emisor y la firma en el motor, y suma la pestaña «Factura de prueba». CondoManager se queda solo con el RUC del emisor. La copia de la firma que guardaba se borra cuando la firma pasa al motor, porque una llave privada no se guarda en dos lugares. Detalle: `condomanager/docs/facturacion.md` §3.
     - Pruebas: pagos-sorsabsa 60/60, con 13 del motor nuevo. El esquema pasó 16 comprobaciones en la base de Railway, dentro de una transacción que se deshizo. CondoManager: `test:emisor-plataforma` 8/8, las otras 21 suites bien y `tsc` sin errores. Cada defecto que las pruebas vigilan se probó metiéndolo a propósito.
-  - **Sigue:** la primera factura autorizada en el ambiente de pruebas, antes del 30-ene-2027, cuando venza la firma. Después:
+  - ✅ **La primera factura autorizada por el SRI, en el ambiente de pruebas** (1-ene-2027, 07:48; la emitió Gina desde Superadmin, con su firma, que vence el 30-ene-2027). Es la 002-101-000000001, por USD 1,15.
+    - En el motor quedaron el emisor, la firma activa, la factura AUTORIZADA y las dos respuestas del SRI (recepción y autorización). La numeración de pruebas espera la 2.
+    - CondoManager se quedó solo con el RUC del emisor y borró su copia de la firma (0 archivos en el almacenamiento).
+  - **Sigue:**
     - el trabajo programado que retoma las facturas que el SRI no terminó;
     - el PDF (RIDE);
     - corregir y reenviar una factura devuelta;
