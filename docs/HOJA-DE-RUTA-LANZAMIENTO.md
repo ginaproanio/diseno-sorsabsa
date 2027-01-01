@@ -722,10 +722,12 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - ✅ **La primera factura autorizada por el SRI, en el ambiente de pruebas** (1-ene-2027, 07:48; la emitió Gina desde Superadmin, con su firma, que vence el 30-ene-2027). Es la 002-101-000000001, por USD 1,15.
     - En el motor quedaron el emisor, la firma activa, la factura AUTORIZADA y las dos respuestas del SRI (recepción y autorización). La numeración de pruebas espera la 2.
     - CondoManager se quedó solo con el RUC del emisor y borró su copia de la firma (0 archivos en el almacenamiento).
-  - **Sigue:**
-    - el trabajo programado que retoma las facturas que el SRI no terminó;
+  - **Sigue** (Gina, 1-ene: «si», a seguir con el trabajo programado y el PDF):
+    - el trabajo programado que retoma las facturas que el SRI no terminó. Desde el 1-ene-2026 el SRI ya no da días de gracia para recibir una factura, así que reintenta en minutos;
     - el PDF (RIDE);
+    - **anular una factura dentro del plazo** (pedido de Gina, 1-ene). La norma está leída: hasta el día 7 del mes siguiente, nunca si es a consumidor final; pasado el plazo, nota de crédito. Se anula en SRI en Línea y el motor la registra y avisa al comprador. Detalle y artículos: `pagos-sorsabsa/lib/facturacion/README.md` §3, «Anulación»;
     - corregir y reenviar una factura devuelta;
+    - la nota de crédito;
     - la Fase 2: la factura de cada suscripción pagada.
   - **No se usa un `.env` con los datos del emisor** (lo propuso Claude escritorio el 1-ene). El emisor es un dato del motor, no una variable del servidor: el mismo motor factura para SORSABSA y para cada comité (`pagos-sorsabsa/lib/facturacion/README.md` §3).
   - Hallazgo: el recibo del comité y la factura no pueden compartir el contador de números (`condomanager/docs/facturacion.md` §2).
