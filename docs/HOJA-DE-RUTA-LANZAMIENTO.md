@@ -255,15 +255,16 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 - **Cómo opera.**
   1. Lo que trae el plan está activo y va en cero en la factura.
-  2. Un módulo extra se compra en Configuración → Suscripción: el administrador elige por usuario activado o por módulo, al precio del catálogo, y antes de activarlo ve su prueba, desde cuándo se factura y cuánto sería hoy.
+  2. Un módulo extra se compra en «Marketplace», la primera entrada del menú del administrador: elige por usuario activado o por módulo, al precio del catálogo, y antes de activarlo ve su prueba, desde cuándo se factura y cuánto sería hoy.
   3. Al terminar la prueba, el módulo sigue funcionando y entra completo en el pago siguiente. Ningún día de prueba se cobra.
   4. 7, 3 y 1 días antes de ese pago la administración recibe el aviso por la campana y el correo; si lo desactiva antes, no entra.
   5. Solo una negociación registrada cambia las condiciones (otro precio, o gratis con su motivo).
 - **Lo corregido.** Expediente (sectores 45 y 46) y Reservas (46) estaban «gratis» por una migración del 30-dic que citaba un contrato de la asociación que no existe. Volvieron a prueba desde el día en que se activaron, por usuario al precio del catálogo: Expediente hasta el 29-ene ($0,50), Reservas hasta el 25-ene ($0,15). Los módulos que tenían 0 días de prueba quedaron con 30.
 - **Comprobado.** Pruebas de la base con el cambio, deshechas al terminar: marketplace 33, cobro 17, base de cada plan 4, condiciones de venta 17, solo lectura 7. Se detectan cuatro fallas metidas a propósito. tsc limpio; pruebas de la aplicación 6/6, 13/13, 5/5 y 3/3. Aplicado en la base y verificado. Subido en condomanager `f2a0f54` y `881dc88`.
-- **Para probar (Gina).** Entrar como administradora del Sector 46 → Configuración → Suscripción. Expediente y Reservas dicen «Prueba hasta…». Un módulo no activado muestra «Por usuario» y «Por módulo» con su precio, y pregunta antes de activarlo.
+- **Para probar (Gina).** Entrar como administradora del Sector 46 → Marketplace (primera entrada del menú). Expediente y Reservas dicen «Prueba hasta…». Un módulo no activado muestra «Por usuario» y «Por módulo» con su precio, y pregunta antes de activarlo.
 - **Decide Gina.** El precio de Gestión documental y de Firmas: sin precio en el catálogo, el administrador las ve y no puede comprarlas.
 - **Límite conocido.** Quien desactiva un módulo antes del pago y lo reactiva después lo usa sin pagar hasta el pago siguiente. Cerrarlo pide cobrar los días desde la reactivación.
+- **Corregido el mismo día** (condomanager `d2415b7`): el mensaje del bloqueo, el enlace para pagar y el aviso antes de facturar decían «Configuración → Suscripción», que no existe en el menú. Ahora dicen «el Marketplace».
 
 **El bloqueo, la cuenta de demostración y el gratis con motivo (1-ene, noche; subido).** Gina: «construye el bloqueo»; «condominio demo debe tener una excepción, este sirve para capacitar al personal de ventas así que además de estar en plan inicial se le activa todos los módulos gratis»; «para darlo gratis es porque había una negociación».
 
