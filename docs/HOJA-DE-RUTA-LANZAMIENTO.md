@@ -156,14 +156,21 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 - **Primer intento de Gina (1-ene, 07:34): su pestaña seguía con la pantalla de antes de la subida.** Al guardar salió «new row violates row-level security policy for table "global_config"», porque la pantalla vieja guardaba directo en la base; la nueva guarda por el servidor y el motor. La firma que subió desde ahí no llegó al motor. Se comprobó que nada cambió: el motor sigue con 0 emisores, 0 firmas y 0 facturas, y los datos de CondoManager son los de la noche anterior. Se resuelve recargando la página (Ctrl+Shift+R). La aplicación no guarda páginas en el navegador: no tiene service worker y la página se sirve con `max-age=0`.
 
-**Próxima subida (espera el sí de Gina), en este orden:**
-1. **pagos-sorsabsa `d9a4d90`, `3f92bfa`, `bad31a7` y `5fe0f9b`**, a GitHub y a Railway (`railway up`), después de `npm test`. Son la guía del motor, el trabajo programado que retoma las facturas que el SRI no terminó y el PDF de la factura (la ruta `facturacion-ride`). No hay migración ni variable nueva; Railway instala `pdf-lib` al construir. Después se comprueba:
-   - en el registro de Railway, la línea «facturación: retoma las facturas pendientes cada 2 minutos»;
-   - que `/api/facturacion-ride` responde 401 sin llave.
-2. **condomanager `080e177` y `61bc7fe`**, después del motor, porque el botón del PDF pide a su ruta nueva:
-   - `080e177`: el ejemplo del correo de facturación dice `facturacion@condomanager.vip`; decía `.com`, un dominio que no es nuestro. Gina creó esa dirección el 1-ene en el reenvío de correo de Cloudflare;
+**Tercera subida del 1-ene, hacia las 08:36 (hecha, con el «si» de Gina): el trabajo programado y el PDF de la factura.** Se hizo en este orden:
+
+1. **pagos-sorsabsa `d9a4d90`, `3f92bfa`, `bad31a7` y `5fe0f9b`**, en GitHub y en Railway (SUCCESS), después de `npm test` (78/78). No hubo migración ni variable nueva; Railway instaló `pdf-lib` al construir.
+   - El registro de Railway muestra montadas las siete rutas `api/facturacion-*`, con la nueva `facturacion-ride`, y la línea «facturación: retoma las facturas pendientes cada 2 minutos».
+   - La primera vuelta del trabajo programado corrió sin errores. No había facturas pendientes: la única que hay está autorizada.
+   - Sin llave, las rutas responden 401; una ruta que no existe, 404.
+2. **condomanager `080e177` y `61bc7fe`**, READY en Vercel, subidos después del motor porque el botón del PDF pide a su ruta nueva.
+   - `080e177`: el ejemplo del correo de facturación dice `facturacion@condomanager.vip`; decía `.com`, un dominio que no es nuestro. Gina creó esa dirección el 1-ene en el reenvío de correo de Cloudflare.
    - `61bc7fe`: en «Factura de prueba», la factura autorizada se descarga también en PDF.
-3. **diseno-sorsabsa:** este registro, con `npm version patch`.
+   - Producción comprobada: la descarga de la factura de prueba, en PDF y en XML, pide sesión (401). La pantalla de Configuración lleva a iniciar sesión, y Vercel no registró errores desde la subida.
+3. **diseno-sorsabsa:** `cd18fca`, `b53d800`, `feac131`, `f7fecf3`, `071ef42` y este registro, con `npm version patch`.
+
+**Para probar el PDF (Gina):** en Superadmin → Configuración → «Factura de prueba», emitir otra factura. Saldrá la 002-101-000000002, porque la pantalla no guarda la primera al recargar; en pruebas no tiene validez. Cuando diga «Autorizada por el SRI», pulsar «Descargar la factura en PDF».
+
+**Próxima subida (espera el sí de Gina):** pagos-sorsabsa `b16d1f7`. Es solo la guía del motor, que ya dice que esto está subido: va a GitHub y no hace falta Railway.
 
 **Subida del 31-dic, hacia las 08:00 (hecha, con el «si» de Gina): privacidad, eliminar mi cuenta y cada quien ve lo suyo.** Iba para el 1-ene; se adelantó para que Gina la pruebe hoy y el 1-ene ya esté probada. Es condomanager `dd8a5d2` (privacidad), `d9099f3` (eliminar mi cuenta) y `dacc61b` (cada quien ve lo suyo), READY en Vercel.
 - **Base real, en este orden:** `20261231110000_datos_sensibles_con_autorizacion`, `20261231130000_eliminar_cuenta_con_plazo` y `20261231140000_cada_quien_ve_lo_suyo` antes de subir; `20261231120000_quitar_datos_sensibles_de_residentes` después del READY (las cuatro columnas estaban vacías). Antes se respaldaron las funciones, las reglas y las vistas.
@@ -710,7 +717,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
     - Tiene que ser uno solo porque las suscripciones de todos los productos salen del mismo RUC y del mismo punto de emisión: con una facturación por producto, dos podrían emitir el mismo número y el SRI rechaza el segundo.
   - **Dónde vive (Gina, 31-dic: «metelo en pagos-sorsabsa»):** dentro de pagos-sorsabsa, para no sumar un servicio a Railway. Tiene su propio esquema (`facturacion`), su carpeta, sus rutas y su contrato, sin tablas compartidas con Pagos. Así sacarlo a un servicio propio es mover una carpeta, sin mover datos. Las reglas y los pasos para sacarlo: `pagos-sorsabsa/lib/facturacion/README.md` §2.
   - **Estado al 1-ene-2027:** las dos ramas `modulo-facturacion` están juntadas con `main` y en GitHub (comprobado con git el 1-ene). Las copias `C:\pagos-sorsabsa-facturacion` y `C:\condomanager-facturacion` quedaron sin trabajo propio.
-    - pagos-sorsabsa, el motor. Paso 1 (`a65f33e`): clave de acceso y XML de la factura. Paso 2 (`01b1eae`, subido el 1-ene): la firma XAdES-BES. Paso 3 (`b748f09`, 1-ene, **sin subir**): el envío al SRI y la consulta de la autorización. Paso 4 (`bb419ed`, 1-ene, **sin subir**): emisores, firmas y facturas guardados, y seis rutas `api/facturacion-*`. `npm test` 60/60. Los pasos 1 y 2 están en Railway desde el 1-ene, con la actualización de librerías (`f8cf95e`). El documento que manda: `pagos-sorsabsa/lib/facturacion/README.md`.
+    - pagos-sorsabsa, el motor. Paso 1 (`a65f33e`): clave de acceso y XML de la factura. Paso 2 (`01b1eae`, subido el 1-ene): la firma XAdES-BES. Paso 3 (`b748f09`, subido el 1-ene): el envío al SRI y la consulta de la autorización. Paso 4 (`bb419ed`, subido el 1-ene): emisores, firmas y facturas guardados, y seis rutas `api/facturacion-*`. `npm test` 60/60. Los pasos 1 y 2 están en Railway desde el 1-ene, con la actualización de librerías (`f8cf95e`); los pasos 3 y 4, desde la «Segunda subida del 1-ene». El documento que manda: `pagos-sorsabsa/lib/facturacion/README.md`.
     - condomanager: `docs/facturacion.md` (lo que le toca al módulo del comité), las migraciones de la naturaleza jurídica y de la matriz, y la pantalla de Superadmin → Configuración → Facturación. El motor estuvo un rato en esta rama (`cedd9df`) y se pasó a pagos-sorsabsa sin cambiar su lógica.
   - **Orden:** 1) el motor; 2) SORSABSA factura las suscripciones; 3) el módulo del comité; 4) notas de crédito y reportes; 5) el producto propio.
   - ✅ **La firma XAdES-BES** (pagos-sorsabsa `01b1eae`, 1-ene-2027), con `node-forge`, instalada con el sí de Gina el 1-ene. El XML ahora sale en forma canónica, que es sobre lo que el SRI comprueba la firma: con el escapado anterior, un nombre como «O'Brien» habría dado una firma inválida. Pruebas con certificados inventados y un verificador propio: 9/9.
@@ -730,8 +737,8 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
     - En el motor quedaron el emisor, la firma activa, la factura AUTORIZADA y las dos respuestas del SRI (recepción y autorización). La numeración de pruebas espera la 2.
     - CondoManager se quedó solo con el RUC del emisor y borró su copia de la firma (0 archivos en el almacenamiento).
   - **Sigue** (Gina, 1-ene: «si», a seguir con el trabajo programado y el PDF):
-    - ✅ **el trabajo programado que retoma las facturas que el SRI no terminó** (pagos-sorsabsa `bad31a7`, 1-ene-2027; sin subir). Corre dentro de pagos-sorsabsa cada 2 minutos, porque desde el 1-ene-2026 el SRI ya no da días de gracia para recibir una factura. Pruebas: 65/65, con 5 nuevas; la búsqueda de pendientes se probó contra la base de Railway en una transacción que se deshizo. Detalle: `pagos-sorsabsa/lib/facturacion/README.md` §3, «Reintentos»;
-    - ✅ **el PDF de la factura (RIDE)** (pagos-sorsabsa `5fe0f9b` y condomanager `61bc7fe`, 1-ene-2027; sin subir), con la librería `pdf-lib`, que Gina aprobó el 1-ene («si»):
+    - ✅ **el trabajo programado que retoma las facturas que el SRI no terminó** (pagos-sorsabsa `bad31a7`, 1-ene-2027; subido el 1-ene, ver «Tercera subida del 1-ene»). Corre dentro de pagos-sorsabsa cada 2 minutos, porque desde el 1-ene-2026 el SRI ya no da días de gracia para recibir una factura. Pruebas: 65/65, con 5 nuevas; la búsqueda de pendientes se probó contra la base de Railway en una transacción que se deshizo. Detalle: `pagos-sorsabsa/lib/facturacion/README.md` §3, «Reintentos»;
+    - ✅ **el PDF de la factura (RIDE)** (pagos-sorsabsa `5fe0f9b` y condomanager `61bc7fe`, 1-ene-2027; subido el 1-ene, ver «Tercera subida del 1-ene»), con la librería `pdf-lib`, que Gina aprobó el 1-ene («si»):
       - El motor lo arma con el XML que autorizó el SRI, como el modelo del Anexo 2 de la ficha técnica 2.35: hoja A4, solo los subtotales que tiene la factura, y el código de barras no va porque es opcional (9.20).
       - En pruebas lleva el aviso «sin validez tributaria».
       - En Superadmin → «Factura de prueba», la factura autorizada trae el botón «Descargar la factura en PDF».
