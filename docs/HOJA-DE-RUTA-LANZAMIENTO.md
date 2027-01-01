@@ -251,6 +251,20 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - **Para probar (Gina):** en el Demo, como administración, aprobar o registrar un pago del lote de la cuenta de propietaria. En el correo «pago aprobado» que le llega, pulsar «Responder»: el destinatario debe ser el correo del Demo, y el pie debe decir «Si respondes este correo, tu respuesta le llega a Condominio Demo». En Perfil del condominio → Contacto, debajo de «Email», sale la explicación.
 - **Decide Gina:** a qué dirección responden los correos de la plataforma: la bienvenida del administrador y los avisos de la suscripción, que dicen «respóndenos este correo». Recomendado: soporte@condomanager.vip, que ya reenvía Cloudflare y es la del responsable de los datos.
 
+**El marketplace se compra (1-ene, noche; subido).** Gina: «planes y modulos a prueba, los modulos se facturan en la facturación del mes siguiente, un modulo extra a un plan es cobrado, solo su negociación puede "cambiar" las condiciones de cobro del modulo». Lo que manda: `condomanager/docs/modulos.md` §15, «El marketplace se compra».
+
+- **Cómo opera.**
+  1. Lo que trae el plan está activo y va en cero en la factura.
+  2. Un módulo extra se compra en Configuración → Suscripción: el administrador elige por usuario activado o por módulo, al precio del catálogo, y antes de activarlo ve su prueba, desde cuándo se factura y cuánto sería hoy.
+  3. Al terminar la prueba, el módulo sigue funcionando y entra completo en el pago siguiente. Ningún día de prueba se cobra.
+  4. 7, 3 y 1 días antes de ese pago la administración recibe el aviso por la campana y el correo; si lo desactiva antes, no entra.
+  5. Solo una negociación registrada cambia las condiciones (otro precio, o gratis con su motivo).
+- **Lo corregido.** Expediente (sectores 45 y 46) y Reservas (46) estaban «gratis» por una migración del 30-dic que citaba un contrato de la asociación que no existe. Volvieron a prueba desde el día en que se activaron, por usuario al precio del catálogo: Expediente hasta el 29-ene ($0,50), Reservas hasta el 25-ene ($0,15). Los módulos que tenían 0 días de prueba quedaron con 30.
+- **Comprobado.** Pruebas de la base con el cambio, deshechas al terminar: marketplace 33, cobro 17, base de cada plan 4, condiciones de venta 17, solo lectura 7. Se detectan cuatro fallas metidas a propósito. tsc limpio; pruebas de la aplicación 6/6, 13/13, 5/5 y 3/3. Aplicado en la base y verificado. Subido en condomanager `f2a0f54` y `881dc88`.
+- **Para probar (Gina).** Entrar como administradora del Sector 46 → Configuración → Suscripción. Expediente y Reservas dicen «Prueba hasta…». Un módulo no activado muestra «Por usuario» y «Por módulo» con su precio, y pregunta antes de activarlo.
+- **Decide Gina.** El precio de Gestión documental y de Firmas: sin precio en el catálogo, el administrador las ve y no puede comprarlas.
+- **Límite conocido.** Quien desactiva un módulo antes del pago y lo reactiva después lo usa sin pagar hasta el pago siguiente. Cerrarlo pide cobrar los días desde la reactivación.
+
 **El bloqueo, la cuenta de demostración y el gratis con motivo (1-ene, noche; subido).** Gina: «construye el bloqueo»; «condominio demo debe tener una excepción, este sirve para capacitar al personal de ventas así que además de estar en plan inicial se le activa todos los módulos gratis»; «para darlo gratis es porque había una negociación».
 
 - **Inventario al 1-ene** (motor de pagos y base de CondoManager):
@@ -896,6 +910,9 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
     1. **Un transversal.** SORSABSA factura las suscripciones de todos sus productos con el mismo sistema: DomusCRM a EcoInmobiliaria, CondoManager al comité. El emisor es siempre SORSABSA (hoy Gina, con su RUC).
     2. **Un módulo de CondoManager.** El comité lo contrata en el Marketplace y factura sus servicios a los propietarios. El motor es el mismo; el emisor es el comité, con su RUC y su firma.
     3. **Un producto que se puede vender solo** (futuro).
+    - Gina, 1-ene-2027: «facturacion es como condomanager un producto más pero tiene una particularidad, que también es transversal, es decir se puede vender a cualquiera pero también puede ser contratado como modulo dentro de condomanager».
+    - En CondoManager es un módulo del catálogo. Viene en el Profesional y el Premium, como dice condomanager.vip. El Inicial lo compra en el marketplace con las reglas de todos: prueba, se factura desde el pago siguiente, y solo una negociación cambia las condiciones.
+    - **Falta:** el módulo `facturacion` no está en el catálogo, y la regla que deja al comité cobrar servicios ya lo exige. Su precio para el Inicial lo fija Gina.
     - Es el modelo del Convertidor: transversal el motor, vertical la app.
     - Tiene que ser uno solo porque las suscripciones de todos los productos salen del mismo RUC y del mismo punto de emisión: con una facturación por producto, dos podrían emitir el mismo número y el SRI rechaza el segundo.
   - **Dónde vive (Gina, 31-dic: «metelo en pagos-sorsabsa»):** dentro de pagos-sorsabsa, para no sumar un servicio a Railway. Tiene su propio esquema (`facturacion`), su carpeta, sus rutas y su contrato, sin tablas compartidas con Pagos. Así sacarlo a un servicio propio es mover una carpeta, sin mover datos. Las reglas y los pasos para sacarlo: `pagos-sorsabsa/lib/facturacion/README.md` §2.
