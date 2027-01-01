@@ -7,7 +7,7 @@
 > Blanca Sector 46). Infraestructura vigente: `ARQUITECTURA-ECOSISTEMA.md`
 > §2-bis y §2-ter. Detalle por fases del producto: `condomanager/docs/ROADMAP.md`.
 
-Última actualización: 31-dic-2026.
+Última actualización: 1-ene-2027.
 
 ## Meta
 
@@ -140,7 +140,19 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - ✅ **Librerías de pagos-sorsabsa** (`f8cf95e`): `npm audit` marcaba tres avisos en librerías que trae express (uno crítico, uno alto y uno moderado), anteriores a node-forge. Con `npm audit fix` en dos pasadas, sin `--force`, express pasó de 4.22.2 a 4.22.3 y quedan 0 avisos; `npm test` 31/31. Solo cambió `package-lock.json`.
 - **diseno-sorsabsa:** `10f3111`, `bf971fe` y este registro, con `npm version patch`.
 
-**Próxima subida (espera el sí de Gina):** pagos-sorsabsa `b748f09`, el envío al SRI y la consulta de la autorización. Va solo a GitHub: ninguna ruta lo usa todavía, así que Railway no se despliega.
+**Próxima subida (espera el sí de Gina), en este orden: la facturación de SORSABSA por el motor y la factura de prueba.**
+
+1. **Base de Railway:** la migración `pagos-sorsabsa/migraciones/20270101_facturacion_esquema.sql`, que crea el esquema `facturacion`. Solo agrega tablas; no toca `pagos`. Ya se ensayó dentro de una transacción que se deshizo (16 comprobaciones OK).
+2. **Railway, servicio pagos-sorsabsa:** la variable nueva `FACTURACION_MASTER_KEY`, 32 bytes al azar, con la que se guardan cifradas las firmas. Nadie la escribe ni la lee: se genera ahí mismo. Si se pierde, hay que volver a subir las firmas.
+3. **pagos-sorsabsa `b748f09`, `bb419ed` y `d330f6b`**, a GitHub y a Railway (`railway up`). Después se comprueba en el registro de Railway que montó las seis rutas `api/facturacion-*`.
+4. **condomanager `cc6b3a0`**, a Vercel, después de Railway: si sube antes, Superadmin → Configuración muestra el error del motor en vez de los datos.
+5. **diseno-sorsabsa:** este registro, con `npm version patch`.
+
+**Después de la subida, Gina prueba en Superadmin → Configuración:**
+
+1. En «Datos y Parámetros», revisa los datos (son los que CondoManager guardaba) y pulsa «Guardar Parámetros»: pasan al motor.
+2. En «Firma Electrónica Plataforma», vuelve a subir la misma `.p12` con su contraseña. El motor la revisa y la guarda, y CondoManager borra su copia; la pantalla lo avisa antes.
+3. En «Factura de prueba», pulsa «Emitir factura de prueba». Debe salir «Autorizada por el SRI», con número 002-101-000000001 y su número de autorización. Si sale «Recibida», se pulsa «Consultar otra vez» en unos minutos. Si sale «Devuelta» o «No autorizada», la pantalla muestra lo que dijo el SRI.
 
 **Subida del 31-dic, hacia las 08:00 (hecha, con el «si» de Gina): privacidad, eliminar mi cuenta y cada quien ve lo suyo.** Iba para el 1-ene; se adelantó para que Gina la pruebe hoy y el 1-ene ya esté probada. Es condomanager `dd8a5d2` (privacidad), `d9099f3` (eliminar mi cuenta) y `dacc61b` (cada quien ve lo suyo), READY en Vercel.
 - **Base real, en este orden:** `20261231110000_datos_sensibles_con_autorizacion`, `20261231130000_eliminar_cuenta_con_plazo` y `20261231140000_cada_quien_ve_lo_suyo` antes de subir; `20261231120000_quitar_datos_sensibles_de_residentes` después del READY (las cuatro columnas estaban vacías). Antes se respaldaron las funciones, las reglas y las vistas.
@@ -398,7 +410,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - ✅ **La mora según el Decreto Ejecutivo 462: construida y subida el 31-dic** (condomanager `30e1788` y `380e722`, desplegado READY; migración aplicada en la base real con respaldo previo de la configuración de morosidad; 26 de 27 pruebas de la base OK, `modulos_activacion` falla como antes; migración `supabase/migrations/20261231190000_mora_decreto_462.sql`). Se leyó el decreto firmado (RO 4.º Supl. 339, 3-ago-2026), art. 19.1: mora desde el día siguiente al vencimiento, con la tasa activa del Banco Central, por mes o fracción de mes. Ahora: sin días de gracia; la tasa sale de la tabla de tasas del Banco Central (las 12 de 2026 cargadas, con su página); el comité solo decide si cobra interés. El servidor carga la tasa de cada mes solo (`/api/cron/tasa-bce`, diario) y el superadministrador la ve y corrige en **Tasa del Banco Central**. El 46 pierde su 0,1 % diario y sus 3 días de gracia. Pruebas: `supabase/pruebas/mora_decreto_462.sql` (10, falla sin la migración) y `tests/mora-decreto-462.test.ts` (5). Falta del decreto, para propiedad horizontal: el orden de los pagos parciales (art. 19.6) y las restricciones con aviso previo (arts. 19.2 a 19.4). Detalle: condomanager `docs/CONTABILIDAD-Y-TRIBUTACION.md` §2.
 - **Pagos parciales en propiedad horizontal:** el decreto fija el orden (cobranza, intereses, extraordinarias, fondo de reserva, ordinarias más antiguas). En CondoManager el propietario elige qué paga. Antes del primer condominio en propiedad horizontal.
 - **Rubros de servicio:** un rubro que sea un servicio (por ejemplo, alquiler de parqueadero) hoy se cobra con recibo. Va con el módulo Facturación.
-- **La suscripción lleva factura de SORSABSA.** El plan se cobra con 15 % de IVA, y el sistema no emite esa factura. Hasta que exista Facturación, se emite por fuera. El primer emisor que necesita Facturación es SORSABSA; el superadmin ya guarda sus datos de facturación (`global_config`, clave `facturacion`).
+- **La suscripción lleva factura de SORSABSA.** El plan se cobra con 15 % de IVA, y el sistema no emite esa factura. Hasta que exista Facturación, se emite por fuera. El primer emisor que necesita Facturación es SORSABSA. Desde el 1-ene-2027 sus datos y su firma los guarda el motor: Superadmin → Configuración los manda allá, y CondoManager guarda solo su RUC.
 - **El cobro de la suscripción no se ha probado** (Gina, 31-dic). Es el cobro de SORSABSA a cada comité, la «capa 1».
   - Las claves de PayPhone de SORSABSA son variables de `pagos-sorsabsa` en Railway (`PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID`), en modo prueba. No están en el superadmin.
   - Recomendación: que sigan ahí, porque `pagos-sorsabsa` es el único que habla con PayPhone. En el superadmin, solo el estado: conectado, prueba o producción, sin las claves.
@@ -687,13 +699,27 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
     - Tiene que ser uno solo porque las suscripciones de todos los productos salen del mismo RUC y del mismo punto de emisión: con una facturación por producto, dos podrían emitir el mismo número y el SRI rechaza el segundo.
   - **Dónde vive (Gina, 31-dic: «metelo en pagos-sorsabsa»):** dentro de pagos-sorsabsa, para no sumar un servicio a Railway. Tiene su propio esquema (`facturacion`), su carpeta, sus rutas y su contrato, sin tablas compartidas con Pagos. Así sacarlo a un servicio propio es mover una carpeta, sin mover datos. Las reglas y los pasos para sacarlo: `pagos-sorsabsa/lib/facturacion/README.md` §2.
   - **Estado al 1-ene-2027:** las dos ramas `modulo-facturacion` están juntadas con `main` y en GitHub (comprobado con git el 1-ene). Las copias `C:\pagos-sorsabsa-facturacion` y `C:\condomanager-facturacion` quedaron sin trabajo propio.
-    - pagos-sorsabsa, el motor. Paso 1 (`a65f33e`): clave de acceso y XML de la factura. Paso 2 (`01b1eae`, subido el 1-ene): la firma XAdES-BES. Paso 3 (`b748f09`, 1-ene, **sin subir**): el envío al SRI y la consulta de la autorización. `npm test` 47/47. Ninguna ruta usa el motor todavía; los pasos 1 y 2 están en Railway desde el 1-ene, con la actualización de librerías (`f8cf95e`). El documento que manda: `pagos-sorsabsa/lib/facturacion/README.md`.
+    - pagos-sorsabsa, el motor. Paso 1 (`a65f33e`): clave de acceso y XML de la factura. Paso 2 (`01b1eae`, subido el 1-ene): la firma XAdES-BES. Paso 3 (`b748f09`, 1-ene, **sin subir**): el envío al SRI y la consulta de la autorización. Paso 4 (`bb419ed`, 1-ene, **sin subir**): emisores, firmas y facturas guardados, y seis rutas `api/facturacion-*`. `npm test` 60/60. Los pasos 1 y 2 están en Railway desde el 1-ene, con la actualización de librerías (`f8cf95e`). El documento que manda: `pagos-sorsabsa/lib/facturacion/README.md`.
     - condomanager: `docs/facturacion.md` (lo que le toca al módulo del comité), las migraciones de la naturaleza jurídica y de la matriz, y la pantalla de Superadmin → Configuración → Facturación. El motor estuvo un rato en esta rama (`cedd9df`) y se pasó a pagos-sorsabsa sin cambiar su lógica.
   - **Orden:** 1) el motor; 2) SORSABSA factura las suscripciones; 3) el módulo del comité; 4) notas de crédito y reportes; 5) el producto propio.
   - ✅ **La firma XAdES-BES** (pagos-sorsabsa `01b1eae`, 1-ene-2027), con `node-forge`, instalada con el sí de Gina el 1-ene. El XML ahora sale en forma canónica, que es sobre lo que el SRI comprueba la firma: con el escapado anterior, un nombre como «O'Brien» habría dado una firma inválida. Pruebas con certificados inventados y un verificador propio: 9/9.
   - ✅ **El envío al SRI y la consulta de la autorización** (pagos-sorsabsa `b748f09`, 1-ene-2027, sin subir). Se probó con un SRI simulado (14 pruebas) y contra el servicio de pruebas real, con una clave inventada. Quedaron cotejados con la ficha técnica 2.35 (diciembre 2026) la firma, la tarifa del IVA, la leyenda RIMPE y las direcciones de los servicios. De paso, el motor ya no arma una factura a consumidor final de más de USD 50 (§9.10).
   - ✅ **El RUC de SORSABSA ya está habilitado en pruebas.** Lo mostró SRI en Línea el 1-ene-2027, en una consulta hecha desde Claude escritorio: autorizado desde 2021, con el establecimiento 002 abierto. No hace falta la «Solicitud de emisión». La `.p12` ya está cargada (1-ene) y vence el 30-ene-2027.
-  - **Sigue:** que el motor guarde sus emisores, sus firmas y sus facturas, y la ruta por la que CondoManager le pide una factura. La firma de SORSABSA pasa de CondoManager al motor desde la misma pantalla de Superadmin. Después, la primera factura en el ambiente de pruebas.
+  - ✅ **El motor guarda sus emisores, sus firmas y sus facturas, y CondoManager se las pide** (1-ene-2027, con el «si» de Gina; **sin subir**, ver «Próxima subida»).
+    - pagos-sorsabsa `bb419ed`:
+      - el esquema `facturacion`;
+      - la numeración por ambiente, establecimiento y punto, que se puede adelantar pero nunca volver a un número que ya tiene factura;
+      - la firma cifrada con su propia llave, revisada antes de guardarla (vigente, 2048 bits, del RUC del emisor);
+      - una sola factura por referencia;
+      - el ambiente lo dice quien pide, así que el botón de prueba no saca una factura de producción;
+      - las seis rutas. Contrato: `pagos-sorsabsa/lib/facturacion/README.md` §6.
+    - condomanager `cc6b3a0`: Superadmin → Configuración guarda el emisor y la firma en el motor, y suma la pestaña «Factura de prueba». CondoManager se queda solo con el RUC del emisor. La copia de la firma que guardaba se borra cuando la firma pasa al motor, porque una llave privada no se guarda en dos lugares. Detalle: `condomanager/docs/facturacion.md` §3.
+    - Pruebas: pagos-sorsabsa 60/60, con 13 del motor nuevo. El esquema pasó 16 comprobaciones en la base de Railway, dentro de una transacción que se deshizo. CondoManager: `test:emisor-plataforma` 8/8, las otras 21 suites bien y `tsc` sin errores. Cada defecto que las pruebas vigilan se probó metiéndolo a propósito.
+  - **Sigue:** la primera factura autorizada en el ambiente de pruebas, antes del 30-ene-2027, cuando venza la firma. Después:
+    - el trabajo programado que retoma las facturas que el SRI no terminó;
+    - el PDF (RIDE);
+    - corregir y reenviar una factura devuelta;
+    - la Fase 2: la factura de cada suscripción pagada.
   - **No se usa un `.env` con los datos del emisor** (lo propuso Claude escritorio el 1-ene). El emisor es un dato del motor, no una variable del servidor: el mismo motor factura para SORSABSA y para cada comité (`pagos-sorsabsa/lib/facturacion/README.md` §3).
   - Hallazgo: el recibo del comité y la factura no pueden compartir el contador de números (`condomanager/docs/facturacion.md` §2).
   - **El tipo de condominio decide el comprobante de la cuota** (Gina, 31-dic: «debe estar parametrizado en base a qué es el condominio»). Se leyó la LRTI (`condomanager/docs/CONTABILIDAD-Y-TRIBUTACION.md` §1.1, rama `modulo-facturacion`, `c5025de`):
