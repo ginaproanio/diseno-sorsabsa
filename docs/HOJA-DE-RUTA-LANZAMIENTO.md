@@ -221,17 +221,20 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   3. El emisor en producción: Superadmin → Facturación → Datos y Parámetros → Ambiente. Hasta
      entonces las facturas salen en el ambiente de pruebas del SRI, sin validez tributaria.
   4. Vercel Pro: el plan Hobby no permite uso comercial.
-- **Decide Gina:** un módulo que el comité activó solo (a prueba, sin condiciones acordadas), ¿se
-  cobra al mínimo del catálogo cuando termina la prueba? Hoy no se cobra y se apaga al terminar.
+- **Decidido (Gina, 1-ene):** «hay modulos que se venden agenos a los planes, hay otros que estan incluidos en el plan». Lo que trae cada plan sale de condomanager.vip: el Premium trae Caja chica y Contabilidad; el Profesional y el Premium, la Facturación SRI (módulo por construir). **Ya construido en el cobro** (guardado, falta subir): lo que trae el plan va en cero, no se factura aparte y el pago lo deja contratado, aunque estuviera en prueba. Un módulo que el comité prueba solo se cobra al precio del catálogo que eligió, desde el pago que sigue al fin de la prueba: falta construirlo, con la compra desde el marketplace.
 - **Falta:**
   - mandar la factura por correo al comité (hoy se descarga);
   - el tope de 50 usuarios del plan Inicial;
   - los meses de mora que el comité tolera antes de que un usuario deje de contar;
-  - el alcance por módulo (solo la directiva o toda la comunidad).
+  - el alcance por módulo (solo la directiva o toda la comunidad);
+  - el marketplace con lo que trae el plan: «Incluido en tu plan» y encenderlo sin prueba ni costo (hoy un comité Premium no puede encender Caja chica solo, porque no tiene prueba); la compra de módulos con el precio elegido; el aviso 7, 3 y 1 días antes de que termine una prueba;
+  - **Decide Gina:** al bajar de plan, qué pasa con lo que traía el anterior (hoy sigue sin costo). Recomendado: Suscripción lo avisa antes de pagar y el comité elige comprarlo aparte o pausarlo;
+  - ⚠️ lo que la web anuncia desde el Profesional y el sistema da a todos los planes: mensajería directa, recaudación automática y morosidad, centro de reportes. Y la Facturación SRI del comité (Profesional y Premium) todavía no existe: es lo único que la web promete y el sistema no da.
 - **Para probar (Gina), después de subir:**
   1. En el Condominio Demo, registra un RUC y la razón social en Configuración → Legales.
   2. Ve a Suscripción y paga un plan (PayPhone en pruebas).
   3. Vuelve a Suscripción: en «Pagos y facturas» descarga la factura (del ambiente de pruebas).
+  4. Con Caja chica o Contabilidad activadas en Demo, cada plan muestra sus módulos: en el Premium dicen «incluido en el Plan Premium» y «sin costo».
 
   Para ver un módulo en el cobro: Superadmin → Activar por Condominio → Condominio Demo → un módulo
   por módulo o por usuario.
