@@ -60,23 +60,23 @@
     un comité dispara rebotes o quejas, el proveedor puede suspenderla entera:
     se caen los correos de todos los comités, el ingreso a todos los productos,
     el Aula Virtual y la herramienta interna.
-- **`condomanager.vip` recibe en una sola dirección:** `soporte@`, que
-  Cloudflare reenvía al correo de Gina. Todo lo demás se descarta (regla
-  «Catch-all → Drop»; captura de Gina, 31-dic). Cloudflare solo recibe: no
-  envía. Antes este documento decía que `contactenos@` también era un reenvío:
-  no lo es.
-- **🔴 Por eso se pierden los correos de ventas.** `contactenos@condomanager.vip`
-  se usa en tres lugares:
+- **`condomanager.vip` recibe en dos direcciones:** `soporte@`, que
+  Cloudflare reenvía al correo de Gina, y `contactenos@`, con su regla creada
+  el 31-dic en Cloudflare → Email Routing (lo confirmó Gina el 1-ene-2027).
+  Todo lo demás se descarta (regla «Catch-all → Drop»; captura de Gina,
+  31-dic). Cloudflare solo recibe: no envía.
+- **`contactenos@condomanager.vip` es el correo de ventas.** Se usa en tres
+  lugares:
   - el formulario de la portada, cuando eligen «Ventas»
     (`sendContactEmail` en `condomanager/lib/email/service.ts`): Resend lo
-    entrega y Cloudflare lo descarta;
+    entrega y Cloudflare lo reenvía;
   - la portada, que la muestra como correo de contacto (`condomanager/app/page.tsx`);
   - Configuración → Suscripción, en «Consulta de plan» y en el enlace para
     pedir un módulo (`CORREO_VENTAS`).
 
-  Arreglo sin código: en Cloudflare → Email Routing → condomanager.vip, crear
-  la regla `contactenos@` → «Send to an email» → el mismo destino de
-  `soporte@`. Lo hace Gina.
+  En la captura del 31-dic todavía no tenía regla y sus correos se descartaban.
+  Una dirección nueva que el sistema muestre necesita su propia regla en
+  Cloudflare antes de publicarla.
 - **Qué manda correo:**
   - Reglas con correo encendido por defecto (`evento_reglas`):
     - al propietario: deuda por vencer, recordatorio de mora, pago aprobado,
