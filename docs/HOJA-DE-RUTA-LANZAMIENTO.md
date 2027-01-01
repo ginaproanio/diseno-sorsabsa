@@ -231,13 +231,14 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - el alcance por módulo (solo la directiva o toda la comunidad);
   - la compra de módulos desde el marketplace con el precio elegido, y el aviso 7, 3 y 1 días antes de que termine una prueba;
   - ⚠️ **Lo que los planes prometen en la web y falta construir** (revisado el 1-ene, noche, contra condomanager.vip y el catálogo; Gina: «si acaso falta algun modulo que se ofrece en los planes lo pones en la hoja de ruta para desarrollarlo»). Primero lo que impide vender un plan:
-    1. **Facturación Electrónica SRI (Profesional y Premium).** El motor y las pantallas existen, pero el módulo `facturacion` no está en el catálogo, y la regla que deja cobrar servicios ya lo exige. Crearlo incluido en Profesional y Premium; en el Inicial se vende aparte al precio que fije Gina. Sin él no se puede vender el Profesional.
+    1. ✅ **Facturación Electrónica SRI (Profesional y Premium): en el catálogo desde el 1-ene** (migración `20270102040000`, condomanager `27e3351`). Incluida en Profesional y Premium; en el Inicial se ve sin precio hasta que Gina lo fije (**decide Gina** el precio). La Demo ya cobra servicios; ningún comité real, porque los tres están en el Inicial.
     2. **Contabilidad, «Mapeo avanzado de cuentas contables» (Premium).** Está en borrador y no tiene pantallas, pero el Premium la cuenta entre lo que trae. Base: `condomanager/docs/CONTABILIDAD-Y-TRIBUTACION.md`.
     3. **La conciliación rápida, de «Control de caja y conciliación rápida» (Premium).** La caja chica existe (paso 1, 31-dic); cruzar los pagos con el estado de cuenta del banco no existe.
-    4. **La multi-firma, de «Facturación SRI ilimitada y multi-firma» (Premium).** No existe. «Ilimitada» supone un tope de facturas en el Profesional que no está definido: **decide Gina** el tope, o quitar la palabra de la web.
-    5. **El tope de 50 usuarios activos (Inicial).** No se aplica todavía.
-    6. **Soporte prioritario 24/7 y consultoría de configuración inicial (Premium).** No son módulos sino servicios: **decide Gina** quién los presta y por qué canal.
-    - Mientras falten 2, 3 y 4, el Premium se vende con menos de lo que dice la web: construirlos antes de venderlo, o que Gina ajuste el texto de la web.
+    4. ✅ **La multi-firma salió de la web (1-ene).** Gina: «multi firma es firmas o que se entiende por multi-firma? … sino para retirarlo del plan». No estaba definida en ninguna parte: cada comité firma sus facturas con una sola firma, y Firmas es el módulo de documentos, que se vende aparte. «Facturación SRI ilimitada» sigue en la web hasta el análisis de costos (punto 7).
+    5. **El tope de usuarios de cada plan y su recargo.** Gina: «el tope se debería incrementar otro campo, por ejemplo inicial 50 pero pasa de 50 cuanto sube en %». Cada plan tendrá su tope y un segundo campo: cuánto sube el precio, en %, al pasarlo (el Inicial, 50 usuarios activos). Hoy el tope no se aplica. Los valores salen del análisis de costos (punto 7).
+    6. ✅ **Soporte 24/7 y consultoría salieron de la web (1-ene).** Gina: «Soporte 24/7 y consultoría quita esto que no se ofrezca desde la web». También del resumen del Premium en Suscripción.
+    7. **Análisis de costos para los topes (pendiente, Gina).** Gina: «los topes necesito analizar costos, cuanto me representa en mb, espacio, base, servicios resend, cloudeflare, por ahora pendiente». Cuánto cuesta cada comité en archivos (MB), base de datos, correos (Resend) y Cloudflare. De ahí salen el tope de cada plan, su recargo y si el Profesional tiene tope de facturas.
+    - Mientras falten 2 y 3 (Contabilidad y conciliación), el Premium da menos de lo que dice la web: construirlos antes de venderlo, o que Gina ajuste el texto de la web.
     - Lo demás que prometen los planes existe: administración de residentes, pagos con PayPhone, recaudación, comunicados, mensajería, morosidad y reportes. RRHH y Visitantes están en borrador: no se ofrecen en el marketplace y ningún plan los promete.
   - lo que la web anuncia desde el Profesional y el sistema da a todos los planes: mensajería directa, recaudación automática y morosidad, centro de reportes.
 - **Para probar (Gina), ya en producción:**
@@ -257,6 +258,13 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - Pruebas: `test:correo-del-comite` 6/6, nuevo, con 12 de 12 mutaciones detectadas; `registro-y-salida` 3/3 y `eliminar-cuenta` 6/6; tsc limpio. Detalle: `CORREO-DE-CADA-CONDOMINIO.md` §2.
 - **Para probar (Gina):** en el Demo, como administración, aprobar o registrar un pago del lote de la cuenta de propietaria. En el correo «pago aprobado» que le llega, pulsar «Responder»: el destinatario debe ser el correo del Demo, y el pie debe decir «Si respondes este correo, tu respuesta le llega a Condominio Demo». En Perfil del condominio → Contacto, debajo de «Email», sale la explicación.
 - **Decide Gina:** a qué dirección responden los correos de la plataforma: la bienvenida del administrador y los avisos de la suscripción, que dicen «respóndenos este correo». Recomendado: soporte@condomanager.vip, que ya reenvía Cloudflare y es la del responsable de los datos.
+
+**Facturación en el catálogo y la web sin lo que no existe (1-ene, noche; subido).** Gina: «si facturacion ya tenemos por que no se incluye en el catálogo?», y que la multi-firma, el soporte 24/7 y la consultoría no se ofrezcan si no están claros.
+
+- **Hecho.** Facturación electrónica entró al catálogo, incluida en Profesional y Premium. La web y el resumen del Premium ya no ofrecen multi-firma, soporte 24/7 ni consultoría. Detalle en «Lo que los planes prometen en la web y falta construir», puntos 1, 4 y 6. condomanager `27e3351`, migración `20270102040000`, aplicada y registrada.
+- **Corregido de paso.** Las pruebas de reservas (cobro de servicios, reservas con cobro, políticas y reservas en la base) fallaban desde la regla del marketplace de hoy, que pide condiciones de cobro a todo módulo activo. Vuelven a pasar: 7, 35, 26 y 24 comprobaciones.
+- **Para probar (Gina).** Como administradora del Sector 46 → Marketplace: «Facturación electrónica» aparece sin precio. En condomanager.vip, el Premium ya no dice soporte 24/7, consultoría ni multi-firma.
+- **Decide Gina.** El precio de Facturación en el Inicial; los topes y su recargo, después del análisis de costos.
 
 **La ficha del módulo dice en qué planes viene (1-ene, noche; subido).** Gina: «debería haber un campo que diga en que planes se incluye para saber en cuales están» y «ademas es un formulario largo, debe ser optimizado».
 
