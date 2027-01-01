@@ -192,6 +192,50 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 
 **Para probar ahora (Gina):** en Superadmin → Configuración → «Factura de prueba», pulsar «Consultar la última factura de prueba». Debajo de los datos de la factura debe salir «¿Se puede anular? No. Es del ambiente de pruebas: no tiene validez tributaria y el SRI solo anula en producción. No hace falta anularla.» Si la pantalla no lo muestra, recargarla con Ctrl+Shift+R.
 
+**Cobrar de verdad: los módulos y la factura de cada pago (1-ene, tarde; guardado, falta subir).** Gina: «necesito poder cobrar» y «como que la suscripción no emite factura! debe emitarla».
+
+- **Hecho y probado:**
+  - **El pago cobra también los módulos.** El pago de la suscripción cobra el plan **y los
+    módulos**, según lo acordado con cada comité: por módulo o por usuario activado, prorrateado
+    por días y sin cobrar la prueba. Suscripción muestra el detalle, y el total de cada plan ya
+    incluye los módulos.
+  - **Cada pago aprobado emite su factura electrónica**: de SORSABSA, punto 002-101, a nombre del
+    comité (RUC y razón social de Legales).
+    - Lleva «Consumo de CondoManager», el plan, el período y una línea por módulo.
+    - Forma de pago: tarjeta de crédito 19, débito 16, otro medio 20.
+    - El comité la descarga en Suscripción → «Pagos y facturas».
+  - **Sin factura no se cobra.** Antes de cobrar se revisa que la factura se pueda emitir y que
+    sume lo mismo. Sin RUC del comité, sin emisor o con la firma vencida, el pago no empieza.
+  - Los módulos pagados quedan contratados hasta el fin del período.
+  - **El plan actual ya se puede renovar** («Renovar mi plan»). Antes el botón estaba apagado y un
+    comité no podía pagar su mismo plan al vencer.
+  - Dónde quedó guardado:
+    - condomanager `25cc71c`, con la migración `20270101233000_cobro_de_la_suscripcion.sql`;
+    - pagos-sorsabsa `3a6d1b0` y `98e64c4`, con la migración `20270101_factura_de_los_pagos.sql`.
+    - Pruebas: 101/101 en pagos-sorsabsa, 11/11 nuevas en condomanager, y las dos de la base OK,
+      deshechas al terminar.
+- **Para cobrar dinero real, lo que solo Gina puede hacer:**
+  1. **Renovar la firma electrónica antes del 30-ene-2027.** Vencida, no sale factura y **no se
+     cobra ninguna suscripción**.
+  2. PayPhone en producción (hoy en pruebas).
+  3. El emisor en producción: Superadmin → Facturación → Datos y Parámetros → Ambiente. Hasta
+     entonces las facturas salen en el ambiente de pruebas del SRI, sin validez tributaria.
+  4. Vercel Pro: el plan Hobby no permite uso comercial.
+- **Decide Gina:** un módulo que el comité activó solo (a prueba, sin condiciones acordadas), ¿se
+  cobra al mínimo del catálogo cuando termina la prueba? Hoy no se cobra y se apaga al terminar.
+- **Falta:**
+  - mandar la factura por correo al comité (hoy se descarga);
+  - el tope de 50 usuarios del plan Inicial;
+  - los meses de mora que el comité tolera antes de que un usuario deje de contar;
+  - el alcance por módulo (solo la directiva o toda la comunidad).
+- **Para probar (Gina), después de subir:**
+  1. En el Condominio Demo, registra un RUC y la razón social en Configuración → Legales.
+  2. Ve a Suscripción y paga un plan (PayPhone en pruebas).
+  3. Vuelve a Suscripción: en «Pagos y facturas» descarga la factura (del ambiente de pruebas).
+
+  Para ver un módulo en el cobro: Superadmin → Activar por Condominio → Condominio Demo → un módulo
+  por módulo o por usuario.
+
 **Sexta subida del 1-ene (hecha, con el «sube todo» de Gina): las respuestas a los correos del comité le llegan al comité.** condomanager `193de3c`, READY en Vercel. Sin migraciones. Producción comprobada: la portada responde y Perfil del condominio pide iniciar sesión.
 - Qué cambia: la confirmación del registro, la invitación a activar, la aprobación o el rechazo del residente y los avisos (pago confirmado, mora, reservas) llevan «Responder a» al correo del comité, el «Email» de Perfil del condominio → Contacto. El pie dice adónde llega la respuesta.
 - Sin ese correo, el pie dice «Este correo no recibe respuestas», y la respuesta no se desvía a otra dirección. De los tres comités, dos tienen correo escrito; el Demo, sí.
