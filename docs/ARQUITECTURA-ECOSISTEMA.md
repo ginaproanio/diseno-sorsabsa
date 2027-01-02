@@ -1853,3 +1853,16 @@ supiera** (§3). Eso lo arregla el Postgres de Railway, no mudar los frontends.
 - `README.md` §Publicar — las etiquetas deben ser anotadas o no se suben.
 - `.githooks/pre-push` — bloquea publicar `src/` sin subir versión.
 - `agente24siete/docs/FLUJO-DE-TRABAJO.md` — previews antes de main.
+
+## Regla de identidad del ecosistema — Gina, 01-ene-2027
+
+1. **Un correo es UNA identidad en todo el ecosistema**: la del portero
+   (`auth.sorsabsa.com`). Nunca se crea una segunda.
+2. **Con esa misma identidad** la persona prueba y compra varios productos.
+3. **Dentro de cada producto** el correo no se repite: una ficha por producto.
+
+Consecuencia para todo registro de producto: si la identidad ya existe, se crea
+**solo la ficha del producto**; si no existe, se crea la identidad una vez y
+después la ficha. Primer caso encontrado que la incumple: el alta de abogado de
+JustiRed (`legaltech/supabase/functions/justired-registro`), que siempre crea
+identidad — detalle y arreglo en `legaltech/docs/referentes-lexis-y-edle.md`.
