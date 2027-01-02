@@ -271,14 +271,19 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   3. Los comprobantes de Recaudación (hasta 10 MB cada uno), los PDF de Firmas (hasta 25 MB) y las fotos de las unidades no cuentan en ningún tope. Las fotos de las unidades tampoco tienen tope de tamaño.
   4. Los correos no se anotan por condominio, y sin eso no se sabe cuánto consume cada uno.
   5. El precio del plan no se puede ajustar por condominio, porque está fijo en el código. Queda además en la base la función vieja `fijar_precio_acordado`, que no revisa el mínimo; la pantalla ya no la usa.
+- **El catálogo no tiene este detalle.** Gina: «pero si te das cuenta que este nivel de parametrizacion no tiene el catalogo de modulos?».
+  - Hoy cada módulo tiene dos precios planos (el mínimo por módulo y el mínimo por usuario) y su espacio, pero no tiene medida, rangos, costo, utilidad ni consumo.
+  - Los planes no están en el catálogo: están escritos en el código y, aparte, en la web.
+  - Diseño del catálogo completo: `condomanager/docs/precios-y-topes.md` §6.
 - **Por construir, en orden:**
-  1. la medición: correos por comité y módulo, y que cuenten todos los archivos;
-  2. el monitor de costos;
-  3. el costo al lado del precio base, en el catálogo y en «Por condominio»;
-  4. el plan en «Por condominio»;
-  5. el respaldo de Caja chica;
-  6. el espacio del comité por plan;
-  7. su propio Google Drive, si Gina lo aprueba.
+  1. la ficha del módulo con medida, rangos, costo, utilidad y consumo (unos 2 días);
+  2. el catálogo de planes (1 a 2 días);
+  3. el rango y el plan en «Por condominio», y su cobro en la suscripción (2 a 3 días);
+  4. la medición (correos por comité y módulo, y que cuenten todos los archivos) y el monitor de costos, con el detalle que pide Gina: «el ecosistema cuesta $67 al mes, solo condomanager gastó $16 y solo el sector 46 consumio de los $67 apenas $3». Cuatro niveles (ecosistema, producto, cliente y módulo), y después el resto del ecosistema (`COSTOS-DEL-ECOSISTEMA.md` §4);
+  5. el espacio del comité por plan;
+  6. el respaldo de Caja chica;
+  7. su propio Google Drive, si Gina lo aprueba;
+  8. quitar la función vieja `fijar_precio_acordado`.
 - **Decide Gina:**
   - la hora de la gente, las horas de soporte por comité y la comisión;
   - la utilidad de cada plan y módulo;

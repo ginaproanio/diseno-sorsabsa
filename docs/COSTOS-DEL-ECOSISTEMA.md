@@ -119,6 +119,27 @@ Así, el gasto de cada producto sale de su uso real, no de un supuesto:
 Sí se puede. No es un artefacto de Claude, que solo verías tú dentro de Claude: es una parte del sistema,
 un **monitor de costos**, para que lo use el superadministrador.
 
+**El nivel de detalle que pide Gina:** «yo quiero saber por ejemplo el ecosistema cuesta $67 al mes, solo
+condomanager gastó $16 y solo el sector 46 consumio de los $67 apenas $3, es decir a este nivel de detalle
+quiero poder llegar con el costo del ecosistema, eso solo hablando de condomanager, pero aun falta el resto
+del ecosistema».
+
+Son cuatro niveles, y cada uno suma exacto al de arriba:
+
+| Nivel | Ejemplo de Gina | De dónde sale |
+|---|---|---|
+| Ecosistema | $67 al mes | las facturas de los proveedores |
+| Producto | CondoManager, $16 | sus recursos propios en cada proveedor, más su parte de lo compartido (identidad, cobros, notificaciones) según su uso |
+| Cliente | Sector 46, $3 | lo que consumió (correos, archivos, facturas), más su parte de lo fijo del producto |
+| Módulo | el Expediente del Sector 46 | lo que consumió ese módulo |
+
+- **Lo fijo se reparte por usuarios activados**, que es lo que más se parece al uso. Si más adelante cada
+  producto anota sus solicitudes por cliente, se reparte por ellas.
+- **Lo que nadie usó se ve aparte, como «capacidad sin usar».** Por ejemplo, los $20 de Vercel Pro cuando el
+  consumo es de $2. Esa parte la tiene que cubrir la utilidad.
+- **El resto del ecosistema va igual.** Cada producto define quién es su cliente (en CondoManager, el
+  condominio) y anota su consumo por cliente; el monitor junta todo.
+
 Lo que hace:
 - **Se conecta a cada proveedor** y lee el gasto y el uso de cada producto:
   - Cloudflare: los GB y las operaciones de cada cubo;
