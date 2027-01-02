@@ -276,7 +276,7 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
   - Los planes no están en el catálogo: están escritos en el código y, aparte, en la web.
   - Diseño del catálogo completo: `condomanager/docs/precios-y-topes.md` §6.
 - **Por construir, en orden:**
-  1. la ficha del módulo con medida, rangos, costo, utilidad y consumo (unos 2 días);
+  1. la ficha del módulo con medida, rangos, costo, utilidad y consumo, con el peso máximo de cada tipo de archivo (Gina: «un comprobante de pago de caja chica no puede pesar mas alla de un valor especifico en md»). Hoy esos pesos están fijos en el código, y las fotos de las unidades no tienen ninguno (unos 2 días);
   2. el catálogo de planes (1 a 2 días);
   3. el rango y el plan en «Por condominio», y su cobro en la suscripción (2 a 3 días);
   4. la medición (correos por comité y módulo, y que cuenten todos los archivos) y el monitor de costos, con el detalle que pide Gina: «el ecosistema cuesta $67 al mes, solo condomanager gastó $16 y solo el sector 46 consumio de los $67 apenas $3». Cuatro niveles (ecosistema, producto, cliente y módulo), y después el resto del ecosistema (`COSTOS-DEL-ECOSISTEMA.md` §4);
