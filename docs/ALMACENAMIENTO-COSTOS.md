@@ -5,6 +5,8 @@ el alojamiento permanente… necesito incluso ver costos de almacenamiento,
 método de almacenamiento, una cosa es mi espacio y otra de los clientes por
 producto"*.
 
+> **Precios actualizados, 1-ene-2027.** R2 sube a $0,0185 por GB al mes (cuentas nuevas desde hoy; las anteriores, desde el 15-mar-2027), y el disco de Railway cuesta hoy $0,15 por GB al mes según su página. Las cuentas de costos vigentes están en [`COSTOS-DEL-ECOSISTEMA.md`](COSTOS-DEL-ECOSISTEMA.md).
+
 > ## ⚖️ DECISIÓN TOMADA, 16-ago-2026 — el Convertidor NO vende espacio
 >
 > Gina, después de leer este análisis: *"convertidor en freemium no se queda, se

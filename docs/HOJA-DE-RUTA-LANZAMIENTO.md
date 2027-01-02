@@ -235,9 +235,9 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
     2. **Contabilidad, «Mapeo avanzado de cuentas contables» (Premium).** Está en borrador y no tiene pantallas, pero el Premium la cuenta entre lo que trae. Base: `condomanager/docs/CONTABILIDAD-Y-TRIBUTACION.md`.
     3. **La conciliación rápida, de «Control de caja y conciliación rápida» (Premium).** La caja chica existe (paso 1, 31-dic); cruzar los pagos con el estado de cuenta del banco no existe.
     4. ✅ **La multi-firma salió de la web (1-ene).** Gina: «multi firma es firmas o que se entiende por multi-firma? … sino para retirarlo del plan». No estaba definida en ninguna parte: cada comité firma sus facturas con una sola firma, y Firmas es el módulo de documentos, que se vende aparte. «Facturación SRI ilimitada» sigue en la web hasta el análisis de costos (punto 7).
-    5. **El tope de usuarios de cada plan y su recargo.** Gina: «el tope se debería incrementar otro campo, por ejemplo inicial 50 pero pasa de 50 cuanto sube en %». Cada plan tendrá su tope y un segundo campo: cuánto sube el precio, en %, al pasarlo (el Inicial, 50 usuarios activos). Hoy el tope no se aplica. **Propuesta completa en `condomanager/docs/precios-y-topes.md`** (1-ene): rangos por plan con % por bloque (Inicial +20 % cada 25 usuarios sobre 50), la medida de cada módulo con siete datos iguales para el vendedor del CRM, el techo de los módulos por usuario, el GB adicional y ejemplos de cotización. Los valores se confirman con el análisis de costos (punto 7).
+    5. **El tope de usuarios de cada plan y su recargo.** Gina: «el tope se debería incrementar otro campo, por ejemplo inicial 50 pero pasa de 50 cuanto sube en %». Cada plan tendrá su tope y un segundo campo: cuánto sube el precio, en %, al pasarlo (el Inicial, 50 usuarios activos). Hoy el tope no se aplica. **Propuesta completa en `condomanager/docs/precios-y-topes.md`** (1-ene): rangos por plan con % por bloque (Inicial +20 % cada 25 usuarios sobre 50), una tabla de rangos por módulo (Pequeño, Mediano, Grande y A medida, cada uno con su propia medida), lo que consume cada módulo, el espacio del comité por plan, la opción de su propio Google Drive y ejemplos de cotización. Los valores son provisionales: el precio base de cada cosa es su costo más su utilidad (punto 7).
     6. ✅ **Soporte 24/7 y consultoría salieron de la web (1-ene).** Gina: «Soporte 24/7 y consultoría quita esto que no se ofrezca desde la web». También del resumen del Premium en Suscripción.
-    7. **Análisis de costos para los topes (pendiente, Gina).** Gina: «los topes necesito analizar costos, cuanto me representa en mb, espacio, base, servicios resend, cloudeflare, por ahora pendiente». Cuánto cuesta cada comité en archivos (MB), base de datos, correos (Resend) y Cloudflare. De ahí salen el tope de cada plan, su recargo y si el Profesional tiene tope de facturas.
+    7. **Análisis de costos para los topes (documento hecho el 1-ene; falta el monitor de costos).** Gina: «los topes necesito analizar costos, cuanto me representa en mb, espacio, base, servicios resend, cloudeflare, por ahora pendiente». Cuánto cuesta cada comité en archivos (MB), base de datos, correos (Resend) y Cloudflare. De ahí salen el tope de cada plan, su recargo y si el Profesional tiene tope de facturas. **Hecho como documento:** `diseno-sorsabsa/docs/COSTOS-DEL-ECOSISTEMA.md` trae los precios de hoy de cada proveedor, cómo se reparte el gasto por producto y cuánto cuesta un comité. Falta el **monitor de costos**: se conecta a cada proveedor y da el gasto del ecosistema por producto, y dentro de CondoManager por comité y módulo. Gina: «esos precios base son lo que se gasta, mas la utilidad que se debe tener por cada cosa, pero viene del artefacto de consumo del ecosistema» y «que todavia no se ha desarrollado».
     - Mientras falten 2 y 3 (Contabilidad y conciliación), el Premium da menos de lo que dice la web: construirlos antes de venderlo, o que Gina ajuste el texto de la web.
     - Lo demás que prometen los planes existe: administración de residentes, pagos con PayPhone, recaudación, comunicados, mensajería, morosidad y reportes. RRHH y Visitantes están en borrador: no se ofrecen en el marketplace y ningún plan los promete.
   - lo que la web anuncia desde el Profesional y el sistema da a todos los planes: mensajería directa, recaudación automática y morosidad, centro de reportes.
@@ -258,6 +258,33 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 - Pruebas: `test:correo-del-comite` 6/6, nuevo, con 12 de 12 mutaciones detectadas; `registro-y-salida` 3/3 y `eliminar-cuenta` 6/6; tsc limpio. Detalle: `CORREO-DE-CADA-CONDOMINIO.md` §2.
 - **Para probar (Gina):** en el Demo, como administración, aprobar o registrar un pago del lote de la cuenta de propietaria. En el correo «pago aprobado» que le llega, pulsar «Responder»: el destinatario debe ser el correo del Demo, y el pie debe decir «Si respondes este correo, tu respuesta le llega a Condominio Demo». En Perfil del condominio → Contacto, debajo de «Email», sale la explicación.
 - **Decide Gina:** a qué dirección responden los correos de la plataforma: la bienvenida del administrador y los avisos de la suscripción, que dicen «respóndenos este correo». Recomendado: soporte@condomanager.vip, que ya reenvía Cloudflare y es la del responsable de los datos.
+
+**Costos del ecosistema, lo que consume cada módulo y la regla del precio base (1-ene, noche; subido).** Gina: «ahora no hay informacion que ayude a cotizar, estamos poniendo por poner, asi sea que tomemos del mercado, no significa que sea lo que tengamos que cobrar porque nuestros servicios de pronto o valen mas o valen menos pero sin tener esas cifras como establecer precios».
+
+- **Hecho (documentos).**
+  - `diseno-sorsabsa/docs/COSTOS-DEL-ECOSISTEMA.md` (nuevo) trae lo que pagamos al mes a cada proveedor, con los precios leídos hoy, cómo se reparte por producto, cuánto cuesta un comité y el monitor de costos que falta.
+  - `condomanager/docs/precios-y-topes.md` (condomanager `b8036a4`) trae los rangos de cada módulo, lo que consume cada uno (revisado en el código), el espacio del comité por plan y la opción de su propio Google Drive.
+- **La regla de precios sigue como la dejó Gina el 26-dic** (`condomanager/docs/modulos.md` §15), y la pantalla la cumple. El vendedor vende con el precio base del catálogo y no baja de él. El superadministrador fija las condiciones de cada condominio en Marketplace → Por condominio, nunca menores que la base. Gina, 1-ene: «esos precios base son lo que se gasta, mas la utilidad que se debe tener por cada cosa».
+- **⚠️ Lo que no sirve, encontrado al revisar:**
+  1. Resend está en el plan gratis: 100 correos al día para todo el ecosistema. Un comunicado a más de 100 personas pierde el resto del día. Arreglo: Resend Pro, $20 al mes (Gina).
+  2. Caja chica no guarda el respaldo de cada gasto; solo anota el tipo y el número del comprobante.
+  3. Los comprobantes de Recaudación (hasta 10 MB cada uno), los PDF de Firmas (hasta 25 MB) y las fotos de las unidades no cuentan en ningún tope. Las fotos de las unidades tampoco tienen tope de tamaño.
+  4. Los correos no se anotan por condominio, y sin eso no se sabe cuánto consume cada uno.
+  5. El precio del plan no se puede ajustar por condominio, porque está fijo en el código. Queda además en la base la función vieja `fijar_precio_acordado`, que no revisa el mínimo; la pantalla ya no la usa.
+- **Por construir, en orden:**
+  1. la medición: correos por comité y módulo, y que cuenten todos los archivos;
+  2. el monitor de costos;
+  3. el costo al lado del precio base, en el catálogo y en «Por condominio»;
+  4. el plan en «Por condominio»;
+  5. el respaldo de Caja chica;
+  6. el espacio del comité por plan;
+  7. su propio Google Drive, si Gina lo aprueba.
+- **Decide Gina:**
+  - la hora de la gente, las horas de soporte por comité y la comisión;
+  - la utilidad de cada plan y módulo;
+  - cuándo pasar a Resend Pro, Vercel Pro y Supabase Pro;
+  - los GB de cada plan;
+  - si se construyen el monitor y el Google Drive propio.
 
 **Facturación en el catálogo y la web sin lo que no existe (1-ene, noche; subido).** Gina: «si facturacion ya tenemos por que no se incluye en el catálogo?», y que la multi-firma, el soporte 24/7 y la consultoría no se ofrezcan si no están claros.
 
