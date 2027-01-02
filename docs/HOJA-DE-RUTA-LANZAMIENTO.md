@@ -1078,6 +1078,18 @@ Todos los commits son de `condomanager` salvo que se indique otro repo.
 Los demás productos (JustiRed, agente24siete, Convertidor, IoT)
 siguen archivados (`CIERRE-ECOSISTEMA.md`). No se retoman sin decisión de Gina.
 
+**JustiRed: se retoma el validador (Gina, 01-ene-2027).** Nada más de JustiRed.
+- La biblioteca quedó **cerrada a visitantes sin cuenta** hasta el lanzamiento: la
+  política estaba abierta a `anon` y mostraba 19 documentos con el texto roto.
+  Migración `legaltech/supabase/migrations/20270101200000_…` aplicada y comprobada.
+- Lo que se construye es la **etapa 6** de `legaltech/docs/arquitectura-ingesta.md`.
+  Decidido: lo que pasa el validador se publica solo, y el curador ve solo lo
+  observado; a los 99 actuales se les aplica. Medido el 01-ene sobre los 99: las
+  reglas de rotura observan 19; «artículo > 20.000 caracteres» marcaría 71 sanos
+  más, así que va como aviso, no oculta.
+- El Convertidor sigue apagado: sin validador ni compuerta, convertir los 5.996
+  guardados no tiene cómo llegar al sitio.
+
 **DomusCRM se retomó el 25-dic-2026, con un solo cliente: EcoInmobiliaria**
 (`eco.ec@outlook.com`, dueña activa; empresa `35100d3c-…`). Gratis mientras
 Vercel siga en Hobby: suscripción de prueba en pagos-sorsabsa hasta el
